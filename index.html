@@ -2485,62 +2485,356 @@ function ownerDeleteSite() {
   render();
 }
 
+let pmActiveThreadUser = "";
+let pmSelectedMsgIds = new Set();
+
+function isBlockedByTarget(actor, target) {
+  if (!actor || !target) return false;
+  ensureUserSocialArrays(target);
+  return (target.blockedUsers || []).some(x => String(x).toLowerCase() === String(actor.username).toLowerCase());
+}
+
+function canExchangePm(userA, userB) {
+  if (!userA || !userB) return false;
+  return !isUserBlocked(userA, userB.username) && !isBlockedByTarget(userA, userB);
+}
+
+function getPmThreadPartners(me) {
+  const meLow = String(me.username || "").toLowerCase();
+  const partnerMap = new Map();
+
+  if (state.selectedPmUser && state.selectedPmUser.toLowerCase() !== meLow) {
+    const pUser = getUser(state.selectedPmUser);
+    if (pUser && canExchangePm(me, pUser)) {
+      partnerMap.set(pUser.username.toLowerCase(), pUser.username);
+    }
+  }
+
+  (state.privateMessages || []).forEach(m => {
+    if (!m) return;
+    const fromLow = String(m.from || "").toLowerCase();
+    const toLow = String(m.to || "").toLowerCase();
+    let otherName = "";
+    if (fromLow === meLow && toLow !== meLow) otherName = m.to;
+    else if (toLow === meLow && fromLow !== meLow) otherName = m.from;
+    if (!otherName) return;
+    const otherUser = getUser(otherName);
+    if (!otherUser || !canExchangePm(me, otherUser)) return;
+    const key = otherUser.username.toLowerCase();
+    if (!partnerMap.has(key)) partnerMap.set(key, otherUser.username);
+  });
+
+  return Array.from(partnerMap.values()).map(uname => {
+    const uLow = uname.toLowerCase();
+    const threadMsgs = (state.privateMessages || []).filter(m => {
+      const f = String(m.from || "").toLowerCase();
+      const t = String(m.to || "").toLowerCase();
+      return (f === meLow && t === uLow) || (f === uLow && t === meLow);
+    });
+    threadMsgs.sort((a, b) => (a.id || 0) - (b.id || 0));
+    const lastMsg = threadMsgs[threadMsgs.length - 1] || null;
+    const unreadCount = threadMsgs.filter(m => String(m.to || "").toLowerCase() === meLow && !m.read).length;
+    const uObj = getUser(uname);
+    return {
+      username: uname,
+      userObj: uObj,
+      lastMsg,
+      unreadCount,
+      sortTime: lastMsg ? (lastMsg.id || 0) : 0
+    };
+  }).sort((a, b) => b.sortTime - a.sortTime);
+}
+
+function openPmThread(partnerName) {
+  pmActiveThreadUser = partnerName;
+  state.selectedPmUser = partnerName;
+  pmSelectedMsgIds.clear();
+  const me = getUser(state.currentUser);
+  if (me) {
+    const meLow = me.username.toLowerCase();
+    const pLow = String(partnerName || "").toLowerCase();
+    (state.privateMessages || []).forEach(m => {
+      if (String(m.from || "").toLowerCase() === pLow && String(m.to || "").toLowerCase() === meLow) {
+        m.read = true;
+      }
+    });
+    saveState();
+  }
+  render();
+}
+
+function backToPmInboxList() {
+  pmActiveThreadUser = "";
+  pmSelectedMsgIds.clear();
+  render();
+}
+
+function togglePmSelectMsg(msgId, checked) {
+  const idNum = Number(msgId);
+  if (checked) pmSelectedMsgIds.add(idNum);
+  else pmSelectedMsgIds.delete(idNum);
+  render();
+}
+
+function pmSelectAllInView(msgIds, checked) {
+  if (checked) {
+    msgIds.forEach(id => pmSelectedMsgIds.add(Number(id)));
+  } else {
+    msgIds.forEach(id => pmSelectedMsgIds.delete(Number(id)));
+  }
+  render();
+}
+
+function pmDeleteSingleMessage(msgId) {
+  const me = getUser(state.currentUser);
+  if (!me) return;
+  const meLow = me.username.toLowerCase();
+  const idNum = Number(msgId);
+  state.privateMessages = (state.privateMessages || []).filter(m => {
+    if (Number(m.id) !== idNum) return true;
+    const isMine = String(m.from || "").toLowerCase() === meLow || String(m.to || "").toLowerCase() === meLow;
+    return !isMine;
+  });
+  pmSelectedMsgIds.delete(idNum);
+  setNotice("ok", "Message deleted.");
+  saveState();
+  render();
+}
+
+function pmBulkDeleteSelected() {
+  const me = getUser(state.currentUser);
+  if (!me) return;
+  if (!pmSelectedMsgIds.size) {
+    setNotice("err", "Select at least one message to delete.");
+    render();
+    return;
+  }
+  const meLow = me.username.toLowerCase();
+  const count = pmSelectedMsgIds.size;
+  state.privateMessages = (state.privateMessages || []).filter(m => {
+    if (!pmSelectedMsgIds.has(Number(m.id))) return true;
+    const isMine = String(m.from || "").toLowerCase() === meLow || String(m.to || "").toLowerCase() === meLow;
+    return !isMine;
+  });
+  pmSelectedMsgIds.clear();
+  setNotice("ok", `${count} selected message(s) deleted.`);
+  saveState();
+  render();
+}
+
+function pmBulkMarkRead(markAsRead) {
+  const me = getUser(state.currentUser);
+  if (!me) return;
+  if (!pmSelectedMsgIds.size) {
+    setNotice("err", `Select at least one message to mark as ${markAsRead ? "Read" : "Unread"}.`);
+    render();
+    return;
+  }
+  const meLow = me.username.toLowerCase();
+  let updated = 0;
+  (state.privateMessages || []).forEach(m => {
+    if (pmSelectedMsgIds.has(Number(m.id)) && String(m.to || "").toLowerCase() === meLow) {
+      m.read = Boolean(markAsRead);
+      updated++;
+    }
+  });
+  pmSelectedMsgIds.clear();
+  setNotice("ok", `${updated} message(s) marked as ${markAsRead ? "Read" : "Unread"}.`);
+  saveState();
+  render();
+}
+
 function renderMessages(app, me) {
   const meLow = String(me.username || "").toLowerCase();
-  const myMsgs = state.privateMessages.filter(m =>
-    String(m.to || "").toLowerCase() === meLow || String(m.from || "").toLowerCase() === meLow
-  );
-  state.privateMessages.forEach(m => {
-    if (String(m.to || "").toLowerCase() === meLow) m.read = true;
+  const allowedRecipients = state.users.filter(u => u.username.toLowerCase() !== meLow && canExchangePm(me, u));
+
+  if (state.selectedPmUser) {
+    const selObj = getUser(state.selectedPmUser);
+    if (!selObj || !canExchangePm(me, selObj)) {
+      state.selectedPmUser = allowedRecipients[0] ? allowedRecipients[0].username : "";
+      if (pmActiveThreadUser && pmActiveThreadUser.toLowerCase() === String(selObj ? selObj.username : "").toLowerCase()) {
+        pmActiveThreadUser = "";
+      }
+    }
+  }
+
+  // Messenger-style individual conversation view when a user thread is opened
+  if (pmActiveThreadUser) {
+    const partnerObj = getUser(pmActiveThreadUser);
+    if (!partnerObj || !canExchangePm(me, partnerObj)) {
+      pmActiveThreadUser = "";
+      setNotice("err", "Cannot view or send messages with this user due to block settings.");
+      render();
+      return;
+    }
+    const pLow = partnerObj.username.toLowerCase();
+    const threadMsgs = (state.privateMessages || [])
+      .filter(m => {
+        const f = String(m.from || "").toLowerCase();
+        const t = String(m.to || "").toLowerCase();
+        return (f === meLow && t === pLow) || (f === pLow && t === meLow);
+      })
+      .sort((a, b) => (a.id || 0) - (b.id || 0));
+
+    const threadIds = threadMsgs.map(m => Number(m.id));
+    const allChecked = threadIds.length > 0 && threadIds.every(id => pmSelectedMsgIds.has(id));
+
+    app.innerHTML = `
+      ${getFirebaseStatusHtml()}
+      ${renderNoticeHtml()}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+        <div class="section-green" style="margin:0;display:flex;align-items:center;gap:6px;">
+          <img src="${escapeHtml(getUserAvatarSrc(partnerObj))}" alt="${escapeHtml(partnerObj.username)}" class="avatar-sm" style="margin-right:0;">
+          <span class="${roleClass(partnerObj.role)}">${escapeHtml(partnerObj.username)}</span>
+        </div>
+        <button type="button" class="btn" onclick="backToPmInboxList()">← All Chats</button>
+      </div>
+
+      <div class="card-box" style="background:#f1f8e9;border-color:#c8e6c9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
+        <label style="font-size:11px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+          <input type="checkbox" ${allChecked ? "checked" : ""} onchange="pmSelectAllInView([${threadIds.join(",")}], this.checked)">
+          <span>Select All (${pmSelectedMsgIds.size})</span>
+        </label>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" style="font-size:11px;padding:3px 7px;" onclick="pmBulkDeleteSelected()">🗑️ Delete</button>
+          <button type="button" class="btn btn-primary" style="font-size:11px;padding:3px 7px;" onclick="pmBulkMarkRead(true)">✔ Read</button>
+          <button type="button" class="btn" style="font-size:11px;padding:3px 7px;" onclick="pmBulkMarkRead(false)">📩 Unread</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        ${threadMsgs.length ? threadMsgs.map(m => {
+          const isIncoming = String(m.to || "").toLowerCase() === meLow;
+          const isChecked = pmSelectedMsgIds.has(Number(m.id));
+          return `
+            <div class="msg-item" style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;background:${isIncoming && !m.read ? "#fffde7" : "transparent"};">
+              <div style="display:flex;align-items:flex-start;gap:6px;flex:1;">
+                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePmSelectMsg(${Number(m.id)}, this.checked)" style="margin-top:3px;width:auto;">
+                <div style="flex:1;">
+                  <div style="font-size:11px;color:#555;">
+                    <b>${escapeHtml(m.from)}</b> → <b>${escapeHtml(m.to)}</b>
+                    <span style="color:#777;">[${escapeHtml(formatChatDisplayTime12h(m.time))}]</span>
+                    ${isIncoming ? `<span style="margin-left:4px;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:bold;background:${m.read ? "#e8f5e9" : "#ffebee"};color:${m.read ? "#1b5e20" : "#c62828"};">${m.read ? "Read" : "Unread"}</span>` : ""}
+                  </div>
+                  <div style="margin-top:2px;">${formatAnimatedEmojis(m.text)}</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger" style="font-size:10px;padding:2px 6px;" onclick="pmDeleteSingleMessage(${Number(m.id)})">Delete</button>
+            </div>
+          `;
+        }).join("") : `<div style="color:#666;">No messages in this conversation yet.</div>`}
+      </div>
+
+      <form onsubmit="sendPrivateMessage(event, '${escapeHtml(partnerObj.username)}')" class="card-box">
+        <label class="field-lbl">Reply to ${escapeHtml(partnerObj.username)}:</label>
+        <input type="text" id="pmText" placeholder="Write a message..." required>
+        <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Send</button></div>
+      </form>
+    `;
+    return;
+  }
+
+  // Messenger-style separate user threads list
+  const threads = getPmThreadPartners(me);
+  const allInboxIncoming = (state.privateMessages || []).filter(m => {
+    if (String(m.to || "").toLowerCase() !== meLow) return false;
+    const senderObj = getUser(m.from);
+    return !senderObj || canExchangePm(me, senderObj);
   });
-  saveState();
+  const inboxIds = allInboxIncoming.map(m => Number(m.id));
+  const allInboxChecked = inboxIds.length > 0 && inboxIds.every(id => pmSelectedMsgIds.has(id));
 
   app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
-    <div class="section-green">💌 Messages</div>
+    <div class="section-green">💌 Messages (Messenger)</div>
+
     <form onsubmit="sendPrivateMessage(event)" class="card-box">
-      <label class="field-lbl">To Username:</label>
+      <label class="field-lbl">Start / Send to User:</label>
       <select id="pmTo">
-        ${state.users.filter(u => u.username !== me.username).map(u => `
+        ${allowedRecipients.map(u => `
           <option value="${escapeHtml(u.username)}" ${state.selectedPmUser === u.username ? "selected" : ""}>${escapeHtml(u.username)}</option>
         `).join("")}
       </select>
       <label class="field-lbl">Message:</label>
-      <input type="text" id="pmText" required>
+      <input type="text" id="pmText" placeholder="Type message..." required>
       <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Send Message</button></div>
     </form>
 
-    <div class="card-box">
-      <div><b>Inbox &amp; Sent:</b></div>
-      ${myMsgs.length ? myMsgs.map(m => `
-        <div class="msg-item">
-          <span style="font-size:11px;color:#666;">[${escapeHtml(formatChatDisplayTime12h(m.time))}]</span>
-          <b>${escapeHtml(m.from)}</b> → <b>${escapeHtml(m.to)}</b>:
-          <div>${escapeHtml(m.text)}</div>
-        </div>
-      `).join("") : `<div style="color:#666;">No messages yet.</div>`}
+    <div class="card-box" style="background:#f1f8e9;border-color:#c8e6c9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
+      <label style="font-size:11px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+        <input type="checkbox" ${allInboxChecked ? "checked" : ""} onchange="pmSelectAllInView([${inboxIds.join(",")}], this.checked)">
+        <span>Select All Received (${pmSelectedMsgIds.size})</span>
+      </label>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger" style="font-size:11px;padding:3px 7px;" onclick="pmBulkDeleteSelected()">🗑️ Delete</button>
+        <button type="button" class="btn btn-primary" style="font-size:11px;padding:3px 7px;" onclick="pmBulkMarkRead(true)">✔ Read</button>
+        <button type="button" class="btn" style="font-size:11px;padding:3px 7px;" onclick="pmBulkMarkRead(false)">📩 Unread</button>
+      </div>
     </div>
+
+    <div class="card-box">
+      <div style="font-weight:bold;margin-bottom:6px;">Conversations (${threads.length}):</div>
+      ${threads.length ? threads.map(th => {
+        const lastText = th.lastMsg ? th.lastMsg.text : "Start a conversation";
+        const lastTime = th.lastMsg ? formatChatDisplayTime12h(th.lastMsg.time) : "";
+        const lastMsgId = th.lastMsg ? Number(th.lastMsg.id) : 0;
+        const isLastChecked = lastMsgId > 0 && pmSelectedMsgIds.has(lastMsgId);
+        return `
+          <div class="msg-item" style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:${th.unreadCount > 0 ? "#fffde7" : "transparent"};">
+            <div style="display:flex;align-items:center;gap:6px;flex:1;cursor:pointer;" onclick="openPmThread('${escapeHtml(th.username)}')">
+              ${lastMsgId > 0 ? `<input type="checkbox" ${isLastChecked ? "checked" : ""} onclick="event.stopPropagation();togglePmSelectMsg(${lastMsgId}, this.checked)" style="width:auto;">` : ""}
+              <img src="${escapeHtml(getUserAvatarSrc(th.userObj || th.username))}" alt="${escapeHtml(th.username)}" class="avatar-sm" style="margin-right:0;">
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span class="${roleClass(th.userObj ? th.userObj.role : "Member")}">${escapeHtml(th.username)}</span>
+                  <span style="font-size:10px;color:#777;">${escapeHtml(lastTime)}</span>
+                </div>
+                <div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${th.unreadCount > 0 ? `<b>${escapeHtml(lastText)}</b>` : escapeHtml(lastText)}
+                </div>
+              </div>
+              ${th.unreadCount > 0 ? `<span style="background:#d32f2f;color:#fff;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:10px;">${th.unreadCount}</span>` : ""}
+            </div>
+            <button type="button" class="btn" style="font-size:11px;padding:3px 7px;" onclick="openPmThread('${escapeHtml(th.username)}')">Open</button>
+          </div>
+        `;
+      }).join("") : `<div style="color:#666;">No conversations yet. Send a message above to start.</div>`}
+    </div>
+
     <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
   `;
 }
 
-function sendPrivateMessage(e) {
+function sendPrivateMessage(e, forcedRecipient) {
   e.preventDefault();
   const me = getUser(state.currentUser);
-  const to = document.getElementById("pmTo").value;
-  const text = document.getElementById("pmText").value.trim();
-  if (!to || !text) return;
-  state.selectedPmUser = to;
+  const toEl = document.getElementById("pmTo");
+  const to = forcedRecipient || (toEl ? toEl.value : "");
+  const text = (document.getElementById("pmText")?.value || "").trim();
+  if (!me || !to || !text) return;
+  const targetUser = getUser(to);
+  if (!targetUser) {
+    setNotice("err", "Recipient user not found.");
+    render();
+    return;
+  }
+  if (!canExchangePm(me, targetUser)) {
+    setNotice("err", `Cannot send message to ${targetUser.username} because one of you has blocked the other.`);
+    render();
+    return;
+  }
+  state.selectedPmUser = targetUser.username;
+  pmActiveThreadUser = targetUser.username;
   state.privateMessages.push({
-    id: Date.now(),
+    id: Date.now() + Math.floor(Math.random() * 1000),
     from: me.username,
-    to,
+    to: targetUser.username,
     text,
     time: formatIndianTime12h(new Date()),
     read: false
   });
-  setNotice("ok", `Message sent to ${to}.`);
+  setNotice("ok", `Message sent to ${targetUser.username}.`);
   saveState();
   render();
 }
@@ -3065,9 +3359,16 @@ function formatAnimatedEmojis(text) {
 }
 
 function tagChatUser(username) {
-  const meName = String(state.currentUser || "").trim().toLowerCase();
-  if (String(username || "").trim().toLowerCase() === meName) {
+  const me = getUser(state.currentUser);
+  const target = getUser(username);
+  if (!me) return;
+  if (String(username || "").trim().toLowerCase() === me.username.toLowerCase()) {
     setNotice("err", "You cannot tag your own username in chat.");
+    render();
+    return;
+  }
+  if (target && !canExchangePm(me, target)) {
+    setNotice("err", "You cannot contact this user due to block settings.");
     render();
     return;
   }
