@@ -294,6 +294,106 @@ function getClientIp() {
   return ip;
 }
 
+
+function generateSeedUsers(ownerIp) {
+  const baseUsers = [
+    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp },
+    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2" },
+    { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3" },
+    { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4" },
+    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5" },
+    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6" }
+  ];
+
+  const maleNames = [
+    "Karthik", "Praveen", "Vignesh", "Suresh", "Ramesh", "Dinesh", "Ganesh", "Sathish", "Manoj", "Ajith",
+    "Vijay", "Saravanan", "Prakash", "Rajesh", "Bala", "Gokul", "Harish", "Deepak", "Naveen", "Ashok",
+    "Ranjith", "Muthu", "Selvam", "Kumar", "Prabhu", "Vinoth", "Santhosh", "Surya", "Lokesh", "Dhanush",
+    "Mahesh", "Kiran", "Vivek", "Yuvaraj", "Gowtham", "Nandha", "Tamizh", "Kannan", "Velu", "Marimuthu"
+  ];
+
+  const femaleNames = [
+    "Anitha", "Divya", "Keerthi", "Sandhya", "Swathi", "Sneha", "Nithya", "Ramya", "Pavithra", "Meena",
+    "Janani", "Lavanya", "Deepika", "Shalini", "Aishwarya", "Harini", "Sindhu", "Revathi", "Sowmya", "Bhuvana",
+    "Kalaivani", "Priyadharshini", "Abirami", "Gayathri", "Monisha", "Nandhini", "Rekha", "Sangeetha", "Vaishali", "Yamuna",
+    "Anjali", "Chitra", "Dhanya", "Esther", "Fathima", "Gomathi", "Hemalatha", "Indhu", "Jothi", "Kanimozhi"
+  ];
+
+  const places = [
+    "Kolli Hills", "Namakkal", "Salem", "Chennai", "Coimbatore", "Madurai", "Trichy", "Erode",
+    "Tirunelveli", "Vellore", "Thanjavur", "Kanchipuram", "Karur", "Dharmapuri", "Hosur", "Pollachi",
+    "Perinthalmanna", "Kochi", "Bengaluru", "Tiruppur"
+  ];
+
+  const bios = [
+    "Music lover & chat friend", "Weekend traveler", "Foodie & movie fan", "Tech & mobile explorer",
+    "Friendly ChatZone member", "Night owl chatter", "Cricket & cinema enthusiast", "Photography hobbyist",
+    "Nature & hill station lover", "Looking to make new friends"
+  ];
+
+  const fakeUsers = [];
+  // 550 Female fake IDs
+  for (let i = 1; i <= 550; i++) {
+    const fName = femaleNames[(i - 1) % femaleNames.length];
+    const uname = formatFirstCap(`${fName}_Girl_${String(i).padStart(3, "0")}`);
+    const realName = formatFirstCap(`${fName} ${String.fromCharCode(65 + (i % 26))}.`);
+    const loc = places[(i * 3) % places.length];
+    const bio = bios[(i * 7) % bios.length];
+    const day = String(((i * 5) % 28) + 1).padStart(2, "0");
+    const month = String(((i * 3) % 12) + 1).padStart(2, "0");
+    const year = String(1992 + (i % 13));
+    const mobile = String(8100000000 + i);
+    fakeUsers.push({
+      username: uname,
+      password: `czf${1000 + i}`,
+      realName,
+      email: `f${i}@chatzone-fake.local`,
+      gender: "Female",
+      dob: `${day}-${month}-${year}`,
+      location: loc,
+      mobile,
+      about: `${bio} [FakeID #${i}]`,
+      role: "Member",
+      online: (i % 11 === 0),
+      bannedUntil: 0,
+      kickedUntil: 0,
+      ip: `172.16.${Math.floor(i / 250) + 1}.${(i % 250) + 1}`
+    });
+  }
+
+  // 2250 Male fake IDs -> Total fake IDs = 550 + 2250 = 2800
+  for (let j = 1; j <= 2250; j++) {
+    const idx = 550 + j;
+    const mName = maleNames[(j - 1) % maleNames.length];
+    const uname = formatFirstCap(`${mName}_Id_${String(j).padStart(4, "0")}`);
+    const realName = formatFirstCap(`${mName} ${String.fromCharCode(65 + (j % 26))}.`);
+    const loc = places[(j * 5) % places.length];
+    const bio = bios[(j * 11) % bios.length];
+    const day = String(((j * 7) % 28) + 1).padStart(2, "0");
+    const month = String(((j * 5) % 12) + 1).padStart(2, "0");
+    const year = String(1990 + (j % 15));
+    const mobile = String(7100000000 + j);
+    fakeUsers.push({
+      username: uname,
+      password: `czm${2000 + j}`,
+      realName,
+      email: `m${j}@chatzone-fake.local`,
+      gender: "Male",
+      dob: `${day}-${month}-${year}`,
+      location: loc,
+      mobile,
+      about: `${bio} [FakeID #${idx}]`,
+      role: "Member",
+      online: (j % 17 === 0),
+      bannedUntil: 0,
+      kickedUntil: 0,
+      ip: `172.20.${Math.floor(j / 250) + 1}.${(j % 250) + 1}`
+    });
+  }
+
+  return [...baseUsers, ...fakeUsers];
+}
+
 function defaultState() {
   const ip = getClientIp();
   return {
@@ -307,14 +407,7 @@ function defaultState() {
     captcha: String(Math.floor(10000 + Math.random() * 90000)),
     ipBlockEnabled: true,
     notice: null,
-    users: [
-      { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ip },
-      { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2" },
-      { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3" },
-      { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4" },
-      { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5" },
-      { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6" }
-    ],
+    users: generateSeedUsers(ip),
     rooms: [
       { name: "Tamil", icon: "🗣️", messages: [{ id: 1, time: "09:00", sender: "Admin_Dev", role: "Admin", text: "Welcome to ChatZone Tamil Room!", bold: false, underline: false }] },
       { name: "Telugu", icon: "💬", messages: [] },
@@ -388,6 +481,7 @@ function listenFirebaseUpdates() {
       suppressCloudPush = true;
       if (Array.isArray(val.users) && val.users.length) state.users = val.users;
       normalizeAllNamesInState();
+  ensureWelcomeMessageFromChatZone(u.username, u.realName || u.username);
       if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
@@ -427,6 +521,17 @@ function loadState() {
     }
     if (merged.currentUser === "Owner_Main") merged.currentUser = "ChatZone";
     if (merged.selectedProfile === "Owner_Main") merged.selectedProfile = "ChatZone";
+    if (!Array.isArray(merged.users) || merged.users.length < 2800) {
+      const existingLower = new Set((merged.users || []).map(u => String(u.username || "").toLowerCase()));
+      const seeded = generateSeedUsers(getClientIp());
+      merged.users = Array.isArray(merged.users) ? merged.users : [];
+      seeded.forEach(su => {
+        if (!existingLower.has(su.username.toLowerCase())) {
+          merged.users.push(su);
+          existingLower.add(su.username.toLowerCase());
+        }
+      });
+    }
     return merged;
   } catch (e) {
     return defaultState();
@@ -743,6 +848,25 @@ function renderRegister(app) {
   `;
 }
 
+function ensureWelcomeMessageFromChatZone(targetUsername, displayName) {
+  const cleanTarget = formatFirstCap(targetUsername);
+  if (!cleanTarget || cleanTarget.toLowerCase() === "chatzone") return;
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  const alreadyWelcomed = state.privateMessages.some(
+    pm => pm && pm.from && pm.from.toLowerCase() === "chatzone" && pm.to && pm.to.toLowerCase() === cleanTarget.toLowerCase()
+  );
+  if (!alreadyWelcomed) {
+    state.privateMessages.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      from: "ChatZone",
+      to: cleanTarget,
+      text: `Hi welcome ${formatFirstCap(displayName || cleanTarget)}! Welcome to ChatZone family. Be friendly and follow the rules.`,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: false
+    });
+  }
+}
+
 function handleRegister(e) {
   e.preventDefault();
   const rawUsername = document.getElementById("regUsername").value.trim();
@@ -793,14 +917,7 @@ function handleRegister(e) {
   };
   state.users.push(newUser);
 
-  state.privateMessages.push({
-    id: Date.now(),
-    from: "ChatZone",
-    to: username,
-    text: `Hi welcome ${realName}! Welcome to ChatZone family. Be friendly and follow the rules.`,
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    read: false
-  });
+  ensureWelcomeMessageFromChatZone(username, realName);
 
   state.captcha = String(Math.floor(10000 + Math.random() * 90000));
   state.currentUser = username;
@@ -1605,14 +1722,7 @@ function cpCreateAccount(e) {
     gender: g, dob: "01-01-2000", location: "Tamil Nadu", mobile: "", about: "Created by Admin/Owner",
     role: r, online: false, bannedUntil: 0, kickedUntil: 0, ip: "admin-created-" + Date.now()
   });
-  state.privateMessages.push({
-    id: Date.now(),
-    from: "ChatZone",
-    to: u,
-    text: `Hi welcome ${u}! Welcome to ChatZone.`,
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    read: false
-  });
+  ensureWelcomeMessageFromChatZone(u, u);
   setNotice("ok", `${u} account created.`);
   saveState();
   render();
