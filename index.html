@@ -947,17 +947,14 @@ function renderRegister(app) {
     <div class="section-green">ChatZone Registration</div>
     <div>Fields marked with * must be filled</div>
     <form onsubmit="handleRegister(event)">
-      <label class="field-lbl">Username*:</label>
+      <label class="field-lbl">Name*:</label>
       <input type="text" id="regUsername" required>
 
       <label class="field-lbl">Password*:</label>
       <input type="password" id="regPassword" required>
 
-      <label class="field-lbl">Real Name:</label>
-      <input type="text" id="regRealName">
-
-      <label class="field-lbl">E-mail*: (needs to be verified)</label>
-      <input type="email" id="regEmail" required>
+      <label class="field-lbl">Age*:</label>
+      <input type="number" id="regAge" min="13" max="100" placeholder="Enter your age (e.g. 24)" required style="width:100%;padding:5px 7px;border:1px solid #888;border-radius:3px;font-size:12px;">
 
       <label class="field-lbl">Gender:</label>
       <select id="regGender">
@@ -965,21 +962,14 @@ function renderRegister(app) {
         <option value="Female">Female</option>
       </select>
 
-      <label class="field-lbl">Date of Birth:</label>
-      <div style="display:flex;gap:6px;">
-        <input type="text" id="regDobD" placeholder="DD" maxlength="2" style="width:30%;">
-        <input type="text" id="regDobM" placeholder="MM" maxlength="2" style="width:30%;">
-        <input type="text" id="regDobY" placeholder="YYYY" maxlength="4" style="width:40%;">
-      </div>
-
       <label class="field-lbl">Location:</label>
       <input type="text" id="regLocation" value="Tamil Nadu, India">
 
-      <label class="field-lbl">Mobile:</label>
-      <input type="text" id="regMobile">
+      <label class="field-lbl">Email*:</label>
+      <input type="email" id="regEmail" required>
 
-      <label class="field-lbl">About Me:</label>
-      <input type="text" id="regAbout">
+      <label class="field-lbl">About:</label>
+      <input type="text" id="regAbout" placeholder="About yourself">
 
       <label class="field-lbl">Captcha Code (Numbers Only):</label>
       <div style="margin-bottom:5px;">
@@ -998,6 +988,65 @@ function renderRegister(app) {
       <span class="link-blue" onclick="navigate('login')">Main Page</span>
     </div>
   `;
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const rawUsername = document.getElementById("regUsername").value.trim();
+  const username = formatFirstCap(rawUsername);
+  const password = document.getElementById("regPassword").value;
+  const ageVal = parseInt(document.getElementById("regAge").value.trim(), 10);
+  const gender = document.getElementById("regGender").value;
+  const location = document.getElementById("regLocation").value.trim() || "India";
+  const email = document.getElementById("regEmail").value.trim();
+  const about = document.getElementById("regAbout").value.trim() || "ChatZone Member";
+  const capInput = document.getElementById("regCaptchaInput").value.trim();
+  const ip = getClientIp();
+
+  if (capInput !== state.captcha) {
+    refreshCaptcha();
+    setNotice("err", "Invalid captcha code. A new code has been generated.");
+    render();
+    return;
+  }
+
+  if (getUser(username) || username.toLowerCase() === "chatzone") {
+    refreshCaptcha();
+    setNotice("err", "Name already exists. Please choose another name.");
+    render();
+    return;
+  }
+
+  if (state.ipBlockEnabled) {
+    const existingByIp = state.users.find(u => u.ip === ip);
+    if (existingByIp) {
+      refreshCaptcha();
+      setNotice("err", "An account is already registered from this IP / device. Multiple fake IDs are blocked.");
+      render();
+      return;
+    }
+  }
+
+  const now = new Date();
+  const birthYear = (!isNaN(ageVal) && ageVal > 0) ? (now.getFullYear() - ageVal) : 2000;
+  const dob = `01-01-${birthYear}`;
+  const todayStr = now.toLocaleDateString("en-GB").replace(/\//g, "-");
+  const newUser = {
+    username, password, realName: username, email, gender, dob, location, mobile: "", about,
+    role: "Member", verified: true, online: true, bannedUntil: 0, kickedUntil: 0, ip,
+    regDate: todayStr, lastSeen: "Online Now", chatPosts: 0
+  };
+  state.users.push(newUser);
+
+  ensureWelcomeMessageFromChatZone(username, username);
+
+  state.captcha = String(Math.floor(10000 + Math.random() * 90000));
+  state.currentUser = username;
+  state.page = "home";
+  if (czAnalytics) czAnalytics.logEvent("sign_up", { method: "chatzone_register" });
+  setNotice("ok", "Registration successful! Your account is verified.");
+  saveState();
+  render();
 }
 
 function ensureWelcomeMessageFromChatZone(targetUsername, displayName) {
@@ -1733,6 +1782,11 @@ function renderControlPanel(app, me) {
               <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New password">
               <button type="button" class="btn" style="font-size:11px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
             </div>
+            <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
+              <span style="font-size:11px;color:#333;">Chats post: <b>${getUserTotalChatsCount(u)}</b></span>
+              <input type="number" id="cpAddChatPost_${escapeHtml(u.username)}" value="10" min="1" style="width:68px;padding:3px 5px;font-size:11px;">
+              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpAddChatPost('${escapeHtml(u.username)}')">Chat post Added</button>
+            </div>
           ` : ""}
           <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             ${canMod ? `
@@ -2006,6 +2060,28 @@ function cpSetPassword(username) {
   }
   target.password = newPass;
   setNotice("ok", `Password updated for ${target.username} (Password: ${newPass}).`);
+  saveState();
+  render();
+}
+
+function cpAddChatPost(username) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") {
+    setNotice("err", "Only Owner can add chat posts.");
+    render();
+    return;
+  }
+  const target = getUser(username);
+  const inp = document.getElementById("cpAddChatPost_" + username);
+  const addNum = parseInt(inp ? inp.value : "0", 10);
+  if (!target || isNaN(addNum) || addNum <= 0) {
+    setNotice("err", "Enter a valid number greater than 0 to add chat posts.");
+    render();
+    return;
+  }
+  target.chatPosts = (typeof target.chatPosts === "number" ? target.chatPosts : 0) + addNum;
+  if (czAnalytics) czAnalytics.logEvent("owner_chat_post_added", { target_user: target.username, added: addNum });
+  setNotice("ok", `Added ${addNum} chat posts to ${target.username} (Total: ${getUserTotalChatsCount(target)}).`);
   saveState();
   render();
 }
@@ -2513,7 +2589,7 @@ function tagChatUser(username) {
   }
   const inp = document.getElementById("roomMsgInput");
   if (!inp) return;
-  inp.value = `Chatzone : ${username} `;
+  inp.value = `${username} `;
   inp.focus();
 }
 
@@ -2561,6 +2637,7 @@ function sendRoomMsg(e) {
     const targetRoom = state.rooms.find(r => r.name === room.name);
     if (targetRoom) targetRoom.messages.push(msgObj);
   }
+  me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
 
   // Note: Always-online bots NEVER auto-reply to any message!
   if (czAnalytics) czAnalytics.logEvent("room_message_sent", { room_name: room.name });
