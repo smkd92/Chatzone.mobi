@@ -578,6 +578,46 @@ function defaultState() {
 let state = loadState();
 let suppressCloudPush = false;
 let lastLocalMutationAt = 0;
+let expandedCpUserActions = new Set();
+let cpUserSearchQuery = "";
+
+function persistPageStateInHash() {
+  try {
+    const payload = {
+      page: state.page || "login",
+      activeRoom: state.activeRoom || "Tamil",
+      activeHiddenKey: state.activeHiddenKey || "",
+      cpTab: state.cpTab || "users",
+      cpPage: state.cpPage || 1,
+      selectedProfile: state.selectedProfile || null,
+      selectedPmUser: state.selectedPmUser || "ChatZone",
+      pmActiveThreadUser: pmActiveThreadUser || ""
+    };
+    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+    if (window.location.hash !== "#cz=" + encoded) {
+      history.replaceState(null, "", "#cz=" + encoded);
+    }
+  } catch (e) {}
+}
+
+function restorePageStateFromHash() {
+  try {
+    const h = String(window.location.hash || "");
+    if (!h.startsWith("#cz=")) return;
+    const rawB64 = decodeURIComponent(h.slice(4));
+    const jsonStr = decodeURIComponent(escape(atob(rawB64)));
+    const p = JSON.parse(jsonStr);
+    if (!p || typeof p !== "object") return;
+    if (typeof p.page === "string" && p.page) state.page = p.page;
+    if (typeof p.activeRoom === "string" && p.activeRoom) state.activeRoom = p.activeRoom;
+    if (typeof p.activeHiddenKey === "string") state.activeHiddenKey = p.activeHiddenKey;
+    if (typeof p.cpTab === "string" && p.cpTab) state.cpTab = p.cpTab;
+    if (typeof p.cpPage === "number" && p.cpPage >= 1) state.cpPage = p.cpPage;
+    if (typeof p.selectedProfile === "string" || p.selectedProfile === null) state.selectedProfile = p.selectedProfile;
+    if (typeof p.selectedPmUser === "string" && p.selectedPmUser) state.selectedPmUser = p.selectedPmUser;
+    if (typeof p.pmActiveThreadUser === "string") pmActiveThreadUser = p.pmActiveThreadUser;
+  } catch (e) {}
+}
 
 function syncToFirebase() {
   if (!czDatabase || suppressCloudPush) return;
@@ -757,6 +797,7 @@ function loadState() {
 function saveState() {
   lastLocalMutationAt = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  persistPageStateInHash();
   syncToFirebase();
 }
 
@@ -924,6 +965,7 @@ function getFirebaseStatusHtml() {
 
 function render() {
   normalizeAllNamesInState();
+  persistPageStateInHash();
   const topRight = document.getElementById("topRightLink");
   const app = document.getElementById("app");
   if (!app) return;
@@ -1271,9 +1313,11 @@ function renderRules(app) {
       Nothing will be considered for accounts deleted/banned for violation of our Terms of Service.
       Users who get permanently banned will have no more access to our ChatZone.
     </div>
-    <div style="margin-top:10px;">
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
       <span class="link-blue" onclick="navigate('register')">I Agree</span> |
       <span class="link-blue" onclick="navigate('login')">Decline</span>
+      <button type="button" class="btn" onclick="navigate('login')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('login')">Home</button>
     </div>
   `;
 }
@@ -1288,7 +1332,10 @@ function renderForgot(app) {
       <input type="text" id="forgotInput" required>
       <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Recover</button></div>
     </form>
-    <div style="margin-top:8px;"><span class="link-blue" onclick="navigate('login')">Back to Login</span></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="navigate('login')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('login')">Home</button>
+    </div>
   `;
 }
 
@@ -1315,7 +1362,10 @@ function renderVerify(app) {
       <input type="text" id="verifyUser" required>
       <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Verify</button></div>
     </form>
-    <div style="margin-top:8px;"><span class="link-blue" onclick="navigate('login')">Back to Login</span></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="navigate('login')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('login')">Home</button>
+    </div>
   `;
 }
 
@@ -1457,7 +1507,10 @@ function renderTeamProfile(app, me) {
       <div><b>Location:</b> ${escapeHtml(target.location)}</div>
       <div><b>About Me:</b> ${escapeHtml(target.about)}</div>
     </div>
-    <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="navigate('home')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
+    </div>
   `;
 }
 
@@ -1501,7 +1554,10 @@ function renderOnline(app, me) {
         ${isChatting ? `<span style="font-size:10px;background:#e8f5e9;color:#1b5e20;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:bold;">Chatting</span>` : ""}
       </div>`;
     }).join("")}
-    <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="navigate('home')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
+    </div>
   `;
 }
 
@@ -1864,9 +1920,9 @@ function renderProfile(app, me) {
         <div style="margin-top:8px;"><button type="button" onclick="savePasswordUpdate(event, '${escapeHtml(target.username)}')" class="btn btn-primary">Update Password</button></div>
       </form>
     ` : ""}
-    <div style="margin-top:10px;display:flex;gap:6px;">
-      ${state.activeRoom ? `<button type="button" class="btn btn-primary" onclick="navigate('room')">Back to Chat Room</button>` : ""}
-      <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+      ${state.activeRoom ? `<button type="button" class="btn" onclick="navigate('room')">Back</button>` : `<button type="button" class="btn" onclick="navigate('home')">Back</button>`}
+      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
   `;
 }
@@ -2043,57 +2099,80 @@ function renderControlPanel(app, me) {
 
   let bodyHtml = "";
   if (state.cpTab === "users") {
-    const pager = renderPaginationBar(state.users.length);
-    const pagedUsers = state.users.slice(pager.startIdx, pager.endIdx);
+    const qLow = String(cpUserSearchQuery || "").trim().toLowerCase();
+    const filteredUsers = qLow
+      ? state.users.filter(u =>
+          String(u.username || "").toLowerCase().includes(qLow) ||
+          String(u.realName || "").toLowerCase().includes(qLow) ||
+          String(u.mobile || "").toLowerCase().includes(qLow) ||
+          String(u.location || "").toLowerCase().includes(qLow)
+        )
+      : state.users;
+    const pager = renderPaginationBar(filteredUsers.length);
+    const pagedUsers = filteredUsers.slice(pager.startIdx, pager.endIdx);
     bodyHtml = `
       <div class="card-box">
-        <div><b>Total Registered:</b> ${totalUsers}</div>
+        <div><b>Total Registered:</b> ${totalUsers} ${qLow ? `| <b>Matched:</b> ${filteredUsers.length}` : ""}</div>
         <div><b>Male:</b> ${maleCount} | <b>Female:</b> ${femaleCount}</div>
+        <div style="margin-top:6px;display:flex;gap:5px;align-items:center;">
+          <input type="text" id="cpUserSearchBox" value="${escapeHtml(cpUserSearchQuery)}" placeholder="🔍 User Search (name, mobile, city)..." oninput="handleCpUserSearchInput(this.value)" style="flex:1;padding:4px 7px;font-size:12px;">
+          ${cpUserSearchQuery ? `<button type="button" class="btn" style="font-size:11px;" onclick="clearCpUserSearch()">Clear</button>` : ""}
+        </div>
       </div>
       ${pager.html}
-      ${pagedUsers.map(u => {
+      ${pagedUsers.length ? pagedUsers.map(u => {
         const canMod = canModerateTarget(me, u);
         const canDelete = me.role === "Owner" || (me.role === "Admin" && u.role !== "Owner" && u.role !== "Admin");
         const isOwner = me.role === "Owner";
-        return `<div class="card-box">
-          <div>
-            <a href="#" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" class="${roleClass(u.role)}">${escapeHtml(u.username)}</a>
-            (${escapeHtml(u.role)} - ${escapeHtml(u.gender)})
+        const uKey = String(u.username || "").toLowerCase();
+        const isExpanded = expandedCpUserActions.has(uKey);
+        return `<div class="card-box" style="padding:6px 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <a href="#" onclick="toggleCpUserActions('${escapeHtml(u.username)}');return false;" class="${roleClass(u.role)}" style="text-decoration:none;font-size:12px;">${escapeHtml(u.username)}</a>
+            <span style="font-size:11px;color:#666;">${isExpanded ? "▲ Hide" : "▼ Options"}</span>
           </div>
-          <div style="font-size:11px;color:#555;">Mobile: ${escapeHtml(u.mobile || "-")} | IP: ${escapeHtml(u.ip || "-")}</div>
-          ${isOwner ? `
-            <div style="font-size:11px;color:#1b5e20;margin-top:3px;"><b>Password:</b> ${escapeHtml(u.password)}</div>
-            <div style="margin-top:5px;display:flex;gap:4px;align-items:center;">
-              <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New username">
-              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
-            </div>
-            <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
-              <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New password">
-              <button type="button" class="btn" style="font-size:11px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
-            </div>
-            <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
-              <span style="font-size:11px;color:#333;">Chats post: <b>${getUserTotalChatsCount(u)}</b></span>
-              <input type="number" id="cpAddChatPost_${escapeHtml(u.username)}" value="10" min="1" style="width:68px;padding:3px 5px;font-size:11px;">
-              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpAddChatPost('${escapeHtml(u.username)}')">Chat post Added</button>
+          ${isExpanded ? `
+            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #ccc;">
+              <div style="font-size:11px;color:#444;">Role: <b>${escapeHtml(u.role)}</b> | Gender: <b>${escapeHtml(u.gender)}</b></div>
+              <div style="font-size:11px;color:#555;">Mobile: ${escapeHtml(u.mobile || "-")} | IP: ${escapeHtml(u.ip || "-")}</div>
+              <div style="margin-top:4px;">
+                <button type="button" class="btn" style="font-size:11px;padding:2px 7px;" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">View Full Profile</button>
+              </div>
+              ${isOwner ? `
+                <div style="font-size:11px;color:#1b5e20;margin-top:4px;"><b>Password:</b> ${escapeHtml(u.password)}</div>
+                <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
+                  <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New username">
+                  <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
+                </div>
+                <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
+                  <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New password">
+                  <button type="button" class="btn" style="font-size:11px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
+                </div>
+                <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
+                  <span style="font-size:11px;color:#333;">Chats post: <b>${getUserTotalChatsCount(u)}</b></span>
+                  <input type="number" id="cpAddChatPost_${escapeHtml(u.username)}" value="10" min="1" style="width:64px;padding:3px 5px;font-size:11px;">
+                  <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpAddChatPost('${escapeHtml(u.username)}')">Chat post Added</button>
+                </div>
+              ` : ""}
+              <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+                ${canMod ? `
+                  <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:2px;font-size:11px;">
+                    <option value="1000">1000 sec</option>
+                    <option value="10000">10000 sec</option>
+                    <option value="30000">30000 sec</option>
+                    <option value="87000">87000 sec</option>
+                  </select>
+                  <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick Out</button>
+                  ${rank >= 2 ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpBanUser('${escapeHtml(u.username)}')">Ban</button>` : ""}
+                ` : ""}
+                ${canDelete && u.username !== me.username ? `
+                  <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete Account</button>
+                ` : ""}
+              </div>
             </div>
           ` : ""}
-          <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-            ${canMod ? `
-              <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:2px;font-size:11px;">
-                <option value="1000">1000 sec</option>
-                <option value="10000">10000 sec</option>
-                <option value="30000">30000 sec</option>
-                <option value="87000">87000 sec</option>
-              </select>
-              <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick Out</button>
-              ${rank >= 2 ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpBanUser('${escapeHtml(u.username)}')">Ban</button>` : ""}
-            ` : ""}
-            ${canDelete && u.username !== me.username ? `
-              <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete Account</button>
-            ` : ""}
-          </div>
         </div>`;
-      }).join("")}
+      }).join("") : `<div class="card-box" style="color:#666;">No matching users found for "${escapeHtml(cpUserSearchQuery)}".</div>`}
       ${pager.html}
     `;
   } else if (state.cpTab === "roles") {
@@ -2252,8 +2331,9 @@ function renderControlPanel(app, me) {
       <button type="button" class="tab-btn ${state.cpTab === "create" ? "active" : ""}" onclick="state.cpTab='create';state.cpPage=1;render()">5. Create / Rooms</button>
     </div>
     ${bodyHtml}
-    <div style="margin-top:8px;">
-      <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="navigate('home')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
   `;
 }
@@ -2741,6 +2821,10 @@ function renderMessages(app, me) {
         <input type="text" id="pmText" placeholder="Write a message..." required>
         <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Send</button></div>
       </form>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="backToPmInboxList()">Back</button>
+        <button type="button" class="btn btn-primary" onclick="backToPmInboxList();navigate('home')">Home</button>
+      </div>
     `;
     return;
   }
@@ -3547,6 +3631,41 @@ function roomQuickBan(username) {
   render();
 }
 
+function toggleCpUserActions(username) {
+  const key = String(username || "").trim().toLowerCase();
+  if (!key) return;
+  if (expandedCpUserActions.has(key)) {
+    expandedCpUserActions.delete(key);
+  } else {
+    expandedCpUserActions.add(key);
+  }
+  render();
+}
+
+function handleCpUserSearchInput(val) {
+  cpUserSearchQuery = String(val || "");
+  state.cpPage = 1;
+  render();
+  const inp = document.getElementById("cpUserSearchBox");
+  if (inp) {
+    inp.focus();
+    const len = inp.value.length;
+    try { inp.setSelectionRange(len, len); } catch (e) {}
+  }
+}
+
+function clearCpUserSearch() {
+  cpUserSearchQuery = "";
+  state.cpPage = 1;
+  render();
+}
+
+window.addEventListener("hashchange", function() {
+  restorePageStateFromHash();
+  render();
+});
+
+restorePageStateFromHash();
 setupRoomAutoRefresh();
 render();
 listenFirebaseUpdates();
