@@ -1322,7 +1322,7 @@ function openTeamCategory(cat, pageNum) {
 
 function openTeamProfile(username) {
   state.selectedProfile = username;
-  state.page = "team_profile";
+  state.page = "profile";
   render();
 }
 
@@ -1492,9 +1492,134 @@ function getUserTotalChatsCount(u) {
   return count;
 }
 
+function ensureUserSocialArrays(u) {
+  if (!u || typeof u !== "object") return;
+  if (!Array.isArray(u.blockedUsers)) u.blockedUsers = [];
+  if (!Array.isArray(u.friends)) u.friends = [];
+}
+
+function isUserBlocked(me, targetUsername) {
+  if (!me || !targetUsername) return false;
+  ensureUserSocialArrays(me);
+  return me.blockedUsers.some(x => String(x).toLowerCase() === String(targetUsername).toLowerCase());
+}
+
+function toggleBlockUser(targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername);
+  if (!me || !target) return;
+  if (me.username.toLowerCase() === target.username.toLowerCase()) {
+    setNotice("err", "You cannot block your own profile.");
+    render();
+    return;
+  }
+  ensureUserSocialArrays(me);
+  const idx = me.blockedUsers.findIndex(x => String(x).toLowerCase() === target.username.toLowerCase());
+  if (idx >= 0) {
+    me.blockedUsers.splice(idx, 1);
+    setNotice("ok", `Unblocked ${target.username}.`);
+  } else {
+    me.blockedUsers.push(target.username);
+    setNotice("ok", `Blocked ${target.username}.`);
+  }
+  saveState();
+  render();
+}
+
+function isFriendUser(me, targetUsername) {
+  if (!me || !targetUsername) return false;
+  ensureUserSocialArrays(me);
+  return me.friends.some(x => String(x).toLowerCase() === String(targetUsername).toLowerCase());
+}
+
+function toggleFriendRequest(targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername);
+  if (!me || !target) return;
+  if (me.username.toLowerCase() === target.username.toLowerCase()) {
+    setNotice("err", "You cannot send a friend request to yourself.");
+    render();
+    return;
+  }
+  ensureUserSocialArrays(me);
+  ensureUserSocialArrays(target);
+  const idx = me.friends.findIndex(x => String(x).toLowerCase() === target.username.toLowerCase());
+  if (idx >= 0) {
+    me.friends.splice(idx, 1);
+    target.friends = target.friends.filter(x => String(x).toLowerCase() !== me.username.toLowerCase());
+    setNotice("ok", `Unfriended ${target.username}.`);
+  } else {
+    me.friends.push(target.username);
+    if (!target.friends.some(x => String(x).toLowerCase() === me.username.toLowerCase())) {
+      target.friends.push(me.username);
+    }
+    if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+    state.privateMessages.push({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      from: me.username,
+      to: target.username,
+      text: `Hi ${target.username}, I sent you a Friend Request on ChatZone!`,
+      time: formatIndianTime12h(new Date()),
+      read: false
+    });
+    setNotice("ok", `Friend Request sent to ${target.username} (Now Friends).`);
+  }
+  saveState();
+  render();
+}
+
+function openSendPmToUser(targetUsername) {
+  const target = getUser(targetUsername);
+  if (!target) return;
+  state.selectedPmUser = target.username;
+  state.page = "messages";
+  render();
+}
+
+let reportingTargetUser = "";
+
+function openReportProfileBox(targetUsername) {
+  reportingTargetUser = targetUsername;
+  render();
+}
+
+function cancelReportProfileBox() {
+  reportingTargetUser = "";
+  render();
+}
+
+function submitReportToChatzone(targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername);
+  if (!me || !target) return;
+  const reasonEl = document.getElementById("reportReasonInput");
+  const reason = reasonEl ? reasonEl.value.trim() : "";
+  if (!reason) {
+    setNotice("err", "Please enter a reason to report this profile.");
+    render();
+    return;
+  }
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  state.privateMessages.push({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    from: me.username,
+    to: "ChatZone",
+    text: `[Profile Report] Reported User: ${target.username} (${target.role}) | Reason: ${reason}`,
+    time: formatIndianTime12h(new Date()),
+    read: false
+  });
+  reportingTargetUser = "";
+  if (czAnalytics) czAnalytics.logEvent("profile_reported_to_chatzone", { reported_user: target.username });
+  setNotice("ok", `Report sent directly to ChatZone message box!`);
+  saveState();
+  render();
+}
+
 function renderProfile(app, me) {
   const target = getUser(state.selectedProfile) || me;
-  const isSelf = target.username === me.username;
+  ensureUserSocialArrays(me);
+  ensureUserSocialArrays(target);
+  const isSelf = target.username.toLowerCase() === me.username.toLowerCase();
   const isOwner = me.role === "Owner";
   const canEditTarget = isSelf || isOwner || (me.role === "Admin" && target.role !== "Owner");
   const canUpdatePass = isSelf || isOwner;
@@ -1506,21 +1631,22 @@ function renderProfile(app, me) {
   const totalChats = getUserTotalChatsCount(target);
   const isUserOnline = Boolean(target.online) || isBotUsername(target.username);
   const statusText = isUserOnline ? "Online" : "Offline";
-  const lastSeenText = isUserOnline ? "Online Now" : (target.lastSeen || "Recently");
-  const regText = target.regDate || "01-01-2025";
+  const blocked = isUserBlocked(me, target.username);
+  const friended = isFriendUser(me, target.username);
+  const isReportingThis = reportingTargetUser && reportingTargetUser.toLowerCase() === target.username.toLowerCase();
 
   app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">User Profile Details</div>
     <div class="card-box">
-      <div style="background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;padding:5px 8px;border-radius:3px;font-weight:bold;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+      <div style="background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;padding:6px 8px;border-radius:3px;font-weight:bold;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
         <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#1976d2;color:#fff;font-size:11px;font-weight:bold;">✔</span>
-        <span>chatzone verified profile!</span>
+        <span>This Profile has Chatzone verified!</span>
       </div>
 
       <div style="margin-bottom:8px;">
-        <div style="font-weight:bold;margin-bottom:4px;">Profile photo:</div>
+        <div style="font-weight:bold;margin-bottom:4px;">Profile picture:</div>
         <div style="display:flex;align-items:center;gap:10px;">
           <img src="${escapeHtml(getUserAvatarSrc(target))}" alt="${escapeHtml(target.username)}" class="avatar-lg">
           ${canEditTarget ? `
@@ -1535,18 +1661,35 @@ function renderProfile(app, me) {
         </div>
       </div>
 
-      <div style="line-height:1.7;">
-        <div><b>Name:</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span> (${escapeHtml(target.realName || target.username)})</div>
-        <div><b>Age:</b> ${escapeHtml(ageText)}</div>
+      <div style="line-height:1.75;">
+        <div><b>User Name :</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span></div>
+        <div><b>Age :</b> ${escapeHtml(ageText)}</div>
         <div><b>Gender:</b> ${escapeHtml(target.gender || "Not specified")}</div>
-        <div><b>Chats post:</b> ${totalChats}</div>
+        <div><b>Role :</b> ${escapeHtml(target.role || "Member")}</div>
+        <div><b>Location :</b> ${escapeHtml(target.location || "India")}</div>
+        <div><b>Chat post :</b> ${totalChats}</div>
         <div><b>Status:</b> <span style="color:${isUserOnline ? "#1b5e20" : "#c62828"};font-weight:bold;">${statusText}</span></div>
-        <div><b>Registration:</b> ${escapeHtml(regText)}</div>
-        <div><b>Location:</b> ${escapeHtml(target.location || "India")}</div>
-        <div><b>Last Seen:</b> ${escapeHtml(lastSeenText)}</div>
-        <div><b>About:</b> ${escapeHtml(target.about || "ChatZone Member")}</div>
+        <div><b>About :</b> ${escapeHtml(target.about || "ChatZone Member")}</div>
         ${isOwner ? `<div><b>Password:</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
+
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ Send PM</button>
+        <button type="button" class="btn ${blocked ? "btn-primary" : ""}" style="font-size:11px;" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
+        <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="openReportProfileBox('${escapeHtml(target.username)}')">🚩 Report This Profile</button>
+        <button type="button" class="btn ${friended ? "" : "btn-primary"}" style="font-size:11px;" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Un Friend" : "🤝 Send Friend Request"}</button>
+      </div>
+
+      ${isReportingThis ? `
+        <div style="margin-top:8px;padding:8px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:3px;">
+          <div style="font-weight:bold;color:#c62828;margin-bottom:4px;">Report ${escapeHtml(target.username)} directly to ChatZone:</div>
+          <input type="text" id="reportReasonInput" placeholder="Write report reason for ChatZone..." required>
+          <div style="margin-top:6px;display:flex;gap:6px;">
+            <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="submitReportToChatzone('${escapeHtml(target.username)}')">Send to ChatZone</button>
+            <button type="button" class="btn" style="font-size:11px;" onclick="cancelReportProfileBox()">Cancel</button>
+          </div>
+        </div>
+      ` : ""}
     </div>
 
     ${canEditTarget ? `
