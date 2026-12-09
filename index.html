@@ -308,7 +308,7 @@ function defaultState() {
     ipBlockEnabled: true,
     notice: null,
     users: [
-      { username: "Owner_Main", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ip },
+      { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ip },
       { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2" },
       { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3" },
       { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4" },
@@ -324,7 +324,7 @@ function defaultState() {
       { name: "Hidden Room", icon: "🔒", messages: [] }
     ],
     updates: [
-      { id: 1, title: "CZ Update", text: "Welcome to ChatZone! New members receive a welcome message from ChatZone.", by: "Owner_Main" }
+      { id: 1, title: "CZ Update", text: "Welcome to ChatZone! New members receive a welcome message from ChatZone.", by: "ChatZone" }
     ],
     privateMessages: [
       { id: 1, from: "ChatZone", to: "Tamil_Nanban", text: "Welcome to ChatZone! Enjoy chatting with friends.", time: "09:05", read: true }
@@ -416,7 +416,17 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed, ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true };
+    const merged = { ...defaultState(), ...parsed, ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true };
+    if (Array.isArray(merged.users)) {
+      merged.users.forEach(u => {
+        if (u && u.role === "Owner" && u.username === "Owner_Main") {
+          u.username = "ChatZone";
+        }
+      });
+    }
+    if (merged.currentUser === "Owner_Main") merged.currentUser = "ChatZone";
+    if (merged.selectedProfile === "Owner_Main") merged.selectedProfile = "ChatZone";
+    return merged;
   } catch (e) {
     return defaultState();
   }
@@ -1035,7 +1045,9 @@ function renderProfile(app, me) {
 function applyUsernameRename(oldName, newName) {
   const cleanNew = String(newName || "").trim();
   if (!cleanNew || oldName === cleanNew) return true;
-  if (cleanNew.toLowerCase() === "chatzone") {
+  const existingTarget = getUser(oldName);
+  const isOwnerTarget = existingTarget && existingTarget.role === "Owner";
+  if (cleanNew.toLowerCase() === "chatzone" && !isOwnerTarget) {
     setNotice("err", "Cannot use reserved name 'ChatZone'.");
     return false;
   }
