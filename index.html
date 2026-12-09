@@ -1600,17 +1600,19 @@ function submitReportToChatzone(targetUsername) {
     return;
   }
   if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  const czAccount = getUser("ChatZone") || getUser("Chatzone");
+  const czRecipient = czAccount ? czAccount.username : "ChatZone";
   state.privateMessages.push({
     id: Date.now() + Math.floor(Math.random() * 1000),
     from: me.username,
-    to: "ChatZone",
-    text: `[Profile Report] Reported User: ${target.username} (${target.role}) | Reason: ${reason}`,
+    to: czRecipient,
+    text: `Profile Report -> User: ${target.username} (${target.role}) | Reason: ${reason}`,
     time: formatIndianTime12h(new Date()),
     read: false
   });
   reportingTargetUser = "";
-  if (czAnalytics) czAnalytics.logEvent("profile_reported_to_chatzone", { reported_user: target.username });
-  setNotice("ok", `Report sent directly to ChatZone message box!`);
+  if (czAnalytics) czAnalytics.logEvent("profile_reported_to_chatzone", { reported_user: target.username, recipient: czRecipient });
+  setNotice("ok", `Report message sent to ${czRecipient} inbox!`);
   saveState();
   render();
 }
@@ -1673,11 +1675,11 @@ function renderProfile(app, me) {
         ${isOwner ? `<div><b>Password:</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
 
-      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ Send PM</button>
-        <button type="button" class="btn ${blocked ? "btn-primary" : ""}" style="font-size:11px;" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
-        <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="openReportProfileBox('${escapeHtml(target.username)}')">🚩 Report This Profile</button>
-        <button type="button" class="btn ${friended ? "" : "btn-primary"}" style="font-size:11px;" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Un Friend" : "🤝 Send Friend Request"}</button>
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn btn-primary" style="font-size:12px;width:100%;text-align:left;" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ Send PM</button>
+        <button type="button" class="btn ${blocked ? "btn-primary" : ""}" style="font-size:12px;width:100%;text-align:left;" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
+        <button type="button" class="btn btn-danger" style="font-size:12px;width:100%;text-align:left;" onclick="openReportProfileBox('${escapeHtml(target.username)}')">🚩 Report This Profile</button>
+        <button type="button" class="btn ${friended ? "" : "btn-primary"}" style="font-size:12px;width:100%;text-align:left;" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Un Friend" : "🤝 Send Friend Request"}</button>
       </div>
 
       ${isReportingThis ? `
@@ -2377,9 +2379,12 @@ function ownerDeleteSite() {
 }
 
 function renderMessages(app, me) {
-  const myMsgs = state.privateMessages.filter(m => m.to === me.username || m.from === me.username);
+  const meLow = String(me.username || "").toLowerCase();
+  const myMsgs = state.privateMessages.filter(m =>
+    String(m.to || "").toLowerCase() === meLow || String(m.from || "").toLowerCase() === meLow
+  );
   state.privateMessages.forEach(m => {
-    if (m.to === me.username) m.read = true;
+    if (String(m.to || "").toLowerCase() === meLow) m.read = true;
   });
   saveState();
 
