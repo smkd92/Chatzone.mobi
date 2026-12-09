@@ -387,6 +387,7 @@ function listenFirebaseUpdates() {
       }
       suppressCloudPush = true;
       if (Array.isArray(val.users) && val.users.length) state.users = val.users;
+      normalizeAllNamesInState();
       if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
@@ -450,6 +451,54 @@ function consumeNotice() {
     saveState();
   }
   return n;
+}
+
+function formatFirstCap(name) {
+  const s = String(name || "").trim();
+  if (!s) return "";
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function normalizeAllNamesInState() {
+  if (!state) return;
+  const renameMap = new Map();
+  if (Array.isArray(state.users)) {
+    state.users.forEach(u => {
+      if (!u || !u.username) return;
+      const formatted = formatFirstCap(u.username);
+      if (formatted && formatted !== u.username) {
+        renameMap.set(u.username.toLowerCase(), formatted);
+        u.username = formatted;
+      }
+      if (u.realName) {
+        u.realName = formatFirstCap(u.realName);
+      }
+    });
+  }
+  if (state.currentUser) {
+    state.currentUser = formatFirstCap(state.currentUser);
+  }
+  if (state.selectedProfile) {
+    state.selectedProfile = formatFirstCap(state.selectedProfile);
+  }
+  if (Array.isArray(state.rooms)) {
+    state.rooms.forEach(r => {
+      (r.messages || []).forEach(m => {
+        if (m && m.sender) m.sender = formatFirstCap(m.sender);
+      });
+    });
+  }
+  if (Array.isArray(state.privateMessages)) {
+    state.privateMessages.forEach(pm => {
+      if (pm && pm.from && pm.from.toLowerCase() !== "chatzone") pm.from = formatFirstCap(pm.from);
+      if (pm && pm.to && pm.to.toLowerCase() !== "chatzone") pm.to = formatFirstCap(pm.to);
+    });
+  }
+  if (Array.isArray(state.updates)) {
+    state.updates.forEach(up => {
+      if (up && up.by) up.by = formatFirstCap(up.by);
+    });
+  }
 }
 
 function getUser(username) {
@@ -521,6 +570,7 @@ function getFirebaseStatusHtml() {
 }
 
 function render() {
+  normalizeAllNamesInState();
   const topRight = document.getElementById("topRightLink");
   const app = document.getElementById("app");
   if (!app) return;
@@ -615,9 +665,12 @@ function handleLogin(e) {
     render();
     return;
   }
+  u.username = formatFirstCap(u.username);
+  if (u.realName) u.realName = formatFirstCap(u.realName);
   u.online = true;
   state.currentUser = u.username;
   state.page = "home";
+  normalizeAllNamesInState();
   if (czAnalytics) czAnalytics.logEvent("login", { method: "password", role: u.role });
   saveState();
   render();
@@ -692,9 +745,11 @@ function renderRegister(app) {
 
 function handleRegister(e) {
   e.preventDefault();
-  const username = document.getElementById("regUsername").value.trim();
+  const rawUsername = document.getElementById("regUsername").value.trim();
+  const username = formatFirstCap(rawUsername);
   const password = document.getElementById("regPassword").value;
-  const realName = document.getElementById("regRealName").value.trim() || username;
+  const rawRealName = document.getElementById("regRealName").value.trim() || username;
+  const realName = formatFirstCap(rawRealName);
   const email = document.getElementById("regEmail").value.trim();
   const gender = document.getElementById("regGender").value;
   const dob = [
@@ -1043,7 +1098,7 @@ function renderProfile(app, me) {
 }
 
 function applyUsernameRename(oldName, newName) {
-  const cleanNew = String(newName || "").trim();
+  const cleanNew = formatFirstCap(newName);
   if (!cleanNew || oldName === cleanNew) return true;
   const existingTarget = getUser(oldName);
   const isOwnerTarget = existingTarget && existingTarget.role === "Owner";
@@ -1536,7 +1591,7 @@ function cpCreateAccount(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
   if (me.role !== "Admin" && me.role !== "Owner") return;
-  const u = document.getElementById("newAccUser").value.trim();
+  const u = formatFirstCap(document.getElementById("newAccUser").value.trim());
   const p = document.getElementById("newAccPass").value;
   const g = document.getElementById("newAccGender").value;
   const r = document.getElementById("newAccRole").value;
