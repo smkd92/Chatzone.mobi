@@ -305,6 +305,7 @@ function defaultState() {
     selectedProfile: null,
     selectedPmUser: "ChatZone",
     captcha: String(Math.floor(10000 + Math.random() * 90000)),
+    ipBlockEnabled: true,
     notice: null,
     users: [
       { username: "Owner_Main", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ip },
@@ -343,6 +344,7 @@ function syncToFirebase() {
       rooms: state.rooms,
       updates: state.updates,
       privateMessages: state.privateMessages,
+      ipBlockEnabled: Boolean(state.ipBlockEnabled),
       updatedAt: Date.now()
     };
     czDatabase.ref("chatzone_data").set(cloudPayload).catch(() => {});
@@ -360,6 +362,7 @@ function listenFirebaseUpdates() {
       if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
+      if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       suppressCloudPush = false;
       render();
@@ -372,7 +375,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    return { ...defaultState(), ...parsed, ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true };
   } catch (e) {
     return defaultState();
   }
@@ -673,12 +676,14 @@ function handleRegister(e) {
     return;
   }
 
-  const existingByIp = state.users.find(u => u.ip === ip);
-  if (existingByIp) {
-    refreshCaptcha();
-    setNotice("err", "An account is already registered from this IP / device. Multiple fake IDs are blocked.");
-    render();
-    return;
+  if (state.ipBlockEnabled) {
+    const existingByIp = state.users.find(u => u.ip === ip);
+    if (existingByIp) {
+      refreshCaptcha();
+      setNotice("err", "An account is already registered from this IP / device. Multiple fake IDs are blocked.");
+      render();
+      return;
+    }
   }
 
   const newUser = {
@@ -1122,6 +1127,15 @@ function renderControlPanel(app, me) {
       ` : `<div class="card-box">Admin or Owner permission is required to create/delete accounts and rooms.</div>`}
 
       ${me.role === "Owner" ? `
+        <div class="card-box" style="border-color:#1b5e20;background:#f1f8e9;">
+          <div style="color:#1b5e20;font-weight:bold;">Owner IP Block Control:</div>
+          <div style="font-size:11px;margin:3px 0;">
+            Status: <b>${state.ipBlockEnabled ? "ON (Fake ID IP Block Active)" : "OFF (Multiple Accounts Allowed from Same IP)"}</b>
+          </div>
+          <button type="button" class="btn ${state.ipBlockEnabled ? "btn-danger" : "btn-primary"}" style="font-size:11px;" onclick="ownerToggleIpBlock()">
+            ${state.ipBlockEnabled ? "Turn IP Block OFF" : "Turn IP Block ON"}
+          </button>
+        </div>
         <div class="card-box" style="border-color:#c62828;background:#fff5f5;">
           <div style="color:#c62828;font-weight:bold;">Owner Supreme Zone:</div>
           <div style="font-size:11px;margin:3px 0;">Delete or reset the entire site.</div>
@@ -1299,6 +1313,18 @@ function cpDeleteRoom(name) {
   if (me.role !== "Admin" && me.role !== "Owner") return;
   state.rooms = state.rooms.filter(r => r.name !== name);
   setNotice("ok", `${name} room deleted.`);
+  saveState();
+  render();
+}
+
+function ownerToggleIpBlock() {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  state.ipBlockEnabled = !state.ipBlockEnabled;
+  if (czAnalytics) {
+    czAnalytics.logEvent("owner_ip_block_toggled", { enabled: state.ipBlockEnabled });
+  }
+  setNotice("ok", `IP Block is now ${state.ipBlockEnabled ? "ON" : "OFF"}.`);
   saveState();
   render();
 }
