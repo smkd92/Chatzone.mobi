@@ -905,6 +905,12 @@ function renderOnline(app, me) {
 function renderProfile(app, me) {
   const target = getUser(state.selectedProfile) || me;
   const isSelf = target.username === me.username;
+  const canEditTarget = isSelf || me.role === "Owner" || (me.role === "Admin" && target.role !== "Owner");
+  const dobParts = String(target.dob || "").split("-");
+  const dobD = dobParts[0] || "";
+  const dobM = dobParts[1] || "";
+  const dobY = dobParts[2] || "";
+
   app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
@@ -913,24 +919,60 @@ function renderProfile(app, me) {
       <div><b>Username:</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span></div>
       <div><b>Role:</b> ${escapeHtml(target.role)}</div>
       <div><b>Real Name:</b> ${escapeHtml(target.realName)}</div>
+      <div><b>Email:</b> ${escapeHtml(target.email || "-")}</div>
       <div><b>Gender:</b> ${escapeHtml(target.gender)}</div>
       <div><b>DOB:</b> ${escapeHtml(target.dob)}</div>
       <div><b>Location:</b> ${escapeHtml(target.location)}</div>
       <div><b>Mobile:</b> ${escapeHtml(target.mobile || "-")}</div>
       <div><b>About Me:</b> ${escapeHtml(target.about)}</div>
     </div>
-    ${isSelf ? `
-      <div class="section-green">Edit Profile</div>
-      <form onsubmit="saveProfileEdit(event)">
+    ${canEditTarget ? `
+      <div class="section-green">Edit Profile (${escapeHtml(target.username)})</div>
+      <form onsubmit="saveProfileEdit(event, '${escapeHtml(target.username)}')" class="card-box">
         <label class="field-lbl">Real Name:</label>
         <input type="text" id="edRealName" value="${escapeHtml(target.realName)}">
+
+        <label class="field-lbl">Email:</label>
+        <input type="email" id="edEmail" value="${escapeHtml(target.email || "")}">
+
+        <label class="field-lbl">Gender:</label>
+        <select id="edGender">
+          <option value="Male" ${target.gender === "Male" ? "selected" : ""}>Male</option>
+          <option value="Female" ${target.gender === "Female" ? "selected" : ""}>Female</option>
+        </select>
+
+        <label class="field-lbl">Date of Birth (DD-MM-YYYY):</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="edDobD" value="${escapeHtml(dobD)}" placeholder="DD" maxlength="2" style="width:30%;">
+          <input type="text" id="edDobM" value="${escapeHtml(dobM)}" placeholder="MM" maxlength="2" style="width:30%;">
+          <input type="text" id="edDobY" value="${escapeHtml(dobY)}" placeholder="YYYY" maxlength="4" style="width:40%;">
+        </div>
+
         <label class="field-lbl">Location:</label>
         <input type="text" id="edLocation" value="${escapeHtml(target.location)}">
+
         <label class="field-lbl">Mobile:</label>
         <input type="text" id="edMobile" value="${escapeHtml(target.mobile || "")}">
+
         <label class="field-lbl">About Me:</label>
         <input type="text" id="edAbout" value="${escapeHtml(target.about)}">
+
         <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Save Profile</button></div>
+      </form>
+
+      <div class="section-green">🔐 Update Password (${escapeHtml(target.username)})</div>
+      <form onsubmit="savePasswordUpdate(event, '${escapeHtml(target.username)}')" class="card-box">
+        ${isSelf ? `
+          <label class="field-lbl">Current Password:</label>
+          <input type="password" id="curPasswordInput" required>
+        ` : ""}
+        <label class="field-lbl">New Password:</label>
+        <input type="password" id="newPasswordInput" minlength="3" required>
+
+        <label class="field-lbl">Confirm New Password:</label>
+        <input type="password" id="confirmPasswordInput" minlength="3" required>
+
+        <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Update Password</button></div>
       </form>
     ` : ""}
     <div style="margin-top:10px;">
@@ -939,15 +981,74 @@ function renderProfile(app, me) {
   `;
 }
 
-function saveProfileEdit(e) {
+function saveProfileEdit(e, targetUsername) {
   e.preventDefault();
   const me = getUser(state.currentUser);
-  if (!me) return;
-  me.realName = document.getElementById("edRealName").value.trim() || me.realName;
-  me.location = document.getElementById("edLocation").value.trim() || me.location;
-  me.mobile = document.getElementById("edMobile").value.trim();
-  me.about = document.getElementById("edAbout").value.trim();
-  setNotice("ok", "Profile updated.");
+  const target = getUser(targetUsername) || me;
+  if (!me || !target) return;
+  const isSelf = target.username === me.username;
+  if (!isSelf && me.role !== "Owner" && !(me.role === "Admin" && target.role !== "Owner")) {
+    setNotice("err", "Permission denied to edit this profile.");
+    render();
+    return;
+  }
+
+  target.realName = document.getElementById("edRealName").value.trim() || target.realName;
+  target.email = document.getElementById("edEmail").value.trim() || target.email;
+  target.gender = document.getElementById("edGender").value || target.gender;
+  const d = document.getElementById("edDobD").value.trim();
+  const m = document.getElementById("edDobM").value.trim();
+  const y = document.getElementById("edDobY").value.trim();
+  const joinedDob = [d, m, y].filter(Boolean).join("-");
+  if (joinedDob) target.dob = joinedDob;
+  target.location = document.getElementById("edLocation").value.trim() || target.location;
+  target.mobile = document.getElementById("edMobile").value.trim();
+  target.about = document.getElementById("edAbout").value.trim();
+
+  if (czAnalytics) czAnalytics.logEvent("profile_updated", { target_user: target.username, by_self: isSelf });
+  setNotice("ok", `Profile updated for ${target.username}.`);
+  saveState();
+  render();
+}
+
+function savePasswordUpdate(e, targetUsername) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername) || me;
+  if (!me || !target) return;
+  const isSelf = target.username === me.username;
+  if (!isSelf && me.role !== "Owner" && !(me.role === "Admin" && target.role !== "Owner")) {
+    setNotice("err", "Permission denied to update password.");
+    render();
+    return;
+  }
+
+  if (isSelf) {
+    const curPass = document.getElementById("curPasswordInput")?.value || "";
+    if (curPass !== target.password) {
+      setNotice("err", "Current password is incorrect.");
+      render();
+      return;
+    }
+  }
+
+  const newPass = document.getElementById("newPasswordInput").value;
+  const confirmPass = document.getElementById("confirmPasswordInput").value;
+
+  if (newPass.length < 3) {
+    setNotice("err", "New password must be at least 3 characters.");
+    render();
+    return;
+  }
+  if (newPass !== confirmPass) {
+    setNotice("err", "New password and confirm password do not match.");
+    render();
+    return;
+  }
+
+  target.password = newPass;
+  if (czAnalytics) czAnalytics.logEvent("password_updated", { target_user: target.username, by_self: isSelf });
+  setNotice("ok", `Password updated successfully for ${target.username}.`);
   saveState();
   render();
 }
