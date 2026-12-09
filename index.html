@@ -335,6 +335,7 @@ function defaultState() {
 
 let state = loadState();
 let suppressCloudPush = false;
+let lastLocalMutationAt = 0;
 
 function syncToFirebase() {
   if (!czDatabase || suppressCloudPush) return;
@@ -347,27 +348,67 @@ function syncToFirebase() {
       ipBlockEnabled: Boolean(state.ipBlockEnabled),
       updatedAt: Date.now()
     };
-    czDatabase.ref("chatzone_data").set(cloudPayload).catch(() => {});
+    czDatabase.ref("chatzone_data").set(cloudPayload)
+      .then(() => {
+        czDbErrorMsg = "";
+      })
+      .catch((err) => {
+        czDbErrorMsg = err && err.message ? err.message : "RTDB Write Blocked";
+      });
   } catch (e) {}
 }
 
+let czDbConnected = false;
+let czDbErrorMsg = "";
+
 function listenFirebaseUpdates() {
-  if (!czDatabase) return;
+  if (!czDatabase) {
+    czDbErrorMsg = "Database SDK unavailable";
+    render();
+    return;
+  }
   try {
+    czDatabase.ref(".info/connected").on("value", (snap) => {
+      czDbConnected = Boolean(snap.val());
+      render();
+    });
+
     czDatabase.ref("chatzone_data").on("value", (snap) => {
+      czDbErrorMsg = "";
       const val = snap.val();
-      if (!val) return;
+      if (!val) {
+        // Seed initial data once if database node is empty
+        syncToFirebase();
+        return;
+      }
+      // Avoid clobbering fresh local edits (like password/profile updates) right after save
+      if (Date.now() - lastLocalMutationAt < 2500) {
+        return;
+      }
       suppressCloudPush = true;
       if (Array.isArray(val.users) && val.users.length) state.users = val.users;
       if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
       if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
+
+      // Ensure currentUser still exists if synced from cloud
+      if (state.currentUser && !getUser(state.currentUser)) {
+        state.currentUser = null;
+        state.page = "login";
+      }
+
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       suppressCloudPush = false;
       render();
+    }, (err) => {
+      czDbErrorMsg = err && err.message ? err.message : "RTDB Permission Denied";
+      render();
     });
-  } catch (e) {}
+  } catch (e) {
+    czDbErrorMsg = e && e.message ? e.message : "RTDB Listener Error";
+    render();
+  }
 }
 
 function loadState() {
@@ -382,6 +423,7 @@ function loadState() {
 }
 
 function saveState() {
+  lastLocalMutationAt = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   syncToFirebase();
 }
@@ -456,8 +498,11 @@ function getFirebaseStatusHtml() {
   const dbOk = Boolean(czDatabase);
   const anOk = Boolean(czAnalytics);
   const onlineNet = typeof navigator !== "undefined" ? navigator.onLine : true;
+  if (czDbErrorMsg) {
+    return `<div style="background:#fdecea;color:#b71c1c;border:1px solid #f5c6cb;padding:4px 7px;border-radius:3px;font-size:11px;margin-bottom:8px;">RTDB Rule/Error: ${escapeHtml(czDbErrorMsg)} (Local Login Active)</div>`;
+  }
   const label = (appOk && dbOk)
-    ? `Firebase Connected (chatzone-ba8c2) | DB: Ready | Analytics: ${anOk ? "Active" : "N/A"} | Net: ${onlineNet ? "Online" : "Offline"}`
+    ? `Firebase (chatzone-ba8c2) | RTDB: ${czDbConnected ? "Live" : "Syncing"} | Analytics: ${anOk ? "Active" : "N/A"} | Net: ${onlineNet ? "Online" : "Offline"}`
     : `Firebase Offline/Fallback Mode | App: ${appOk ? "OK" : "Err"} | DB: ${dbOk ? "OK" : "Err"}`;
   const bg = (appOk && dbOk) ? "#e8f5e9" : "#fff8e1";
   const color = (appOk && dbOk) ? "#1b5e20" : "#8d6e63";
@@ -968,7 +1013,7 @@ function renderProfile(app, me) {
         <label class="field-lbl">Confirm New Password:</label>
         <input type="password" id="confirmPasswordInput" minlength="3" required>
 
-        <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Update Password</button></div>
+        <div style="margin-top:8px;"><button type="button" onclick="savePasswordUpdate(event, '${escapeHtml(target.username)}')" class="btn btn-primary">Update Password</button></div>
       </form>
     ` : ""}
     <div style="margin-top:10px;">
@@ -1008,10 +1053,14 @@ function saveProfileEdit(e, targetUsername) {
 }
 
 function savePasswordUpdate(e, targetUsername) {
-  e.preventDefault();
+  if (e && typeof e.preventDefault === "function") e.preventDefault();
   const me = getUser(state.currentUser);
   const target = getUser(targetUsername) || me;
-  if (!me || !target) return;
+  if (!me || !target) {
+    setNotice("err", "Session expired. Please login again.");
+    render();
+    return;
+  }
   const isSelf = target.username === me.username;
   if (!isSelf && me.role !== "Owner" && !(me.role === "Admin" && target.role !== "Owner")) {
     setNotice("err", "Permission denied to update password.");
@@ -1019,10 +1068,12 @@ function savePasswordUpdate(e, targetUsername) {
     return;
   }
 
-  const newPass = document.getElementById("newPasswordInput").value;
-  const confirmPass = document.getElementById("confirmPasswordInput").value;
+  const newEl = document.getElementById("newPasswordInput");
+  const confEl = document.getElementById("confirmPasswordInput");
+  const newPass = newEl ? newEl.value : "";
+  const confirmPass = confEl ? confEl.value : "";
 
-  if (newPass.length < 3) {
+  if (!newPass || newPass.length < 3) {
     setNotice("err", "New password must be at least 3 characters.");
     render();
     return;
@@ -1033,9 +1084,15 @@ function savePasswordUpdate(e, targetUsername) {
     return;
   }
 
-  target.password = newPass;
+  const idx = state.users.findIndex(u => u.username.toLowerCase() === target.username.toLowerCase());
+  if (idx !== -1) {
+    state.users[idx].password = newPass;
+  } else {
+    target.password = newPass;
+  }
+
   if (czAnalytics) czAnalytics.logEvent("password_updated", { target_user: target.username, by_self: isSelf });
-  setNotice("ok", `Password updated successfully for ${target.username}.`);
+  setNotice("ok", `Password updated successfully for ${target.username} (New: ${newPass}).`);
   saveState();
   render();
 }
