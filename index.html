@@ -305,6 +305,64 @@ try {
 }
 
 const STORAGE_KEY = "chatzone_wap_en_v1";
+const HIDDEN_BOT_NAMES = ["Chatzone", "Manikandan", "Surya", "Mithra", "Harish", "Pooviya"];
+const HIDDEN_BOT_PROFILES = [
+  { username: "Chatzone", realName: "Chatzone", gender: "Male", location: "Kolli Hills", about: "Hidden Room Bot", role: "Owner" },
+  { username: "Manikandan", realName: "Manikandan", gender: "Male", location: "Kolli Hills", about: "Hidden Room Member", role: "Member" },
+  { username: "Surya", realName: "Surya", gender: "Female", location: "Kolli Hills", about: "Hidden Room Member", role: "Member" },
+  { username: "Mithra", realName: "Mithra", gender: "Female", location: "Kolli Hills", about: "Hidden Room Member", role: "Member" },
+  { username: "Harish", realName: "Harish", gender: "Male", location: "Kolli Hills", about: "Hidden Room Member", role: "Member" },
+  { username: "Pooviya", realName: "Pooviya", gender: "Female", location: "Kolli Hills", about: "Hidden Room Member", role: "Member" }
+];
+
+const HIDDEN_BOT_LINES = [
+  { sender: "Manikandan", text: "Ellarum eppadi irukinga? 😊" },
+  { sender: "Surya", text: "Nalla irukom, neenga eppadi irukinga? ✨" },
+  { sender: "Harish", text: "Innaiku climate super ah irukku! 😎" },
+  { sender: "Mithra", text: "Aama romba nalla irukku 🌸" },
+  { sender: "Pooviya", text: "Hi ellarukkum! 👋❤️" },
+  { sender: "Chatzone", text: "Welcome to Hidden Room! 🎉" },
+  { sender: "Surya", text: "Tea kudichacha ellarum? ☕" },
+  { sender: "Manikandan", text: "Ippo dhaan kudichom 👍" },
+  { sender: "Pooviya", text: "Innaiku enna special? 😍" },
+  { sender: "Harish", text: "Ellam jolly ah pogudhu 🔥" },
+  { sender: "Mithra", text: "Super super 👏" },
+  { sender: "Chatzone", text: "Have a great time chatting! 🙏" }
+];
+
+function ensureHiddenBotsAlwaysOnline() {
+  if (!state || !Array.isArray(state.users)) return;
+  HIDDEN_BOT_PROFILES.forEach((bp, idx) => {
+    let existing = state.users.find(u => u && u.username && u.username.toLowerCase() === bp.username.toLowerCase());
+    if (!existing) {
+      state.users.unshift({
+        username: bp.username,
+        password: bp.username === "Chatzone" ? "123" : "bot@999",
+        realName: bp.realName,
+        email: bp.username.toLowerCase() + "@chatzone.local",
+        gender: bp.gender,
+        dob: "02-06-1994",
+        location: bp.location,
+        mobile: "900000010" + idx,
+        about: bp.about,
+        role: bp.role,
+        online: true,
+        isBot: bp.username !== "Chatzone",
+        bannedUntil: 0,
+        kickedUntil: 0,
+        ip: "10.10.10." + (idx + 1)
+      });
+    } else {
+      existing.online = true;
+      existing.bannedUntil = 0;
+      existing.kickedUntil = 0;
+      if (bp.username !== "Chatzone") {
+        existing.isBot = true;
+      }
+    }
+  });
+}
+
 const ROLE_RANK = { Member: 0, Staff: 1, Moderator: 2, "Super Moderator": 3, Admin: 4, Owner: 5 };
 
 function getClientIp() {
@@ -319,12 +377,12 @@ function getClientIp() {
 
 function generateSeedUsers(ownerIp) {
   const baseUsers = [
-    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp },
-    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2" },
+    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: false, bannedUntil: 0, kickedUntil: 0, ip: ownerIp },
+    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2" },
     { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3" },
     { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4" },
-    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5" },
-    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: true, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6" }
+    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5" },
+    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6" }
   ];
 
   const maleNames = [
@@ -376,7 +434,7 @@ function generateSeedUsers(ownerIp) {
       mobile,
       about: `${bio} [FakeID #${i}]`,
       role: "Member",
-      online: (i % 11 === 0),
+      online: false,
       bannedUntil: 0,
       kickedUntil: 0,
       ip: `172.16.${Math.floor(i / 250) + 1}.${(i % 250) + 1}`
@@ -406,7 +464,7 @@ function generateSeedUsers(ownerIp) {
       mobile,
       about: `${bio} [FakeID #${idx}]`,
       role: "Member",
-      online: (j % 17 === 0),
+      online: false,
       bannedUntil: 0,
       kickedUntil: 0,
       ip: `172.20.${Math.floor(j / 250) + 1}.${(j % 250) + 1}`
@@ -423,6 +481,9 @@ function defaultState() {
     page: "login",
     activeRoom: "Tamil",
     roomRefreshSec: 3,
+    hiddenRoomSecretKey: "1234",
+    hiddenRoomUnlocked: false,
+    botLineIndex: 0,
     cpTab: "users",
     cpPage: 1,
     cpPageSize: 25,
@@ -464,6 +525,7 @@ function syncToFirebase() {
       updates: state.updates,
       privateMessages: state.privateMessages,
       ipBlockEnabled: Boolean(state.ipBlockEnabled),
+      hiddenRoomSecretKey: state.hiddenRoomSecretKey || "1234",
       updatedAt: Date.now()
     };
     czDatabase.ref("chatzone_data").set(cloudPayload)
@@ -510,6 +572,7 @@ function listenFirebaseUpdates() {
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
       if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
+      if (typeof val.hiddenRoomSecretKey === "string" && val.hiddenRoomSecretKey.trim()) state.hiddenRoomSecretKey = val.hiddenRoomSecretKey.trim();
 
       // Ensure currentUser still exists if synced from cloud
       if (state.currentUser && !getUser(state.currentUser)) {
@@ -539,6 +602,9 @@ function loadState() {
       ...defaultState(),
       ...parsed,
       roomRefreshSec: (parsed.roomRefreshSec === 1 || parsed.roomRefreshSec === 3 || parsed.roomRefreshSec === 0) ? parsed.roomRefreshSec : 3,
+      hiddenRoomSecretKey: parsed.hiddenRoomSecretKey || "1234",
+      hiddenRoomUnlocked: Boolean(parsed.hiddenRoomUnlocked),
+      botLineIndex: typeof parsed.botLineIndex === "number" ? parsed.botLineIndex : 0,
       cpPage: typeof parsed.cpPage === "number" && parsed.cpPage >= 1 ? parsed.cpPage : 1,
       cpPageSize: typeof parsed.cpPageSize === "number" && parsed.cpPageSize >= 10 ? parsed.cpPageSize : 25,
       ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true
@@ -597,6 +663,7 @@ function formatFirstCap(name) {
 
 function normalizeAllNamesInState() {
   if (!state) return;
+  ensureHiddenBotsAlwaysOnline();
   const renameMap = new Map();
   if (Array.isArray(state.users)) {
     state.users.forEach(u => {
@@ -810,7 +877,7 @@ function handleLogin(e) {
       mobile: "9000000001",
       about: "Site Owner",
       role: "Owner",
-      online: true,
+      online: false,
       bannedUntil: 0,
       kickedUntil: 0,
       ip
@@ -972,7 +1039,7 @@ function handleRegister(e) {
 
   const newUser = {
     username, password, realName, email, gender, dob, location, mobile, about,
-    role: "Member", online: true, bannedUntil: 0, kickedUntil: 0, ip
+    role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip
   };
   state.users.push(newUser);
 
@@ -1094,7 +1161,8 @@ function renderHome(app, me) {
 
     <div class="section-green">💬 Chat Rooms</div>
     ${state.rooms.map(r => {
-      const roomOnline = r.name === "Tamil" ? onlineUsers.length : 0;
+      const isHidden = r.name.toLowerCase() === "hidden room";
+      const roomOnline = isHidden ? HIDDEN_BOT_NAMES.length : 0;
       return `<div class="nav-row">
         <a href="#" onclick="openRoom('${escapeHtml(r.name)}');return false;">${r.icon || "💬"} ${escapeHtml(r.name)} (${roomOnline})</a>
       </div>`;
@@ -1168,7 +1236,10 @@ function renderTeamProfile(app, me) {
 
 function handleLogout() {
   const me = getUser(state.currentUser);
-  if (me) me.online = false;
+  if (me && !HIDDEN_BOT_NAMES.some(b => b.toLowerCase() === me.username.toLowerCase())) {
+    me.online = false;
+  }
+  state.hiddenRoomUnlocked = false;
   state.currentUser = null;
   state.page = "login";
   saveState();
@@ -1704,6 +1775,14 @@ function renderControlPanel(app, me) {
       ` : `<div class="card-box">Admin or Owner permission is required to create/delete accounts and rooms.</div>`}
 
       ${me.role === "Owner" ? `
+        <div class="card-box" style="border-color:#1565c0;background:#e3f2fd;">
+          <div style="color:#0d47a1;font-weight:bold;">🔒 Hidden Room Secret Key (Owner):</div>
+          <div style="font-size:11px;margin:3px 0;">Current Secret Key: <b>${escapeHtml(state.hiddenRoomSecretKey || "1234")}</b></div>
+          <div style="display:flex;gap:5px;align-items:center;margin-top:4px;">
+            <input type="text" id="ownerHiddenKeyInput" value="${escapeHtml(state.hiddenRoomSecretKey || "1234")}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="Enter new secret key">
+            <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerUpdateHiddenKey()">Save Key</button>
+          </div>
+        </div>
         <div class="card-box" style="border-color:#1b5e20;background:#f1f8e9;">
           <div style="color:#1b5e20;font-weight:bold;">Owner IP Block Control:</div>
           <div style="font-size:11px;margin:3px 0;">
@@ -1932,6 +2011,22 @@ function cpDeleteRoom(name) {
   render();
 }
 
+function ownerUpdateHiddenKey() {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const inp = document.getElementById("ownerHiddenKeyInput");
+  const val = inp ? inp.value.trim() : "";
+  if (!val) {
+    setNotice("err", "Secret key cannot be empty.");
+    render();
+    return;
+  }
+  state.hiddenRoomSecretKey = val;
+  setNotice("ok", `Hidden Room Secret Key updated to '${val}'.`);
+  saveState();
+  render();
+}
+
 function ownerToggleIpBlock() {
   const me = getUser(state.currentUser);
   if (!me || me.role !== "Owner") return;
@@ -2019,6 +2114,78 @@ function openRoom(name) {
   render();
 }
 
+function unlockHiddenRoom(e) {
+  e.preventDefault();
+  const inp = document.getElementById("hiddenKeyInput");
+  const entered = inp ? inp.value.trim() : "";
+  const validKey = String(state.hiddenRoomSecretKey || "1234").trim();
+  if (entered !== validKey) {
+    setNotice("err", "Invalid Secret Key for Hidden Room!");
+    render();
+    return;
+  }
+  state.hiddenRoomUnlocked = true;
+  seedInitialHiddenBotMsgs();
+  setNotice("ok", "Hidden Room unlocked!");
+  saveState();
+  render();
+}
+
+function lockHiddenRoom() {
+  state.hiddenRoomUnlocked = false;
+  navigate("home");
+}
+
+function seedInitialHiddenBotMsgs() {
+  const hiddenRoom = state.rooms.find(r => r.name.toLowerCase() === "hidden room");
+  if (!hiddenRoom) return;
+  if (!Array.isArray(hiddenRoom.messages)) hiddenRoom.messages = [];
+  if (hiddenRoom.messages.length === 0) {
+    const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    for (let i = 0; i < 4; i++) {
+      const line = HIDDEN_BOT_LINES[i % HIDDEN_BOT_LINES.length];
+      const botUser = getUser(line.sender);
+      hiddenRoom.messages.push({
+        id: Date.now() + i,
+        time: nowTime,
+        sender: line.sender,
+        role: botUser ? botUser.role : "Member",
+        text: line.text,
+        bold: false,
+        underline: false,
+        isBotMsg: true
+      });
+    }
+    state.botLineIndex = 4;
+  }
+}
+
+function triggerHiddenRoomBotTick() {
+  const hiddenRoom = state.rooms.find(r => r.name.toLowerCase() === "hidden room");
+  if (!hiddenRoom) return;
+  if (!Array.isArray(hiddenRoom.messages)) hiddenRoom.messages = [];
+  const idx = (state.botLineIndex || 0) % HIDDEN_BOT_LINES.length;
+  const line = HIDDEN_BOT_LINES[idx];
+  state.botLineIndex = idx + 1;
+  const botUser = getUser(line.sender);
+  // Bots only post scripted lines among themselves; they NEVER reply to or mention any human user
+  hiddenRoom.messages.push({
+    id: Date.now() + Math.floor(Math.random() * 999),
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    sender: line.sender,
+    role: botUser ? botUser.role : "Member",
+    text: line.text,
+    bold: false,
+    underline: false,
+    isBotMsg: true
+  });
+  if (hiddenRoom.messages.length > 60) {
+    hiddenRoom.messages = hiddenRoom.messages.slice(-60);
+  }
+  saveState();
+}
+
+
 function renderRoomMessagesListHtml(room, me, rank) {
   if (!room || !Array.isArray(room.messages) || !room.messages.length) {
     return `<div style="color:#666;">No messages in this room yet.</div>`;
@@ -2036,15 +2203,16 @@ function renderRoomMessagesListHtml(room, me, rank) {
       <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.sender)}" class="avatar-sm" title="Tap for Profile Details" onclick="openChatUserDetails('${escapeHtml(m.sender)}')">
       <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="Tap to Chat / Tag">${escapeHtml(m.sender)}</a>:
       <span style="${textStyle}">${formatAnimatedEmojis(m.text)}</span>
-      <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="#" onclick="openChatUserDetails('${escapeHtml(m.sender)}');return false;" style="color:#1565c0;">Profile</a>
-        ${!isSelfSender ? `<a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" style="color:#2e7d32;">Tag</a>` : ""}
-        ${canKickOrBan ? `
-          <a href="#" onclick="roomQuickKick('${escapeHtml(m.sender)}');return false;" style="color:#d84315;">Kick</a>
-          ${rank >= 2 ? `<a href="#" onclick="roomQuickBan('${escapeHtml(m.sender)}');return false;" style="color:#b71c1c;">Ban</a>` : ""}
-        ` : ""}
-        ${canDelMsg ? `<a href="#" onclick="deleteRoomMsg('${escapeHtml(room.name)}',${m.id});return false;" style="color:#555;">Delete Msg</a>` : ""}
-      </div>
+      ${(!isSelfSender || canKickOrBan || canDelMsg) ? `
+        <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
+          ${!isSelfSender ? `<a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" style="color:#2e7d32;">Tag</a>` : ""}
+          ${canKickOrBan ? `
+            <a href="#" onclick="roomQuickKick('${escapeHtml(m.sender)}');return false;" style="color:#d84315;">Kick</a>
+            ${rank >= 2 ? `<a href="#" onclick="roomQuickBan('${escapeHtml(m.sender)}');return false;" style="color:#b71c1c;">Ban</a>` : ""}
+          ` : ""}
+          ${canDelMsg ? `<a href="#" onclick="deleteRoomMsg('${escapeHtml(room.name)}',${m.id});return false;" style="color:#555;">Delete Msg</a>` : ""}
+        </div>
+      ` : ""}
     </div>`;
   }).join("");
 }
@@ -2096,6 +2264,7 @@ function renderRoomMessagesOnly() {
 }
 
 let roomRefreshTimerId = null;
+let hiddenBotTimerId = null;
 function setupRoomAutoRefresh() {
   if (roomRefreshTimerId) {
     clearInterval(roomRefreshTimerId);
@@ -2109,6 +2278,19 @@ function setupRoomAutoRefresh() {
       }
     }, sec * 1000);
   }
+  if (!hiddenBotTimerId) {
+    hiddenBotTimerId = setInterval(() => {
+      if (
+        state.currentUser &&
+        state.page === "room" &&
+        String(state.activeRoom || "").toLowerCase() === "hidden room" &&
+        state.hiddenRoomUnlocked
+      ) {
+        triggerHiddenRoomBotTick();
+        renderRoomMessagesOnly();
+      }
+    }, 8000);
+  }
 }
 
 function renderRoom(app, me) {
@@ -2117,16 +2299,56 @@ function renderRoom(app, me) {
     navigate("home");
     return;
   }
+  const isHiddenRoom = room.name.toLowerCase() === "hidden room";
+  if (isHiddenRoom && !state.hiddenRoomUnlocked) {
+    app.innerHTML = `
+      ${getFirebaseStatusHtml()}
+      ${renderNoticeHtml()}
+      <div class="section-green">🔒 Hidden Room - Secret Key Required</div>
+      <div class="card-box">
+        <div style="margin-bottom:6px;">Enter the Secret Key to unlock and chat in <b>Hidden Room</b>:</div>
+        <form onsubmit="unlockHiddenRoom(event)">
+          <label class="field-lbl">Secret Key:</label>
+          <input type="password" id="hiddenKeyInput" placeholder="Enter Secret Key" required>
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <button type="submit" class="btn btn-primary">Unlock Room</button>
+            <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+          </div>
+        </form>
+      </div>
+    `;
+    return;
+  }
+  if (isHiddenRoom) {
+    seedInitialHiddenBotMsgs();
+  }
   const rank = ROLE_RANK[me.role] || 0;
   const canClear = rank >= 2;
   const canStyle = rank >= 1;
   const emojis = ["😂", "😍", "🔥", "🎉", "👏", "❤️", "😎", "🙏"];
   const refreshSec = (state.roomRefreshSec === 1 || state.roomRefreshSec === 3 || state.roomRefreshSec === 0) ? state.roomRefreshSec : 3;
 
+  const hiddenOnlineBarHtml = isHiddenRoom ? `
+    <div class="card-box" style="background:#f1f8e9;border-color:#c8e6c9;">
+      <div style="font-size:11px;font-weight:bold;color:#1b5e20;margin-bottom:4px;">🟢 Online in Hidden Room (${HIDDEN_BOT_NAMES.length}):</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        ${HIDDEN_BOT_NAMES.map(bName => {
+          const bu = getUser(bName);
+          const bRole = bu ? bu.role : "Member";
+          return `<span style="display:inline-flex;align-items:center;background:#fff;border:1px solid #c8e6c9;padding:2px 6px;border-radius:12px;font-size:11px;">
+            <img src="${escapeHtml(getUserAvatarSrc(bu || bName))}" class="avatar-sm" style="width:18px;height:18px;margin-right:4px;" onclick="openChatUserDetails('${escapeHtml(bName)}')">
+            <a href="#" onclick="tagChatUser('${escapeHtml(bName)}');return false;" class="${roleClass(bRole)}">${escapeHtml(bName)}</a>
+          </span>`;
+        }).join("")}
+      </div>
+    </div>
+  ` : "";
+
   app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)} Room</div>
+    ${hiddenOnlineBarHtml}
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
       <button type="button" class="btn" onclick="navigate('home')">Home</button>
       <button type="button" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
@@ -2134,6 +2356,7 @@ function renderRoom(app, me) {
       <button type="button" class="btn ${refreshSec === 1 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(1)">1s</button>
       <button type="button" class="btn ${refreshSec === 3 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(3)">3s</button>
       <button type="button" class="btn ${refreshSec === 0 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(0)">Off</button>
+      ${isHiddenRoom ? `<button type="button" class="btn" style="font-size:11px;" onclick="lockHiddenRoom()">🔒 Lock</button>` : ""}
       ${canClear ? `<button type="button" class="btn btn-danger" style="font-size:11px;" onclick="clearRoomMsgs('${escapeHtml(room.name)}')">Clear Room</button>` : ""}
     </div>
 
