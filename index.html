@@ -246,7 +246,42 @@
   </div>
 </div>
 
+<!-- Firebase SDK (Compat for single-file browser & WebView/APK compatibility) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC-RBLCIvWxyk5wfVBuRw8ncn2tElE8aco",
+  authDomain: "chatzone-ba8c2.firebaseapp.com",
+  projectId: "chatzone-ba8c2",
+  storageBucket: "chatzone-ba8c2.firebasestorage.app",
+  messagingSenderId: "273699233945",
+  appId: "1:273699233945:web:93eef80a224ce074c4d808",
+  measurementId: "G-52F01787Q8"
+};
+
+// Initialize Firebase
+let czFirebaseApp = null;
+let czAnalytics = null;
+let czDatabase = null;
+
+try {
+  czFirebaseApp = firebase.initializeApp(firebaseConfig);
+  if (typeof firebase.analytics === "function") {
+    czAnalytics = firebase.analytics();
+    czAnalytics.logEvent("chatzone_app_loaded", { project_id: "chatzone-ba8c2" });
+  }
+  if (typeof firebase.database === "function") {
+    czDatabase = firebase.database();
+  }
+} catch (fbErr) {
+  console.warn("Firebase init notice:", fbErr);
+}
+
 const STORAGE_KEY = "chatzone_wap_en_v1";
 const ROLE_RANK = { Member: 0, Staff: 1, Moderator: 2, "Super Moderator": 3, Admin: 4, Owner: 5 };
 
@@ -298,6 +333,39 @@ function defaultState() {
 }
 
 let state = loadState();
+let suppressCloudPush = false;
+
+function syncToFirebase() {
+  if (!czDatabase || suppressCloudPush) return;
+  try {
+    const cloudPayload = {
+      users: state.users,
+      rooms: state.rooms,
+      updates: state.updates,
+      privateMessages: state.privateMessages,
+      updatedAt: Date.now()
+    };
+    czDatabase.ref("chatzone_data").set(cloudPayload).catch(() => {});
+  } catch (e) {}
+}
+
+function listenFirebaseUpdates() {
+  if (!czDatabase) return;
+  try {
+    czDatabase.ref("chatzone_data").on("value", (snap) => {
+      const val = snap.val();
+      if (!val) return;
+      suppressCloudPush = true;
+      if (Array.isArray(val.users) && val.users.length) state.users = val.users;
+      if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
+      if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
+      if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      suppressCloudPush = false;
+      render();
+    });
+  } catch (e) {}
+}
 
 function loadState() {
   try {
@@ -312,6 +380,7 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  syncToFirebase();
 }
 
 function setNotice(type, text) {
@@ -478,6 +547,7 @@ function quickLogin(username) {
   u.online = true;
   state.currentUser = u.username;
   state.page = "home";
+  if (czAnalytics) czAnalytics.logEvent("login", { method: "quick_login", role: u.role });
   saveState();
   render();
 }
@@ -500,6 +570,7 @@ function handleLogin(e) {
   u.online = true;
   state.currentUser = u.username;
   state.page = "home";
+  if (czAnalytics) czAnalytics.logEvent("login", { method: "password", role: u.role });
   saveState();
   render();
 }
@@ -628,6 +699,7 @@ function handleRegister(e) {
   state.captcha = String(Math.floor(10000 + Math.random() * 90000));
   state.currentUser = username;
   state.page = "home";
+  if (czAnalytics) czAnalytics.logEvent("sign_up", { method: "chatzone_register" });
   setNotice("ok", "Registration successful! You received a welcome message from ChatZone.");
   saveState();
   render();
@@ -1405,6 +1477,7 @@ function sendRoomMsg(e, roomName) {
     bold,
     underline
   });
+  if (czAnalytics) czAnalytics.logEvent("room_message_sent", { room_name: roomName });
   saveState();
   render();
 }
@@ -1464,6 +1537,7 @@ function roomQuickBan(username) {
 }
 
 render();
+listenFirebaseUpdates();
 </script>
 </body>
 </html>
