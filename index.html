@@ -950,7 +950,9 @@ function renderOnline(app, me) {
 function renderProfile(app, me) {
   const target = getUser(state.selectedProfile) || me;
   const isSelf = target.username === me.username;
-  const canEditTarget = isSelf || me.role === "Owner" || (me.role === "Admin" && target.role !== "Owner");
+  const isOwner = me.role === "Owner";
+  const canEditTarget = isSelf || isOwner || (me.role === "Admin" && target.role !== "Owner");
+  const canUpdatePass = isSelf || isOwner;
   const dobParts = String(target.dob || "").split("-");
   const dobD = dobParts[0] || "";
   const dobM = dobParts[1] || "";
@@ -964,6 +966,7 @@ function renderProfile(app, me) {
       <div><b>Username:</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span></div>
       <div><b>Role:</b> ${escapeHtml(target.role)}</div>
       <div><b>Real Name:</b> ${escapeHtml(target.realName)}</div>
+      ${isOwner ? `<div><b>Password:</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       <div><b>Email:</b> ${escapeHtml(target.email || "-")}</div>
       <div><b>Gender:</b> ${escapeHtml(target.gender)}</div>
       <div><b>DOB:</b> ${escapeHtml(target.dob)}</div>
@@ -974,6 +977,11 @@ function renderProfile(app, me) {
     ${canEditTarget ? `
       <div class="section-green">Edit Profile (${escapeHtml(target.username)})</div>
       <form onsubmit="saveProfileEdit(event, '${escapeHtml(target.username)}')" class="card-box">
+        ${isOwner ? `
+          <label class="field-lbl">Username (Owner Only):</label>
+          <input type="text" id="edUsername" value="${escapeHtml(target.username)}" required>
+        ` : ""}
+
         <label class="field-lbl">Real Name:</label>
         <input type="text" id="edRealName" value="${escapeHtml(target.realName)}">
 
@@ -1004,7 +1012,9 @@ function renderProfile(app, me) {
 
         <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Save Profile</button></div>
       </form>
+    ` : ""}
 
+    ${canUpdatePass ? `
       <div class="section-green">🔐 Update Password (${escapeHtml(target.username)})</div>
       <form onsubmit="savePasswordUpdate(event, '${escapeHtml(target.username)}')" class="card-box">
         <label class="field-lbl">New Password:</label>
@@ -1022,16 +1032,68 @@ function renderProfile(app, me) {
   `;
 }
 
+function applyUsernameRename(oldName, newName) {
+  const cleanNew = String(newName || "").trim();
+  if (!cleanNew || oldName === cleanNew) return true;
+  if (cleanNew.toLowerCase() === "chatzone") {
+    setNotice("err", "Cannot use reserved name 'ChatZone'.");
+    return false;
+  }
+  const taken = state.users.some(u => u.username.toLowerCase() === cleanNew.toLowerCase() && u.username !== oldName);
+  if (taken) {
+    setNotice("err", `Username '${cleanNew}' is already taken.`);
+    return false;
+  }
+  const target = getUser(oldName);
+  if (!target) return false;
+
+  target.username = cleanNew;
+  if (state.currentUser && state.currentUser.toLowerCase() === oldName.toLowerCase()) {
+    state.currentUser = cleanNew;
+  }
+  if (state.selectedProfile && state.selectedProfile.toLowerCase() === oldName.toLowerCase()) {
+    state.selectedProfile = cleanNew;
+  }
+  state.rooms.forEach(r => {
+    (r.messages || []).forEach(m => {
+      if (m.sender && m.sender.toLowerCase() === oldName.toLowerCase()) {
+        m.sender = cleanNew;
+      }
+    });
+  });
+  state.privateMessages.forEach(pm => {
+    if (pm.from && pm.from.toLowerCase() === oldName.toLowerCase()) pm.from = cleanNew;
+    if (pm.to && pm.to.toLowerCase() === oldName.toLowerCase()) pm.to = cleanNew;
+  });
+  state.updates.forEach(up => {
+    if (up.by && up.by.toLowerCase() === oldName.toLowerCase()) up.by = cleanNew;
+  });
+  return true;
+}
+
 function saveProfileEdit(e, targetUsername) {
   e.preventDefault();
   const me = getUser(state.currentUser);
   const target = getUser(targetUsername) || me;
   if (!me || !target) return;
   const isSelf = target.username === me.username;
-  if (!isSelf && me.role !== "Owner" && !(me.role === "Admin" && target.role !== "Owner")) {
+  const isOwner = me.role === "Owner";
+  if (!isSelf && !isOwner && !(me.role === "Admin" && target.role !== "Owner")) {
     setNotice("err", "Permission denied to edit this profile.");
     render();
     return;
+  }
+
+  const oldName = target.username;
+  if (isOwner) {
+    const edUserEl = document.getElementById("edUsername");
+    if (edUserEl) {
+      const ok = applyUsernameRename(oldName, edUserEl.value);
+      if (!ok) {
+        render();
+        return;
+      }
+    }
   }
 
   target.realName = document.getElementById("edRealName").value.trim() || target.realName;
@@ -1062,8 +1124,8 @@ function savePasswordUpdate(e, targetUsername) {
     return;
   }
   const isSelf = target.username === me.username;
-  if (!isSelf && me.role !== "Owner" && !(me.role === "Admin" && target.role !== "Owner")) {
-    setNotice("err", "Permission denied to update password.");
+  if (!isSelf && me.role !== "Owner") {
+    setNotice("err", "Only Owner can view or update other users' passwords.");
     render();
     return;
   }
@@ -1121,12 +1183,24 @@ function renderControlPanel(app, me) {
       ${state.users.map(u => {
         const canMod = canModerateTarget(me, u);
         const canDelete = me.role === "Owner" || (me.role === "Admin" && u.role !== "Owner" && u.role !== "Admin");
+        const isOwner = me.role === "Owner";
         return `<div class="card-box">
           <div>
             <a href="#" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" class="${roleClass(u.role)}">${escapeHtml(u.username)}</a>
             (${escapeHtml(u.role)} - ${escapeHtml(u.gender)})
           </div>
           <div style="font-size:11px;color:#555;">Mobile: ${escapeHtml(u.mobile || "-")} | IP: ${escapeHtml(u.ip || "-")}</div>
+          ${isOwner ? `
+            <div style="font-size:11px;color:#1b5e20;margin-top:3px;"><b>Password:</b> ${escapeHtml(u.password)}</div>
+            <div style="margin-top:5px;display:flex;gap:4px;align-items:center;">
+              <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New username">
+              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
+            </div>
+            <div style="margin-top:4px;display:flex;gap:4px;align-items:center;">
+              <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="width:auto;flex:1;padding:3px 6px;font-size:11px;" placeholder="New password">
+              <button type="button" class="btn" style="font-size:11px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
+            </div>
+          ` : ""}
           <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             ${canMod ? `
               <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:2px;font-size:11px;">
@@ -1350,6 +1424,50 @@ function cpUnkick(username) {
   const target = getUser(username);
   if (target) target.kickedUntil = 0;
   setNotice("ok", `${username} has been un-kicked.`);
+  saveState();
+  render();
+}
+
+function cpRenameUser(oldUsername) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") {
+    setNotice("err", "Only Owner can rename users.");
+    render();
+    return;
+  }
+  const inp = document.getElementById("cpRename_" + oldUsername);
+  const newName = inp ? inp.value.trim() : "";
+  if (!newName) {
+    setNotice("err", "Please enter a valid username.");
+    render();
+    return;
+  }
+  if (!applyUsernameRename(oldUsername, newName)) {
+    render();
+    return;
+  }
+  setNotice("ok", `Username changed from ${oldUsername} to ${newName}.`);
+  saveState();
+  render();
+}
+
+function cpSetPassword(username) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") {
+    setNotice("err", "Only Owner can update other users' passwords.");
+    render();
+    return;
+  }
+  const target = getUser(username);
+  const inp = document.getElementById("cpPass_" + username);
+  const newPass = inp ? inp.value : "";
+  if (!target || !newPass || newPass.length < 3) {
+    setNotice("err", "Password must be at least 3 characters.");
+    render();
+    return;
+  }
+  target.password = newPass;
+  setNotice("ok", `Password updated for ${target.username} (Password: ${newPass}).`);
   saveState();
   render();
 }
