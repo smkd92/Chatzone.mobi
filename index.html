@@ -225,6 +225,24 @@
     border-radius: 3px;
     font-size: 12px;
   }
+  .avatar-sm {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    border: 1px solid #888;
+    cursor: pointer;
+    margin-right: 5px;
+  }
+  .avatar-lg {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #2e7d32;
+    background: #f1f8e9;
+  }
   .captcha-box {
     display: inline-block;
     background: #eef2f7;
@@ -1171,6 +1189,75 @@ function renderOnline(app, me) {
   `;
 }
 
+function getDefaultAvatarDataUrl(username, gender) {
+  const initial = escapeHtml(String(username || "U").trim().charAt(0).toUpperCase() || "U");
+  const bg = gender === "Female" ? "#ad1457" : "#2e7d32";
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' rx='32' fill='${bg}'/><text x='32' y='40' font-family='Arial,sans-serif' font-size='26' font-weight='bold' fill='#ffffff' text-anchor='middle'>${initial}</text></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function getUserAvatarSrc(userObjOrName) {
+  const u = typeof userObjOrName === "string" ? getUser(userObjOrName) : userObjOrName;
+  if (u && typeof u.avatar === "string" && u.avatar.startsWith("data:image/")) {
+    return u.avatar;
+  }
+  return getDefaultAvatarDataUrl(u ? u.username : userObjOrName, u ? u.gender : "Male");
+}
+
+function handleAvatarFileChange(event, targetUsername) {
+  const file = event && event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername) || me;
+  if (!me || !target) return;
+  const isSelf = target.username === me.username;
+  const isOwner = me.role === "Owner";
+  if (!isSelf && !isOwner && !(me.role === "Admin" && target.role !== "Owner")) {
+    setNotice("err", "Permission denied to change this profile photo.");
+    render();
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const maxSize = 140;
+      let w = img.width || 140;
+      let h = img.height || 140;
+      if (w > h) {
+        if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+      } else {
+        if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+      }
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      target.avatar = canvas.toDataURL("image/jpeg", 0.72);
+      if (czAnalytics) czAnalytics.logEvent("avatar_updated", { target_user: target.username });
+      setNotice("ok", `Profile photo updated for ${target.username}.`);
+      saveState();
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeUserAvatar(targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername) || me;
+  if (!me || !target) return;
+  const isSelf = target.username === me.username;
+  const isOwner = me.role === "Owner";
+  if (!isSelf && !isOwner && !(me.role === "Admin" && target.role !== "Owner")) return;
+  target.avatar = "";
+  setNotice("ok", `Profile photo removed for ${target.username}.`);
+  saveState();
+  render();
+}
+
 function renderProfile(app, me) {
   const target = getUser(state.selectedProfile) || me;
   const isSelf = target.username === me.username;
@@ -1187,7 +1274,22 @@ function renderProfile(app, me) {
     ${renderNoticeHtml()}
     <div class="section-green">👳 User Profile</div>
     <div class="card-box">
-      <div><b>Username:</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <img src="${escapeHtml(getUserAvatarSrc(target))}" alt="${escapeHtml(target.username)}" class="avatar-lg">
+        <div>
+          <div><b>Username:</b> <span class="${roleClass(target.role)}">${escapeHtml(target.username)}</span></div>
+          <div style="font-size:11px;color:#555;">Role: ${escapeHtml(target.role)}</div>
+          ${canEditTarget ? `
+            <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+              <label class="btn btn-primary" style="font-size:11px;cursor:pointer;">
+                📷 Set Photo
+                <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event, '${escapeHtml(target.username)}')">
+              </label>
+              ${target.avatar ? `<button type="button" class="btn" style="font-size:11px;" onclick="removeUserAvatar('${escapeHtml(target.username)}')">Remove Photo</button>` : ""}
+            </div>
+          ` : ""}
+        </div>
+      </div>
       <div><b>Role:</b> ${escapeHtml(target.role)}</div>
       <div><b>Real Name:</b> ${escapeHtml(target.realName)}</div>
       ${isOwner ? `<div><b>Password:</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
@@ -1928,9 +2030,11 @@ function renderRoomMessagesListHtml(room, me, rank) {
     const canKickOrBan = senderUser && canModerateTarget(me, senderUser);
     const canDelMsg = me.role === "Admin" || me.role === "Owner";
     const textStyle = `${m.bold ? "font-weight:bold;" : ""}${m.underline ? "text-decoration:underline;" : ""}`;
+    const avatarSrc = getUserAvatarSrc(senderUser || m.sender);
     return `<div class="msg-item">
       <span style="font-size:11px;color:#666;">[${escapeHtml(m.time)}]</span>
-      <a href="#" onclick="openChatUserDetails('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="View Profile Details">${escapeHtml(m.sender)}</a>:
+      <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.sender)}" class="avatar-sm" title="Tap for Profile Details" onclick="openChatUserDetails('${escapeHtml(m.sender)}')">
+      <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="Tap to Chat / Tag">${escapeHtml(m.sender)}</a>:
       <span style="${textStyle}">${formatAnimatedEmojis(m.text)}</span>
       <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
         <a href="#" onclick="openChatUserDetails('${escapeHtml(m.sender)}');return false;" style="color:#1565c0;">Profile</a>
