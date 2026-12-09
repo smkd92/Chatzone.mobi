@@ -102,11 +102,33 @@
   }
   .link-blue {
     color: #1565c0;
-    text-decoration: underline;
+    text-decoration: none;
     cursor: pointer;
     display: inline-block;
     margin: 2px 0;
     font-size: 12px;
+  }
+  .link-blue:hover {
+    text-decoration: none;
+  }
+  .sound-switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #1b5e20;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    padding: 2px 7px;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sound-switch-wrap input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
   }
   .stat-line { margin: 2px 0; font-size: 12px; }
   .footer-bar {
@@ -472,6 +494,7 @@ function defaultState() {
     activeRoom: "Tamil",
     activeHiddenKey: "",
     roomRefreshSec: 3,
+    chatSoundEnabled: true,
     cpTab: "users",
     cpPage: 1,
     cpPageSize: 25,
@@ -525,6 +548,60 @@ function syncToFirebase() {
         czDbErrorMsg = err && err.message ? err.message : "RTDB Write Blocked";
       });
   } catch (e) {}
+}
+
+
+let czAudioCtx = null;
+function playChatNotificationSound() {
+  if (state.chatSoundEnabled === false) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!czAudioCtx) {
+      czAudioCtx = new AudioCtx();
+    }
+    if (czAudioCtx.state === "suspended") {
+      czAudioCtx.resume().catch(() => {});
+    }
+    const now = czAudioCtx.currentTime;
+    const osc = czAudioCtx.createOscillator();
+    const gain = czAudioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(740, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(czAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  } catch (e) {}
+}
+
+function toggleChatSoundSwitch(checked) {
+  state.chatSoundEnabled = Boolean(checked);
+  if (state.chatSoundEnabled) {
+    playChatNotificationSound();
+  }
+  saveState();
+  render();
+}
+
+function detectRestrictedContactOrWebsite(text) {
+  const raw = String(text || "");
+  // Match phone numbers (e.g., 10+ digits or spaced/dashed/dotted digits like 9876543210, +91 98765 43210)
+  const digitsOnly = raw.replace(/\D/g, "");
+  const phonePattern = /(?:\+?\d[\d\s\-().]{7,}\d)/;
+  if (digitsOnly.length >= 10 || phonePattern.test(raw)) {
+    return "Phone number sharing is not allowed in chat rooms.";
+  }
+  // Match websites, domains, or links (e.g., http(s)://, www., example.com, site.in, chatzone.mobi, t.me/abc)
+  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|mobi|info|biz|xyz|tv|gg|ly|app|site|online|store|link|tk|ml|ga|cf)(?:\/[^\s]*)?)/i;
+  if (urlOrDomainPattern.test(raw)) {
+    return "External website or link sharing is not allowed in chat rooms.";
+  }
+  return "";
 }
 
 let czDbConnected = false;
@@ -597,7 +674,8 @@ function loadState() {
       roomRefreshSec: (parsed.roomRefreshSec === 1 || parsed.roomRefreshSec === 3 || parsed.roomRefreshSec === 0) ? parsed.roomRefreshSec : 3,
       cpPage: typeof parsed.cpPage === "number" && parsed.cpPage >= 1 ? parsed.cpPage : 1,
       cpPageSize: typeof parsed.cpPageSize === "number" && parsed.cpPageSize >= 10 ? parsed.cpPageSize : 25,
-      ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true
+      ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true,
+      chatSoundEnabled: typeof parsed.chatSoundEnabled === "boolean" ? parsed.chatSoundEnabled : true
     };
     if (Array.isArray(merged.users)) {
       merged.users.forEach(u => {
@@ -2732,9 +2810,14 @@ function renderRoomMessagesOnly(forceUpdate) {
   const sig = getRoomMessagesSignature(room);
   const rank = ROLE_RANK[me.role] || 0;
   if (forceUpdate || sig !== lastRenderedMsgSignature) {
+    const hadPreviousSig = Boolean(lastRenderedMsgSignature);
+    const sigChanged = sig !== lastRenderedMsgSignature;
     lastRenderedMsgSignature = sig;
     container.innerHTML = renderRoomMessagesListHtml(room, me, rank);
     container.scrollTop = container.scrollHeight;
+    if (hadPreviousSig && sigChanged) {
+      playChatNotificationSound();
+    }
   }
   const chattersWrap = document.getElementById("roomChattersWrapper");
   if (chattersWrap) {
@@ -2788,6 +2871,10 @@ function renderRoom(app, me) {
       <button type="button" class="btn ${refreshSec === 1 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(1)">1s</button>
       <button type="button" class="btn ${refreshSec === 3 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(3)">3s</button>
       <button type="button" class="btn ${refreshSec === 0 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(0)">Off</button>
+      <label class="sound-switch-wrap" title="Toggle message sound ON/OFF">
+        <input type="checkbox" id="roomSoundToggle" ${state.chatSoundEnabled !== false ? "checked" : ""} onchange="toggleChatSoundSwitch(this.checked)">
+        <span>${state.chatSoundEnabled !== false ? "🔊 Sound ON" : "🔇 Sound OFF"}</span>
+      </label>
       ${canClear ? `<button type="button" class="btn btn-danger" style="font-size:11px;" onclick="clearRoomMsgs()">Clear Room</button>` : ""}
     </div>
 
@@ -2876,6 +2963,44 @@ function sendRoomMsg(e) {
     return;
   }
 
+  const violationReason = detectRestrictedContactOrWebsite(text);
+  if (violationReason) {
+    const kickSeconds = 300;
+    me.kickedUntil = Date.now() + kickSeconds * 1000;
+    me.online = false;
+    me.currentRoom = "";
+
+    const kickNoticeMsg = {
+      id: Date.now(),
+      time: formatIndianTime12h(new Date()),
+      sender: "ChatZone",
+      role: "Owner",
+      text: `⚠️ ${me.username} has been Kicked Out for ${kickSeconds} sec — Reason: ${violationReason}`,
+      bold: true,
+      underline: false
+    };
+
+    if (room.isHidden) {
+      const key = room.hiddenKey;
+      if (!state.hiddenRooms[key]) state.hiddenRooms[key] = { key, messages: [] };
+      state.hiddenRooms[key].messages.push(kickNoticeMsg);
+    } else {
+      const targetRoom = state.rooms.find(r => r.name === room.name);
+      if (targetRoom) targetRoom.messages.push(kickNoticeMsg);
+    }
+
+    if (czAnalytics) {
+      czAnalytics.logEvent("auto_kick_300s", { room_name: room.name, user: me.username, reason: violationReason });
+    }
+    state.currentUser = null;
+    state.activeHiddenKey = "";
+    state.page = "login";
+    setNotice("err", `You were Kicked Out for ${kickSeconds} seconds. Reason: ${violationReason}`);
+    saveState();
+    render();
+    return;
+  }
+
   const rank = ROLE_RANK[me.role] || 0;
   const bold = rank >= 1 ? Boolean(document.getElementById("chatBold")?.checked) : false;
   const underline = rank >= 1 ? Boolean(document.getElementById("chatUnderline")?.checked) : false;
@@ -2899,6 +3024,8 @@ function sendRoomMsg(e) {
     if (targetRoom) targetRoom.messages.push(msgObj);
   }
   me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
+
+  playChatNotificationSound();
 
   // Note: Always-online bots NEVER auto-reply to any message!
   if (czAnalytics) czAnalytics.logEvent("room_message_sent", { room_name: room.name });
