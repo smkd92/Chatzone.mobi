@@ -243,6 +243,9 @@
     border: 2px solid #2e7d32;
     background: #f1f8e9;
   }
+  .msg-item a, #roomMessagesContainer a, #roomChattersWrapper a {
+    text-decoration: none !important;
+  }
   .captcha-box {
     display: inline-block;
     background: #eef2f7;
@@ -1066,7 +1069,7 @@ function ensureWelcomeMessageFromChatZone(targetUsername, displayName) {
       from: "ChatZone",
       to: cleanTarget,
       text: `Hi welcome ${formatFirstCap(displayName || cleanTarget)}! Welcome to ChatZone family. Be friendly and follow the rules.`,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      time: formatIndianTime12h(new Date()),
       read: false
     });
   }
@@ -2257,7 +2260,7 @@ function renderMessages(app, me) {
       <div><b>Inbox &amp; Sent:</b></div>
       ${myMsgs.length ? myMsgs.map(m => `
         <div class="msg-item">
-          <span style="font-size:11px;color:#666;">[${escapeHtml(m.time)}]</span>
+          <span style="font-size:11px;color:#666;">[${escapeHtml(formatChatDisplayTime12h(m.time))}]</span>
           <b>${escapeHtml(m.from)}</b> → <b>${escapeHtml(m.to)}</b>:
           <div>${escapeHtml(m.text)}</div>
         </div>
@@ -2279,7 +2282,7 @@ function sendPrivateMessage(e) {
     from: me.username,
     to,
     text,
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    time: formatIndianTime12h(new Date()),
     read: false
   });
   setNotice("ok", `Message sent to ${to}.`);
@@ -2346,7 +2349,7 @@ function enterHiddenRoomWithKey(e) {
       messages: [
         {
           id: Date.now(),
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          time: formatIndianTime12h(new Date()),
           sender: "Chatzone",
           role: "Owner",
           text: `Welcome to Hidden Room #${rawKey}. Share key "${rawKey}" with your friend to chat privately.`,
@@ -2435,12 +2438,30 @@ function renderRoomChattersBelowHtml(roomObj, me) {
         ${chatters.map(u => `
           <span style="display:inline-flex;align-items:center;background:#fff;border:1px solid #ddd;border-radius:14px;padding:2px 8px 2px 3px;">
             <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" style="width:20px;height:20px;margin-right:4px;" title="Tap for Profile Details" onclick="openChatUserDetails('${escapeHtml(u.username)}')">
-            <a href="#" onclick="tagChatUser('${escapeHtml(u.username)}');return false;" class="${roleClass(u.role)}" style="text-decoration:none;font-size:11px;" title="Tap to Tag">${escapeHtml(u.username)}</a>
+            <a href="#" onclick="tagChatUser('${escapeHtml(u.username)}');return false;" class="${roleClass(u.role)}" style="text-decoration:none !important;font-size:11px;" title="Tap to Tag">${escapeHtml(u.username)}</a>
           </span>
         `).join("")}
       </div>
     </div>
   `;
+}
+
+function formatChatDisplayTime12h(rawTime) {
+  const s = String(rawTime || "").trim();
+  if (!s) return formatIndianTime12h(new Date());
+  if (/\b(AM|PM)\b/i.test(s)) {
+    return s.replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
+  }
+  const match24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (match24) {
+    let hr = parseInt(match24[1], 10);
+    const mn = match24[2];
+    const ampm = hr >= 12 ? "PM" : "AM";
+    hr = hr % 12;
+    if (hr === 0) hr = 12;
+    return `${String(hr).padStart(2, "0")}:${mn} ${ampm}`;
+  }
+  return s;
 }
 
 function renderRoomMessagesListHtml(room, me, rank) {
@@ -2453,13 +2474,13 @@ function renderRoomMessagesListHtml(room, me, rank) {
     const isSelfSender = String(m.sender || "").toLowerCase() === String(me.username || "").toLowerCase();
     const canKickOrBan = senderUser && !isBotUsername(senderUser.username) && canModerateTarget(me, senderUser);
     const canDelMsg = me.role === "Admin" || me.role === "Owner";
-    const textStyle = `${m.bold ? "font-weight:bold;" : ""}${m.underline ? "text-decoration:underline;" : ""}`;
+    const textStyle = `${m.bold ? "font-weight:bold;" : ""}${m.underline ? "text-decoration:underline;" : "text-decoration:none;"}`;
     const avatarSrc = getUserAvatarSrc(senderUser || m.sender);
     const hasExtraActions = canKickOrBan || canDelMsg;
     return `<div class="msg-item">
       <span style="font-size:11px;color:#666;">[${escapeHtml(m.time)}]</span>
       <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.sender)}" class="avatar-sm" title="Tap for Profile Details" onclick="openChatUserDetails('${escapeHtml(m.sender)}')">
-      <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="Tap to Chat">${escapeHtml(m.sender)}</a>:
+      <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" style="text-decoration:none;" title="Tap to Chat">${escapeHtml(m.sender)}</a>:
       <span style="${textStyle}">${formatAnimatedEmojis(m.text)}</span>
       ${hasExtraActions ? `
         <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -2536,7 +2557,7 @@ function maybeEmitHiddenBotIncomingChat() {
     const line = sampleLines[Math.floor(Math.random() * sampleLines.length)];
     msgs.push({
       id: now + Math.floor(Math.random() * 999),
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      time: formatIndianTime12h(new Date()),
       sender: bot.username,
       role: bot.role,
       text: line,
@@ -2647,6 +2668,25 @@ function renderRoom(app, me) {
   `;
 }
 
+function formatIndianTime12h(dateObj) {
+  const d = dateObj instanceof Date ? dateObj : new Date();
+  try {
+    return d.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    }).toUpperCase();
+  } catch (e) {
+    let h = d.getHours();
+    const min = String(d.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${String(h).padStart(2, "0")}:${min} ${ampm}`;
+  }
+}
+
 function formatAnimatedEmojis(text) {
   const safe = escapeHtml(text);
   return safe.replace(/(😂|😍|🔥|🎉|👏|❤️|😎|🙏)/g, `<span class="anim-emoji">$1</span>`);
@@ -2693,7 +2733,7 @@ function sendRoomMsg(e) {
 
   const msgObj = {
     id: Date.now(),
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    time: formatIndianTime12h(new Date()),
     sender: me.username,
     role: me.role,
     text,
