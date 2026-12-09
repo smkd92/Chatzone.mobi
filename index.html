@@ -13,6 +13,20 @@
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
     color: #111;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media print {
+    body * { display: none !important; }
+    body::after {
+      content: "Screenshots / Printing / Saving is disabled on ChatZone.";
+      display: block;
+      font-size: 16px;
+      padding: 24px;
+    }
   }
   .wap-wrap {
     max-width: 520px;
@@ -139,7 +153,26 @@
     font-size: 11px;
     color: #444;
   }
-  .footer-bar span.cz-brand { color: #2e7d32; font-weight: bold; }
+  .footer-bar span.cz-brand { font-weight: bold; }
+  .footer-bar .cz-chat-red { color: #d32f2f; font-weight: bold; }
+  .footer-bar .cz-zone-green { color: #2e7d32; font-weight: bold; }
+  .cz-shield-overlay {
+    position: fixed;
+    inset: 0;
+    background: #111315;
+    color: #ffffff;
+    z-index: 2147483647;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-family: Tahoma, Arial, sans-serif;
+  }
+  .cz-shield-overlay.active {
+    display: flex;
+  }
   .nav-row {
     padding: 5px 3px;
     border-bottom: 1px solid #eceff1;
@@ -289,7 +322,14 @@
   </div>
   <div id="app" class="content"></div>
   <div class="footer-bar">
-    Powered by <span class="cz-brand">ChatZone</span>
+    <b>Powered by <span class="cz-chat-red">Chat</span><span class="cz-zone-green">Zone</span></b>
+  </div>
+  <div id="czSecurityShield" class="cz-shield-overlay" onclick="clearSecurityShield()">
+    <div style="font-size:28px;margin-bottom:10px;">🛡️</div>
+    <div style="font-size:15px;font-weight:bold;margin-bottom:6px;">ChatZone Security Active</div>
+    <div style="font-size:12px;color:#cfd8dc;max-width:320px;line-height:1.5;">
+      Source code inspection, copying, and screenshot capture are restricted on ChatZone.
+    </div>
   </div>
 </div>
 
@@ -2731,7 +2771,115 @@ function openChatUserDetails(username) {
 function setRoomRefreshInterval(sec) {
   state.roomRefreshSec = sec;
   saveState();
-  setupRoomAutoRefresh();
+  
+function triggerSecurityShield(reasonText) {
+  const shield = document.getElementById("czSecurityShield");
+  if (shield) {
+    shield.classList.add("active");
+    setTimeout(() => {
+      shield.classList.remove("active");
+    }, 1800);
+  }
+}
+
+function clearSecurityShield() {
+  const shield = document.getElementById("czSecurityShield");
+  if (shield) shield.classList.remove("active");
+}
+
+(function initTightChatZoneSecurity() {
+  try {
+    // Block right-click context menu everywhere (Login & Inside)
+    document.addEventListener("contextmenu", function(e) {
+      e.preventDefault();
+      triggerSecurityShield("contextmenu");
+      return false;
+    }, { capture: true });
+
+    // Block text selection / copy / cut / drag
+    ["copy", "cut", "dragstart", "selectstart"].forEach(function(evtName) {
+      document.addEventListener(evtName, function(e) {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        const allowInput = (evtName === "selectstart") && (tag === "input" || tag === "textarea");
+        if (!allowInput) {
+          e.preventDefault();
+          return false;
+        }
+      }, { capture: true });
+    });
+
+    // Block DevTools / View Source / Print / Screenshot keyboard shortcuts
+    document.addEventListener("keydown", function(e) {
+      const key = String(e.key || "").toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      const isDevShortcut =
+        e.key === "F12" ||
+        e.key === "PrintScreen" ||
+        key === "printscreen" ||
+        (ctrlOrMeta && (key === "u" || key === "s" || key === "p" || key === "c" || key === "x" || key === "a")) ||
+        (ctrlOrMeta && e.shiftKey && (key === "i" || key === "j" || key === "c" || key === "k" || key === "s"));
+
+      if (isDevShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("").catch(function() {});
+        }
+        triggerSecurityShield("shortcut_blocked");
+        return false;
+      }
+    }, { capture: true });
+
+    // Keyup PrintScreen guard to clear clipboard & flash shield
+    document.addEventListener("keyup", function(e) {
+      if (e.key === "PrintScreen" || String(e.key || "").toLowerCase() === "printscreen") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("").catch(function() {});
+        }
+        triggerSecurityShield("printscreen_blocked");
+      }
+    }, { capture: true });
+
+    // Hide content immediately when tab/app loses focus or switches to screenshot/app switcher
+    document.addEventListener("visibilitychange", function() {
+      const shield = document.getElementById("czSecurityShield");
+      if (!shield) return;
+      if (document.hidden) {
+        shield.classList.add("active");
+      } else {
+        setTimeout(function() {
+          shield.classList.remove("active");
+        }, 250);
+      }
+    });
+
+    window.addEventListener("blur", function() {
+      const shield = document.getElementById("czSecurityShield");
+      if (shield) shield.classList.add("active");
+    });
+
+    window.addEventListener("focus", function() {
+      const shield = document.getElementById("czSecurityShield");
+      if (shield) {
+        setTimeout(function() {
+          shield.classList.remove("active");
+        }, 200);
+      }
+    });
+
+    // Detect desktop DevTools resize/docking
+    let devCheckTimer = null;
+    devCheckTimer = setInterval(function() {
+      const widthDiff = Math.abs((window.outerWidth || 0) - (window.innerWidth || 0));
+      const heightDiff = Math.abs((window.outerHeight || 0) - (window.innerHeight || 0));
+      if (widthDiff > 160 || heightDiff > 160) {
+        triggerSecurityShield("devtools_detected");
+      }
+    }, 1000);
+  } catch (err) {}
+})();
+
+setupRoomAutoRefresh();
   render();
 }
 
