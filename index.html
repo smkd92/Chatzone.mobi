@@ -451,6 +451,20 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function getFirebaseStatusHtml() {
+  const appOk = Boolean(czFirebaseApp);
+  const dbOk = Boolean(czDatabase);
+  const anOk = Boolean(czAnalytics);
+  const onlineNet = typeof navigator !== "undefined" ? navigator.onLine : true;
+  const label = (appOk && dbOk)
+    ? `Firebase Connected (chatzone-ba8c2) | DB: Ready | Analytics: ${anOk ? "Active" : "N/A"} | Net: ${onlineNet ? "Online" : "Offline"}`
+    : `Firebase Offline/Fallback Mode | App: ${appOk ? "OK" : "Err"} | DB: ${dbOk ? "OK" : "Err"}`;
+  const bg = (appOk && dbOk) ? "#e8f5e9" : "#fff8e1";
+  const color = (appOk && dbOk) ? "#1b5e20" : "#8d6e63";
+  const border = (appOk && dbOk) ? "#a5d6a7" : "#ffe082";
+  return `<div style="background:${bg};color:${color};border:1px solid ${border};padding:4px 7px;border-radius:3px;font-size:11px;margin-bottom:8px;">${escapeHtml(label)}</div>`;
+}
+
 function render() {
   const topRight = document.getElementById("topRightLink");
   const app = document.getElementById("app");
@@ -494,6 +508,7 @@ function renderLogin(app) {
   const onlineCount = state.users.filter(u => u.online).length;
   const regCount = state.users.length;
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="logo-box">
       <div class="logo-main">ChatZone</div>
@@ -527,32 +542,7 @@ function renderLogin(app) {
       <div><span class="link-blue" onclick="navigate('register')">Registration</span></div>
     </div>
 
-    <div class="card-box" style="margin-top:12px;">
-      <div style="font-size:11px;color:#555;margin-bottom:4px;"><b>Quick Test Login:</b></div>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('Owner_Main')">Owner</button>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('Admin_Dev')">Admin</button>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('SuperMod_Kavi')">SuperMod</button>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('Mod_Priya')">Moderator</button>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('Staff_Nikhil')">Staff</button>
-      <button type="button" class="btn" style="font-size:11px;margin:2px;" onclick="quickLogin('Tamil_Nanban')">Member</button>
-    </div>
   `;
-}
-
-function quickLogin(username) {
-  const u = getUser(username);
-  if (!u) return;
-  if (isBanned(u)) {
-    setNotice("err", "This account is banned.");
-    render();
-    return;
-  }
-  u.online = true;
-  state.currentUser = u.username;
-  state.page = "home";
-  if (czAnalytics) czAnalytics.logEvent("login", { method: "quick_login", role: u.role });
-  saveState();
-  render();
 }
 
 function handleLogin(e) {
@@ -587,6 +577,7 @@ function refreshCaptcha() {
 function renderRegister(app) {
   const ip = getClientIp();
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">ChatZone Registration</div>
     <div>Fields marked with * must be filled</div>
@@ -734,6 +725,7 @@ function renderRules(app) {
 
 function renderForgot(app) {
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">Forgot Password</div>
     <form onsubmit="handleForgot(event)">
@@ -759,6 +751,7 @@ function handleForgot(e) {
 
 function renderVerify(app) {
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">Verify an Account</div>
     <div>Enter your username to confirm account verification status.</div>
@@ -787,6 +780,7 @@ function renderHome(app, me) {
   const latestUpdate = state.updates[state.updates.length - 1];
 
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">Hi welcome ${escapeHtml(me.realName || me.username)}</div>
 
@@ -912,6 +906,7 @@ function renderProfile(app, me) {
   const target = getUser(state.selectedProfile) || me;
   const isSelf = target.username === me.username;
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">👳 User Profile</div>
     <div class="card-box">
@@ -1146,6 +1141,7 @@ function renderControlPanel(app, me) {
   }
 
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">🖥️ Control Panel (${escapeHtml(me.role)})</div>
     <div class="tab-bar">
@@ -1349,6 +1345,7 @@ function renderMessages(app, me) {
   saveState();
 
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">💌 Messages</div>
     <form onsubmit="sendPrivateMessage(event)" class="card-box">
@@ -1415,6 +1412,7 @@ function renderRoom(app, me) {
   const emojis = ["😂", "😍", "🔥", "🎉", "👏", "❤️", "😎", "🙏"];
 
   app.innerHTML = `
+    ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)} Room</div>
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;">
