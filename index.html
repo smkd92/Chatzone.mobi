@@ -568,7 +568,11 @@ function listenFirebaseUpdates() {
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       suppressCloudPush = false;
-      render();
+      if (state.currentUser && state.page === "room" && document.getElementById("roomMessagesContainer")) {
+        renderRoomMessagesOnly(true);
+      } else {
+        render();
+      }
     }, (err) => {
       czDbErrorMsg = err && err.message ? err.message : "RTDB Permission Denied";
       render();
@@ -1267,7 +1271,10 @@ function renderHome(app, me) {
   `;
 }
 
-function openTeamCategory(cat) {
+let currentTeamCat = "";
+let currentTeamPage = 1;
+
+function openTeamCategory(cat, pageNum) {
   const roleMap = {
     "Members": "Member",
     "Staffs": "Staff",
@@ -1276,7 +1283,11 @@ function openTeamCategory(cat) {
     "Admin": "Admin",
     "Owner": "Owner"
   };
-  const targetRole = roleMap[cat];
+  if (cat) currentTeamCat = cat;
+  if (typeof pageNum === "number" && pageNum >= 1) currentTeamPage = pageNum;
+  else if (cat) currentTeamPage = 1;
+
+  const targetRole = roleMap[currentTeamCat];
   const list = state.users.filter(u => u.role === targetRole);
   const el = document.getElementById("teamCategoryList");
   if (!el) return;
@@ -1284,9 +1295,21 @@ function openTeamCategory(cat) {
     el.innerHTML = `<div style="padding:5px;color:#666;">No users in this category.</div>`;
     return;
   }
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  if (currentTeamPage > totalPages) currentTeamPage = totalPages;
+  const start = (currentTeamPage - 1) * perPage;
+  const pagedList = list.slice(start, start + perPage);
+
   el.innerHTML = `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #ccc;">
-    <div style="font-size:11px;color:#555;margin-bottom:3px;"><b>${cat}:</b> (Click username to view profile)</div>
-    ${list.map(u => `
+    <div style="font-size:11px;color:#555;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+      <span><b>${escapeHtml(currentTeamCat)}</b> (Page ${currentTeamPage}/${totalPages} - 10/page):</span>
+      <span style="display:flex;gap:4px;">
+        <button type="button" class="btn" style="padding:2px 6px;font-size:10px;" ${currentTeamPage <= 1 ? "disabled" : ""} onclick="openTeamCategory('', ${currentTeamPage - 1})">Prev</button>
+        <button type="button" class="btn" style="padding:2px 6px;font-size:10px;" ${currentTeamPage >= totalPages ? "disabled" : ""} onclick="openTeamCategory('', ${currentTeamPage + 1})">Next</button>
+      </span>
+    </div>
+    ${pagedList.map(u => `
       <div style="padding:3px 0;">
         <a href="#" onclick="openTeamProfile('${escapeHtml(u.username)}');return false;" class="${roleClass(u.role)}">${escapeHtml(u.username)}</a>
       </div>
@@ -2432,15 +2455,14 @@ function renderRoomMessagesListHtml(room, me, rank) {
     const canDelMsg = me.role === "Admin" || me.role === "Owner";
     const textStyle = `${m.bold ? "font-weight:bold;" : ""}${m.underline ? "text-decoration:underline;" : ""}`;
     const avatarSrc = getUserAvatarSrc(senderUser || m.sender);
-    const hasExtraActions = !isSelfSender || canKickOrBan || canDelMsg;
+    const hasExtraActions = canKickOrBan || canDelMsg;
     return `<div class="msg-item">
       <span style="font-size:11px;color:#666;">[${escapeHtml(m.time)}]</span>
       <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.sender)}" class="avatar-sm" title="Tap for Profile Details" onclick="openChatUserDetails('${escapeHtml(m.sender)}')">
-      <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="Tap to Chat / Tag">${escapeHtml(m.sender)}</a>:
+      <a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" class="${roleClass(sRole)}" title="Tap to Chat">${escapeHtml(m.sender)}</a>:
       <span style="${textStyle}">${formatAnimatedEmojis(m.text)}</span>
       ${hasExtraActions ? `
         <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
-          ${!isSelfSender ? `<a href="#" onclick="tagChatUser('${escapeHtml(m.sender)}');return false;" style="color:#2e7d32;">Tag</a>` : ""}
           ${canKickOrBan ? `
             <a href="#" onclick="roomQuickKick('${escapeHtml(m.sender)}');return false;" style="color:#d84315;">Kick</a>
             ${rank >= 2 ? `<a href="#" onclick="roomQuickBan('${escapeHtml(m.sender)}');return false;" style="color:#b71c1c;">Ban</a>` : ""}
@@ -2483,19 +2505,67 @@ function manualRefreshRoom() {
   renderRoomMessagesOnly();
 }
 
-function renderRoomMessagesOnly() {
+let lastRenderedMsgSignature = "";
+
+function getRoomMessagesSignature(room) {
+  if (!room || !Array.isArray(room.messages)) return "";
+  return room.messages.map(m => `${m.id}:${m.sender}:${m.text}`).join("|");
+}
+
+function maybeEmitHiddenBotIncomingChat() {
+  if (!state.currentUser || state.page !== "room") return;
+  const room = getActiveRoomObj();
+  if (!room || !room.isHidden) return;
+  const activeBots = getActiveHiddenBotUsers();
+  if (!activeBots.length) return;
+  const key = room.hiddenKey;
+  if (!state.hiddenRooms || typeof state.hiddenRooms !== "object") state.hiddenRooms = {};
+  if (!state.hiddenRooms[key]) state.hiddenRooms[key] = { key, messages: [] };
+  const msgs = state.hiddenRooms[key].messages;
+  const now = Date.now();
+  const lastBotMsgAt = state.hiddenRooms[key].lastBotMsgAt || 0;
+  if (now - lastBotMsgAt >= 18000) {
+    const sampleLines = [
+      "Vanakkam friends! How is everyone doing?",
+      "Good vibes in ChatZone today 😊",
+      "Enjoying the chat here!",
+      "Hello everyone, nice to see you online.",
+      "Take care and chat friendly!"
+    ];
+    const bot = activeBots[Math.floor(Math.random() * activeBots.length)];
+    const line = sampleLines[Math.floor(Math.random() * sampleLines.length)];
+    msgs.push({
+      id: now + Math.floor(Math.random() * 999),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      sender: bot.username,
+      role: bot.role,
+      text: line,
+      bold: false,
+      underline: false
+    });
+    if (msgs.length > 80) {
+      state.hiddenRooms[key].messages = msgs.slice(-80);
+    }
+    state.hiddenRooms[key].lastBotMsgAt = now;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+}
+
+function renderRoomMessagesOnly(forceUpdate) {
   if (!state.currentUser || state.page !== "room") return;
   const me = getUser(state.currentUser);
   if (!me) return;
+  maybeEmitHiddenBotIncomingChat();
   const room = getActiveRoomObj();
   const container = document.getElementById("roomMessagesContainer");
   if (!container || !room) return;
-  const activeEl = document.activeElement;
-  if (activeEl && (activeEl.id === "roomMsgInput" || activeEl.tagName === "SELECT")) {
-    return;
-  }
+  const sig = getRoomMessagesSignature(room);
   const rank = ROLE_RANK[me.role] || 0;
-  container.innerHTML = renderRoomMessagesListHtml(room, me, rank);
+  if (forceUpdate || sig !== lastRenderedMsgSignature) {
+    lastRenderedMsgSignature = sig;
+    container.innerHTML = renderRoomMessagesListHtml(room, me, rank);
+    container.scrollTop = container.scrollHeight;
+  }
   const chattersWrap = document.getElementById("roomChattersWrapper");
   if (chattersWrap) {
     chattersWrap.innerHTML = renderRoomChattersBelowHtml(room, me);
@@ -2523,7 +2593,9 @@ function renderRoom(app, me) {
     renderHiddenKeyPrompt(app, me);
     return;
   }
+  maybeEmitHiddenBotIncomingChat();
   const room = getActiveRoomObj();
+  lastRenderedMsgSignature = getRoomMessagesSignature(room);
   if (!room) {
     navigate("home");
     return;
