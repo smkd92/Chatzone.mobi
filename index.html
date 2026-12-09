@@ -908,20 +908,7 @@ function escapeHtml(str) {
 }
 
 function getFirebaseStatusHtml() {
-  const appOk = Boolean(czFirebaseApp);
-  const dbOk = Boolean(czDatabase);
-  const anOk = Boolean(czAnalytics);
-  const onlineNet = typeof navigator !== "undefined" ? navigator.onLine : true;
-  if (czDbErrorMsg) {
-    return `<div style="background:#fdecea;color:#b71c1c;border:1px solid #f5c6cb;padding:4px 7px;border-radius:3px;font-size:11px;margin-bottom:8px;">RTDB Rule/Error: ${escapeHtml(czDbErrorMsg)} (Local Login Active)</div>`;
-  }
-  const label = (appOk && dbOk)
-    ? `Firebase (chatzone-ba8c2) | RTDB: ${czDbConnected ? "Live" : "Syncing"} | Analytics: ${anOk ? "Active" : "N/A"} | Net: ${onlineNet ? "Online" : "Offline"}`
-    : `Firebase Offline/Fallback Mode | App: ${appOk ? "OK" : "Err"} | DB: ${dbOk ? "OK" : "Err"}`;
-  const bg = (appOk && dbOk) ? "#e8f5e9" : "#fff8e1";
-  const color = (appOk && dbOk) ? "#1b5e20" : "#8d6e63";
-  const border = (appOk && dbOk) ? "#a5d6a7" : "#ffe082";
-  return `<div style="background:${bg};color:${color};border:1px solid ${border};padding:4px 7px;border-radius:3px;font-size:11px;margin-bottom:8px;">${escapeHtml(label)}</div>`;
+  return "";
 }
 
 function render() {
@@ -931,9 +918,10 @@ function render() {
   if (!app) return;
 
   if (state.currentUser) {
-    const me = getUser(state.currentUser);
-    topRight.innerHTML = me ? `<span class="${roleClass(me.role)}" style="background:#fff;padding:2px 6px;border-radius:3px;">${escapeHtml(me.username)}</span>` : "";
+    topRight.innerHTML = "";
+    topRight.style.display = "none";
   } else {
+    topRight.style.display = "";
     topRight.innerHTML = `<a href="#" onclick="navigate('register');return false;">Register</a>`;
   }
 
