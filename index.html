@@ -483,7 +483,6 @@ function listenFirebaseUpdates() {
       suppressCloudPush = true;
       if (Array.isArray(val.users) && val.users.length) state.users = val.users;
       normalizeAllNamesInState();
-  ensureWelcomeMessageFromChatZone(u.username, u.realName || u.username);
       if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
@@ -765,11 +764,34 @@ function renderLogin(app) {
 
 function handleLogin(e) {
   e.preventDefault();
-  const uname = document.getElementById("loginUser").value.trim();
-  const pass = document.getElementById("loginPass").value;
-  const u = getUser(uname);
-  if (!u || u.password !== pass) {
-    setNotice("err", "Invalid username or password.");
+  const uname = (document.getElementById("loginUser")?.value || "").trim();
+  const pass = (document.getElementById("loginPass")?.value || "").trim();
+  let u = getUser(uname);
+
+  // Fallback recovery if ChatZone account is missing or password was reset
+  if (!u && uname.toLowerCase() === "chatzone") {
+    const ip = getClientIp();
+    u = {
+      username: "ChatZone",
+      password: "123",
+      realName: "ChatZone Owner",
+      email: "owner@chatzone.local",
+      gender: "Male",
+      dob: "02-06-1994",
+      location: "Kolli Hills",
+      mobile: "9000000001",
+      about: "Site Owner",
+      role: "Owner",
+      online: true,
+      bannedUntil: 0,
+      kickedUntil: 0,
+      ip
+    };
+    state.users.unshift(u);
+  }
+
+  if (!u || String(u.password || "").trim() !== pass) {
+    setNotice("err", `Invalid username or password for '${uname}'. (Default ChatZone password: 123)`);
     render();
     return;
   }
@@ -784,6 +806,7 @@ function handleLogin(e) {
   state.currentUser = u.username;
   state.page = "home";
   normalizeAllNamesInState();
+  ensureWelcomeMessageFromChatZone(u.username, u.realName || u.username);
   if (czAnalytics) czAnalytics.logEvent("login", { method: "password", role: u.role });
   saveState();
   render();
