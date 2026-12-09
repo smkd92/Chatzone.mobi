@@ -962,10 +962,6 @@ function renderProfile(app, me) {
 
       <div class="section-green">🔐 Update Password (${escapeHtml(target.username)})</div>
       <form onsubmit="savePasswordUpdate(event, '${escapeHtml(target.username)}')" class="card-box">
-        ${isSelf ? `
-          <label class="field-lbl">Current Password:</label>
-          <input type="password" id="curPasswordInput" required>
-        ` : ""}
         <label class="field-lbl">New Password:</label>
         <input type="password" id="newPasswordInput" minlength="3" required>
 
@@ -1021,15 +1017,6 @@ function savePasswordUpdate(e, targetUsername) {
     setNotice("err", "Permission denied to update password.");
     render();
     return;
-  }
-
-  if (isSelf) {
-    const curPass = document.getElementById("curPasswordInput")?.value || "";
-    if (curPass !== target.password) {
-      setNotice("err", "Current password is incorrect.");
-      render();
-      return;
-    }
   }
 
   const newPass = document.getElementById("newPasswordInput").value;
