@@ -401,6 +401,8 @@ function defaultState() {
     page: "login",
     activeRoom: "Tamil",
     cpTab: "users",
+    cpPage: 1,
+    cpPageSize: 25,
     teamFilter: null,
     selectedProfile: null,
     selectedPmUser: "ChatZone",
@@ -511,7 +513,13 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    const merged = { ...defaultState(), ...parsed, ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true };
+    const merged = {
+      ...defaultState(),
+      ...parsed,
+      cpPage: typeof parsed.cpPage === "number" && parsed.cpPage >= 1 ? parsed.cpPage : 1,
+      cpPageSize: typeof parsed.cpPageSize === "number" && parsed.cpPageSize >= 10 ? parsed.cpPageSize : 25,
+      ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true
+    };
     if (Array.isArray(merged.users)) {
       merged.users.forEach(u => {
         if (u && u.role === "Owner" && u.username === "Owner_Main") {
@@ -1343,6 +1351,33 @@ function savePasswordUpdate(e, targetUsername) {
   render();
 }
 
+function renderPaginationBar(totalItems) {
+  const pageSize = state.cpPageSize || 25;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  if (!state.cpPage || state.cpPage < 1) state.cpPage = 1;
+  if (state.cpPage > totalPages) state.cpPage = totalPages;
+  const startIdx = (state.cpPage - 1) * pageSize;
+  const endIdx = Math.min(totalItems, startIdx + pageSize);
+  return {
+    startIdx,
+    endIdx,
+    totalPages,
+    html: `
+      <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#f1f8e9;border-color:#c8e6c9;">
+        <div style="font-size:11px;">
+          Showing <b>${totalItems === 0 ? 0 : startIdx + 1}-${endIdx}</b> of <b>${totalItems}</b> (Page <b>${state.cpPage}</b> / <b>${totalPages}</b>)
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <button type="button" class="btn" style="font-size:11px;" ${state.cpPage <= 1 ? "disabled" : ""} onclick="state.cpPage=1;render()">First</button>
+          <button type="button" class="btn" style="font-size:11px;" ${state.cpPage <= 1 ? "disabled" : ""} onclick="state.cpPage--;render()">Prev</button>
+          <button type="button" class="btn" style="font-size:11px;" ${state.cpPage >= totalPages ? "disabled" : ""} onclick="state.cpPage++;render()">Next</button>
+          <button type="button" class="btn" style="font-size:11px;" ${state.cpPage >= totalPages ? "disabled" : ""} onclick="state.cpPage=${totalPages};render()">Last</button>
+        </div>
+      </div>
+    `
+  };
+}
+
 function renderControlPanel(app, me) {
   const rank = ROLE_RANK[me.role] || 0;
   if (rank < 1) {
@@ -1359,12 +1394,15 @@ function renderControlPanel(app, me) {
 
   let bodyHtml = "";
   if (state.cpTab === "users") {
+    const pager = renderPaginationBar(state.users.length);
+    const pagedUsers = state.users.slice(pager.startIdx, pager.endIdx);
     bodyHtml = `
       <div class="card-box">
         <div><b>Total Registered:</b> ${totalUsers}</div>
         <div><b>Male:</b> ${maleCount} | <b>Female:</b> ${femaleCount}</div>
       </div>
-      ${state.users.map(u => {
+      ${pager.html}
+      ${pagedUsers.map(u => {
         const canMod = canModerateTarget(me, u);
         const canDelete = me.role === "Owner" || (me.role === "Admin" && u.role !== "Owner" && u.role !== "Admin");
         const isOwner = me.role === "Owner";
@@ -1402,18 +1440,23 @@ function renderControlPanel(app, me) {
           </div>
         </div>`;
       }).join("")}
+      ${pager.html}
     `;
   } else if (state.cpTab === "roles") {
+    const q = (document.getElementById("roleSearchInput")?.value || "").trim().toLowerCase();
+    const filteredRoleUsers = state.users.filter(u => {
+      if (!q) return true;
+      return u.username.toLowerCase().includes(q) || String(u.mobile || "").toLowerCase().includes(q);
+    });
+    const rolePager = renderPaginationBar(filteredRoleUsers.length);
+    const pagedRoleUsers = filteredRoleUsers.slice(rolePager.startIdx, rolePager.endIdx);
     bodyHtml = `
       <div class="card-box">
         <label class="field-lbl">Search by Name or Mobile:</label>
-        <input type="text" id="roleSearchInput" placeholder="Enter username or mobile" oninput="render()">
+        <input type="text" id="roleSearchInput" value="${escapeHtml(q)}" placeholder="Enter username or mobile" oninput="state.cpPage=1;render()">
       </div>
-      ${state.users.filter(u => {
-        const q = (document.getElementById("roleSearchInput")?.value || "").trim().toLowerCase();
-        if (!q) return true;
-        return u.username.toLowerCase().includes(q) || String(u.mobile || "").toLowerCase().includes(q);
-      }).map(u => {
+      ${rolePager.html}
+      ${pagedRoleUsers.map(u => {
         const canAssign = (me.role === "Owner" && u.username !== me.username) ||
           (me.role === "Admin" && ROLE_RANK[u.role] < 4);
         return `<div class="card-box">
@@ -1548,11 +1591,11 @@ function renderControlPanel(app, me) {
     ${renderNoticeHtml()}
     <div class="section-green">🖥️ Control Panel (${escapeHtml(me.role)})</div>
     <div class="tab-bar">
-      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';render()">1. Users &amp; Stats</button>
-      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';render()">2. Roles &amp; Search</button>
-      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';render()">3. Ban / Kick</button>
-      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';render()">4. CZ Updates</button>
-      <button type="button" class="tab-btn ${state.cpTab === "create" ? "active" : ""}" onclick="state.cpTab='create';render()">5. Create / Rooms</button>
+      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';state.cpPage=1;render()">1. Users &amp; Stats</button>
+      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';state.cpPage=1;render()">2. Roles &amp; Search</button>
+      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">3. Ban / Kick</button>
+      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">4. CZ Updates</button>
+      <button type="button" class="tab-btn ${state.cpTab === "create" ? "active" : ""}" onclick="state.cpTab='create';state.cpPage=1;render()">5. Create / Rooms</button>
     </div>
     ${bodyHtml}
     <div style="margin-top:8px;">
