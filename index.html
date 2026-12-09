@@ -848,43 +848,44 @@ function render() {
 }
 
 function renderLogin(app) {
-  const onlineCount = state.users.filter(u => u.online).length;
+  const onlineCount = getVisibleOnlineUsers().length;
   const regCount = state.users.length;
   app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
-    <div class="logo-box">
-      <div class="logo-main">ChatZone</div>
-      <div class="logo-sub">Not Just Chatting!!!</div>
+    <div class="logo-box" style="margin:4px 0 10px 0;">
+      <div class="logo-main" style="font-size:25px;font-weight:bold;color:#4a63a8;font-style:italic;letter-spacing:0.2px;line-height:1.15;">ChatZone</div>
+      <div class="logo-sub" style="font-size:12px;font-weight:bold;color:#4f5b66;font-style:italic;margin-top:1px;">Not Just Chatting!!!</div>
     </div>
-    <div><b>Welcome to ChatZone</b></div>
-    <div>You can chat &amp; friend with new people here!</div>
-    <div>Registration is free!</div>
-    <div><span class="link-blue" onclick="navigate('register')">Click Here to get registered!</span></div>
+    <div style="line-height:1.45;">
+      <div><b>Welcome to ChatZone</b></div>
+      <div>You can chat &amp; friend with new people here!</div>
+      <div>Registration is free!</div>
+      <div><span class="link-blue" onclick="navigate('register')">Click Here to get registered!</span></div>
+    </div>
 
-    <div class="section-red">Existing Users Login</div>
+    <div class="section-red" style="margin-top:12px;margin-bottom:4px;">Existing Users Login</div>
     <form onsubmit="handleLogin(event)">
-      <label class="field-lbl">Username:</label>
+      <label class="field-lbl" style="margin:4px 0 2px 0;">Username:</label>
       <input type="text" id="loginUser" required>
-      <label class="field-lbl">Password:</label>
+      <label class="field-lbl" style="margin:6px 0 2px 0;">Password:</label>
       <input type="password" id="loginPass" required>
       <div style="margin-top:8px;">
         <button type="submit" class="btn">Login</button>
       </div>
     </form>
 
-    <div style="margin-top:8px;">
+    <div style="margin-top:8px;line-height:1.45;">
       <div><span class="link-blue" onclick="navigate('forgot')">Forgot Password?</span></div>
       <div><span class="link-blue" onclick="navigate('verify')">Verify an account!</span></div>
     </div>
 
-    <div style="margin-top:12px;">
+    <div style="margin-top:12px;line-height:1.45;">
       <div class="stat-line">Online: ${onlineCount}</div>
       <div class="stat-line">Registered: ${regCount}</div>
       <div><span class="link-blue" onclick="navigate('rules')">Rules</span></div>
       <div><span class="link-blue" onclick="navigate('register')">Registration</span></div>
     </div>
-
   `;
 }
 
@@ -917,7 +918,7 @@ function handleLogin(e) {
   }
 
   if (!u || String(u.password || "").trim() !== pass) {
-    setNotice("err", `Invalid username or password for '${uname}'. (Default ChatZone password: 123)`);
+    setNotice("err", `Invalid username or password for '${uname}'.`);
     render();
     return;
   }
