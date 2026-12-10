@@ -928,105 +928,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function render() {
-  normalizeAllNamesInState();
-  persistPageStateInHash();
-  const topRight = document.getElementById("topRightLink");
-  const app = document.getElementById("app");
-  if (!app) return;
-
-  if (state.currentUser) {
-    topRight.innerHTML = "";
-    topRight.style.display = "none";
-  } else {
-    topRight.style.display = "";
-    topRight.innerHTML = `<a href="#" onclick="navigate('register');return false;">Register</a>`;
-  }
-
-
-function isSiteMaintenanceActive() {
-  const sm = state && state.siteMaintenance;
-  if (!sm || !sm.enabled) return false;
-  if (sm.endTime && Number(sm.endTime) > 0 && Date.now() >= Number(sm.endTime)) {
-    sm.enabled = false;
-    sm.endTime = 0;
-    saveState();
-    return false;
-  }
-  return true;
-}
-
-function getMaintenanceRemainingText() {
-  const sm = state && state.siteMaintenance;
-  if (!sm || !sm.enabled) return "";
-  if (sm.endTime && Number(sm.endTime) > Date.now()) {
-    const remSec = Math.max(1, Math.ceil((Number(sm.endTime) - Date.now()) / 1000));
-    const mins = Math.floor(remSec / 60);
-    const secs = remSec % 60;
-    return `${mins}m ${secs}s remaining`;
-  }
-  return `${Number(sm.durationMinutes || 15)} minutes set`;
-}
-
-function renderSiteMaintenanceGate(app) {
-  const sm = state.siteMaintenance || {};
-  const msg = sm.message || "Site update work is in progress. It will open shortly.";
-  const remText = getMaintenanceRemainingText();
-  app.innerHTML = `
-    ${renderNoticeHtml()}
-    <div style="border:2px solid #c62828;background:#fff8f8;border-radius:6px;padding:14px;margin:10px 0;">
-      <div style="font-size:16px;font-weight:bold;color:#c62828;margin-bottom:6px;">🛠️ Site Under Maintenance</div>
-      <div style="font-size:13px;color:#111;line-height:1.5;margin-bottom:8px;">
-        ${escapeHtml(msg)}
-      </div>
-      ${remText ? `<div style="font-size:11px;color:#455a64;font-weight:bold;margin-bottom:10px;">⏳ Estimated Time: ${escapeHtml(remText)}</div>` : ""}
-      <div style="font-size:11px;color:#555;margin-bottom:10px;">Only the Site Owner can enter during maintenance.</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" onclick="refreshCurrentPage()">🔄 Refresh Status</button>
-        <button type="button" class="btn" onclick="openOwnerMaintenanceLogin()">🔐 Owner Login</button>
-      </div>
-    </div>
-  `;
-}
-
-let forceOwnerMaintLoginForm = false;
-function openOwnerMaintenanceLogin() {
-  forceOwnerMaintLoginForm = true;
-  render();
-}
-
-function ownerEnableMaintenance(e) {
-  e.preventDefault();
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const msgVal = (document.getElementById("maintMsgInput")?.value || "").trim() || "Site update work is in progress. It will open shortly.";
-  const minsVal = Math.max(1, parseInt(document.getElementById("maintMinutesInput")?.value || "15", 10) || 15);
-  state.siteMaintenance = {
-    enabled: true,
-    message: msgVal,
-    durationMinutes: minsVal,
-    endTime: Date.now() + minsVal * 60 * 1000
-  };
-  forceOwnerMaintLoginForm = false;
-  setNotice("ok", `Site Maintenance enabled for ${minsVal} minute(s). Only Owner can enter now.`);
-  saveState();
-  render();
-}
-
-function ownerDisableMaintenance() {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  state.siteMaintenance = {
-    enabled: false,
-    message: (state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.",
-    durationMinutes: (state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15,
-    endTime: 0
-  };
-  setNotice("ok", "Site Maintenance turned OFF. All users can access the site now.");
-  saveState();
-  render();
-}
-
 function ownerBroadcastMessageToAll(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
@@ -1054,6 +955,23 @@ function ownerBroadcastMessageToAll(e) {
   saveState();
   render();
 }
+
+function render() {
+  normalizeAllNamesInState();
+  persistPageStateInHash();
+  const topRight = document.getElementById("topRightLink");
+  const app = document.getElementById("app");
+  if (!app) return;
+
+  if (state.currentUser) {
+    topRight.innerHTML = "";
+    topRight.style.display = "none";
+  } else {
+    topRight.style.display = "";
+    topRight.innerHTML = `<a href="#" onclick="navigate('register');return false;">Register</a>`;
+  }
+
+
 
   if (isSiteMaintenanceActive()) {
     const loggedInOwner = Boolean(state.currentUser && getUser(state.currentUser) && getUser(state.currentUser).role === "Owner");
@@ -1770,7 +1688,12 @@ function renderPaginationBar(totalItems) {
 }
 
 function renderControlPanel(app, me) {
-  if (!hasPower(me, "canAccessCp")) {
+  if (!me) {
+    state.page = "login";
+    render();
+    return;
+  }
+  if (me.role !== "Owner" && !hasPower(me, "canAccessCp")) {
     setNotice("err", "Access denied to Control Panel.");
     navigate("home");
     return;
@@ -3440,7 +3363,11 @@ function setRoomRefreshInterval(sec) {
 
 function refreshCurrentPage() {
   state = loadState();
-  
+  restorePageStateFromHash();
+  setupRoomAutoRefresh();
+  render();
+}
+
 (function initSwipeDownPullToRefresh() {
   let startY = 0;
   let pulling = false;
@@ -3483,7 +3410,7 @@ function refreshCurrentPage() {
   }, { passive: true });
 })();
 
-restorePageStateFromHash();
+
   setupRoomAutoRefresh();
   render();
 }
