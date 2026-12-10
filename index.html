@@ -2424,8 +2424,6 @@ function renderControlPanel(app, me) {
       </div>
       ${subContentHtml}
     `;
-  }
-
   } else if (state.cpTab === "powers" && me.role === "Owner") {
     const q = String(ownerPowerSearchQuery || "").trim().toLowerCase();
     const candidates = state.users.filter(u => u.role !== "Owner" && (
