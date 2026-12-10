@@ -2244,8 +2244,77 @@ let czCallState = {
   pc: null,
   callId: null,
   signalRef: null,
-  incomingRef: null
+  incomingRef: null,
+  connectedAt: 0,
+  elapsedSec: 0,
+  timerId: null,
+  pendingCandidates: [],
+  remoteDescSet: false
 };
+
+function formatCallDuration(sec) {
+  const s = Math.max(0, Number(sec || 0));
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+}
+
+function startCallTimer() {
+  stopCallTimer();
+  if (!czCallState.connectedAt) czCallState.connectedAt = Date.now();
+  czCallState.elapsedSec = Math.max(0, Math.floor((Date.now() - czCallState.connectedAt) / 1000));
+  updateCallTimerDisplay();
+  czCallState.timerId = setInterval(() => {
+    if (!czCallState.active) {
+      stopCallTimer();
+      return;
+    }
+    czCallState.elapsedSec = Math.max(0, Math.floor((Date.now() - czCallState.connectedAt) / 1000));
+    updateCallTimerDisplay();
+  }, 1000);
+}
+
+function stopCallTimer() {
+  if (czCallState.timerId) {
+    clearInterval(czCallState.timerId);
+    czCallState.timerId = null;
+  }
+}
+
+function updateCallTimerDisplay() {
+  const timerEl = document.getElementById("czCallTimerText");
+  if (timerEl) {
+    timerEl.textContent = formatCallDuration(czCallState.elapsedSec);
+  }
+}
+
+function markCallConnectedNow() {
+  if (!czCallState.active) return;
+  if (!czCallState.connectedAt) {
+    czCallState.connectedAt = Date.now();
+    czCallState.elapsedSec = 0;
+  }
+  if (!String(czCallState.status || "").startsWith("Connected")) {
+    czCallState.status = "Connected";
+    const stEl = document.getElementById("czCallStatusText");
+    if (stEl) stEl.textContent = czCallState.status;
+  }
+  if (!czCallState.timerId) {
+    startCallTimer();
+  }
+  updateCallTimerDisplay();
+  attachMediaToCallUi();
+}
+
+async function flushPendingIceCandidates(pc) {
+  if (!pc || !pc.remoteDescription || !Array.isArray(czCallState.pendingCandidates)) return;
+  while (czCallState.pendingCandidates.length > 0) {
+    const cand = czCallState.pendingCandidates.shift();
+    if (cand) {
+      try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+    }
+  }
+}
 
 function openPmThread(partnerName) {
   const clean = formatFirstCap(partnerName);
@@ -2277,17 +2346,29 @@ function attachMediaToCallUi() {
   const remoteVid = document.getElementById("czRemoteVideo");
   const remoteAud = document.getElementById("czRemoteAudio");
   if (localVid && czCallState.localStream) {
-    localVid.srcObject = czCallState.localStream;
+    if (localVid.srcObject !== czCallState.localStream) {
+      localVid.srcObject = czCallState.localStream;
+    }
+    localVid.muted = true;
     localVid.play().catch(() => {});
   }
   if (czCallState.remoteStream) {
-    if (remoteVid) {
-      remoteVid.srcObject = czCallState.remoteStream;
-      remoteVid.play().catch(() => {});
-    }
-    if (remoteAud) {
-      remoteAud.srcObject = czCallState.remoteStream;
+    const hasRemoteAudio = czCallState.remoteStream.getAudioTracks().length > 0;
+    const hasRemoteVideo = czCallState.remoteStream.getVideoTracks().length > 0;
+    if (remoteAud && hasRemoteAudio) {
+      if (remoteAud.srcObject !== czCallState.remoteStream) {
+        remoteAud.srcObject = czCallState.remoteStream;
+      }
+      remoteAud.muted = false;
+      remoteAud.volume = 1.0;
       remoteAud.play().catch(() => {});
+    }
+    if (remoteVid && (hasRemoteVideo || hasRemoteAudio)) {
+      if (remoteVid.srcObject !== czCallState.remoteStream) {
+        remoteVid.srcObject = czCallState.remoteStream;
+      }
+      remoteVid.muted = false;
+      remoteVid.play().catch(() => {});
     }
   }
 }
@@ -2301,7 +2382,10 @@ function renderCallModalHtml() {
         <div style="background:#545b62;color:#ffffff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-weight:bold;font-size:13px;">${isVideo ? "📹 Video Call" : "📞 Audio Call"} · ${escapeHtml(czCallState.peerName)}</div>
-            <div id="czCallStatusText" style="font-size:11px;color:#e9ecef;">${escapeHtml(czCallState.status)}</div>
+            <div style="font-size:11px;color:#e9ecef;display:flex;align-items:center;gap:8px;">
+              <span id="czCallStatusText">${escapeHtml(czCallState.status)}</span>
+              <span id="czCallTimerText" style="font-weight:bold;color:#c8e6c9;">${formatCallDuration(czCallState.elapsedSec)}</span>
+            </div>
           </div>
           <button type="button" class="btn btn-danger" style="font-size:11px;padding:3px 9px;" onclick="endChatZoneCall(true)">End</button>
         </div>
@@ -2445,10 +2529,18 @@ function createPeerConnectionForCall(callRef, isCaller) {
   czCallState.remoteStream = new MediaStream();
 
   pc.ontrack = (event) => {
-    event.streams[0].getTracks().forEach(track => {
-      czCallState.remoteStream.addTrack(track);
-    });
-    attachMediaToCallUi();
+    if (event.streams && event.streams[0]) {
+      event.streams[0].getTracks().forEach(track => {
+        if (!czCallState.remoteStream.getTracks().some(t => t.id === track.id)) {
+          czCallState.remoteStream.addTrack(track);
+        }
+      });
+    } else if (event.track) {
+      if (!czCallState.remoteStream.getTracks().some(t => t.id === event.track.id)) {
+        czCallState.remoteStream.addTrack(event.track);
+      }
+    }
+    markCallConnectedNow();
   };
 
   if (czCallState.localStream) {
@@ -2464,12 +2556,19 @@ function createPeerConnectionForCall(callRef, isCaller) {
     }
   };
 
+  pc.oniceconnectionstatechange = () => {
+    if (!czCallState.active) return;
+    if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+      markCallConnectedNow();
+    } else if (pc.iceConnectionState === "failed") {
+      endChatZoneCall(false);
+    }
+  };
+
   pc.onconnectionstatechange = () => {
     if (!czCallState.active) return;
     if (pc.connectionState === "connected") {
-      czCallState.status = "Connected";
-      const st = document.getElementById("czCallStatusText");
-      if (st) st.textContent = "Connected";
+      markCallConnectedNow();
     } else if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
       endChatZoneCall(false);
     }
@@ -2535,16 +2634,23 @@ async function startChatZoneCall(peerName, mode) {
         }
         if (data.answer && pc.signalingState === "have-local-offer") {
           await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
-          czCallState.status = "Connected";
+          czCallState.remoteDescSet = true;
+          await flushPendingIceCandidates(pc);
+          markCallConnectedNow();
           render();
           attachMediaToCallUi();
+        } else if (data.status === "accepted") {
+          markCallConnectedNow();
         }
       });
 
       czDatabase.ref(path + "/calleeCandidates").on("child_added", async (snap) => {
         const c = snap.val();
-        if (c && pc.remoteDescription) {
+        if (!c) return;
+        if (pc.remoteDescription && czCallState.remoteDescSet) {
           await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        } else {
+          czCallState.pendingCandidates.push(c);
         }
       });
     } else {
@@ -2576,6 +2682,7 @@ async function acceptIncomingCall() {
     const pc = createPeerConnectionForCall(czCallState.signalRef, false);
     czCallState.pc = pc;
     await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+    czCallState.remoteDescSet = true;
 
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
@@ -2584,10 +2691,15 @@ async function acceptIncomingCall() {
       answer: { type: answer.type, sdp: answer.sdp }
     });
 
+    await flushPendingIceCandidates(pc);
+
     czDatabase.ref(czCallState.signalRef + "/callerCandidates").on("child_added", async (cSnap) => {
       const c = cSnap.val();
-      if (c && pc.remoteDescription) {
+      if (!c) return;
+      if (pc.remoteDescription && czCallState.remoteDescSet) {
         await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+      } else {
+        czCallState.pendingCandidates.push(c);
       }
     });
 
@@ -2595,7 +2707,7 @@ async function acceptIncomingCall() {
       if (sSnap.val() === "ended") endChatZoneCall(false);
     });
 
-    czCallState.status = "Connected";
+    markCallConnectedNow();
     render();
     attachMediaToCallUi();
   } catch (err) {
@@ -2621,6 +2733,7 @@ function toggleCallCamera() {
 }
 
 function endChatZoneCall(notifyRemote) {
+  stopCallTimer();
   if (notifyRemote && czDatabase && czCallState.signalRef) {
     const nextStatus = (czCallState.role === "callee" && czCallState.status === "Incoming Call...") ? "rejected" : "ended";
     czDatabase.ref(czCallState.signalRef).update({ status: nextStatus }).catch(() => {});
@@ -2639,7 +2752,8 @@ function endChatZoneCall(notifyRemote) {
   czCallState = {
     active: false, mode: "audio", peerName: "", role: "caller",
     status: "Idle", muted: false, camOff: false, localStream: null,
-    remoteStream: null, pc: null, callId: null, signalRef: null, incomingRef: null
+    remoteStream: null, pc: null, callId: null, signalRef: null, incomingRef: null,
+    connectedAt: 0, elapsedSec: 0, timerId: null, pendingCandidates: [], remoteDescSet: false
   };
   render();
 }
