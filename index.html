@@ -1,426 +1,236 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatZone Messenger</title>
+    <title>ChatZone - Messenger</title>
     <style>
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-
         body {
-            background-color: #f0f2f5;
-            color: #1c1e21;
-        }
-
-        /* Top Indigo Navigation Bar */
-        .top-nav {
-            background-color: #4f6bed;
-            padding: 10px 16px;
-            display: flex;
-            align-items: center;
-        }
-
-        .menu-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.18);
-            border: none;
+            background-color: #121212;
             color: #ffffff;
-            font-size: 20px;
-            cursor: pointer;
             display: flex;
-            align-items: center;
             justify-content: center;
-        }
-
-        /* ChatZone Brand Sub-header */
-        .brand-bar {
-            background-color: #2e7d32;
-            color: #ffffff;
-            padding: 10px 16px;
-            font-size: 16px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-
-        /* Main Container */
-        .main-container {
-            padding: 14px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Messenger Card */
-        .messenger-card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-            border: 1px solid #e0e0e0;
-        }
-
-        /* Updated Messenger Header matching ChatZone Green Theme */
-        .messenger-header {
-            background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
-            color: #ffffff;
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
             align-items: center;
+            height: 100vh;
         }
-
-        .messenger-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .home-btn {
-            background-color: #ffffff;
-            color: #2e7d32;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .home-btn:hover {
-            background-color: #e8f5e9;
-        }
-
-        /* Search Bar */
-        .search-section {
-            padding: 12px 14px 8px;
-        }
-
-        .search-input-wrap {
-            background-color: #f0f2f5;
-            border-radius: 20px;
-            padding: 8px 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .search-input-wrap input {
-            border: none;
-            background: transparent;
-            outline: none;
+        .chat-container {
             width: 100%;
-            font-size: 14px;
-            color: #333;
-        }
-
-        /* Active Stories / Online Users */
-        .active-users {
-            display: flex;
-            gap: 16px;
-            padding: 8px 16px 12px;
-            overflow-x: auto;
-        }
-
-        .user-bubble {
+            max-width: 450px;
+            height: 100vh;
+            max-height: 800px;
+            background-color: #18191a;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            min-width: 56px;
-            cursor: pointer;
+            border: 1px solid #3e4042;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
         }
-
-        .avatar-wrap {
-            position: relative;
-            width: 48px;
-            height: 48px;
-        }
-
-        .avatar-circle {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 18px;
-            object-fit: cover;
-        }
-
-        .bg-magenta { background-color: #ad1457; }
-        .bg-green { background-color: #2e7d32; }
-        .bg-teal { background-color: #00796b; }
-
-        .online-dot {
-            position: absolute;
-            bottom: 1px;
-            right: 1px;
-            width: 12px;
-            height: 12px;
-            background-color: #31a24c;
-            border: 2px solid #ffffff;
-            border-radius: 50%;
-        }
-
-        .user-bubble span {
-            font-size: 12px;
-            color: #333;
-            font-weight: 500;
-        }
-
-        /* New Chat Selector Row */
-        .new-chat-row {
-            display: flex;
-            gap: 8px;
-            padding: 8px 14px 14px;
-            border-bottom: 1px solid #efefef;
-        }
-
-        .user-select {
-            flex: 1;
-            padding: 8px 12px;
-            border-radius: 20px;
-            border: 1px solid #cccccc;
-            font-size: 13px;
-            background-color: #ffffff;
-            color: #1c1e21;
-            outline: none;
-        }
-
-        .new-chat-btn {
-            background-color: #2e7d32;
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: background-color 0.2s;
-        }
-
-        .new-chat-btn:hover {
-            background-color: #1b5e20;
-        }
-
-        /* Chat List */
-        .chat-list {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chat-item {
+        /* Grey Messenger Header */
+        .messenger-header {
+            background: linear-gradient(135deg, #3a3b3c 0%, #242526 100%);
+            color: #e4e6eb;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
-            border-bottom: 1px solid #f5f5f5;
-            cursor: pointer;
-            transition: background-color 0.15s;
+            border-bottom: 1px solid #4e4f50;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
         }
-
-        .chat-item:hover {
-            background-color: #f9fbf9;
-        }
-
-        .chat-item-left {
+        .header-left {
             display: flex;
             align-items: center;
             gap: 12px;
         }
-
-        .chat-info h4 {
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 2px;
+        .back-btn {
+            background: none;
+            border: none;
+            color: #b0b3b8;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
         }
-
-        .name-green { color: #2e7d32; }
-        .name-dark { color: #1c1e21; }
-        .name-red { color: #c62828; }
-        .name-blue { color: #283593; }
-
-        .chat-info p {
-            font-size: 13px;
-            color: #65676b;
+        .back-btn:hover {
+            background-color: #4e4f50;
+            color: #ffffff;
         }
-
-        .chat-time {
-            font-size: 11px;
-            color: #8a8d91;
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #5a5c5e;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: #ffffff;
+            position: relative;
         }
-
-        /* Footer */
-        .powered-footer {
-            padding: 14px 4px;
-            font-size: 13px;
-            color: #65676b;
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #31a24c;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            border: 2px solid #242526;
+        }
+        .user-info h3 {
+            font-size: 16px;
             font-weight: 600;
+            color: #e4e6eb;
         }
-
-        .powered-footer span {
-            color: #2e7d32;
+        .user-info p {
+            font-size: 12px;
+            color: #b0b3b8;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .icon-btn {
+            background-color: #4e4f50;
+            border: none;
+            color: #e4e6eb;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover {
+            background-color: #65676b;
+        }
+        /* Chat Body */
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #18191a;
+        }
+        .message {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .message.received {
+            background-color: #3a3b3c;
+            color: #e4e6eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .message.sent {
+            background-color: #5a5c5e;
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        /* Chat Footer */
+        .chat-footer {
+            background-color: #242526;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #3e4042;
+        }
+        .chat-footer input {
+            flex: 1;
+            background-color: #3a3b3c;
+            border: 1px solid #4e4f50;
+            border-radius: 20px;
+            padding: 10px 16px;
+            color: #e4e6eb;
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-footer input::placeholder {
+            color: #b0b3b8;
+        }
+        .send-btn {
+            background-color: #5a5c5e;
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .send-btn:hover {
+            background-color: #76787a;
         }
     </style>
 </head>
 <body>
 
-    <!-- Top Navigation -->
-    <div class="top-nav">
-        <button class="menu-btn" aria-label="Menu">&#9776;</button>
-    </div>
-
-    <!-- Brand Header -->
-    <div class="brand-bar">
-        ChatZone
-    </div>
-
-    <!-- Main Content -->
-    <div class="main-container">
-        <div class="messenger-card">
-            
-            <!-- Messenger Header (Updated Theme Color) -->
-            <div class="messenger-header">
-                <div class="messenger-title">
-                    <span>&#128172;</span>
-                    <span>Messenger</span>
-                </div>
-                <button class="home-btn" onclick="alert('Home clicked')">Home</button>
+<div class="chat-container">
+    <!-- Grey Messenger Header -->
+    <div class="messenger-header">
+        <div class="header-left">
+            <button class="back-btn" title="Back">&#8592;</button>
+            <div class="avatar">
+                CZ
+                <span class="online-dot"></span>
             </div>
-
-            <!-- Search Box -->
-            <div class="search-section">
-                <div class="search-input-wrap">
-                    <span>&#128269;</span>
-                    <input type="text" id="searchInput" placeholder="Search Messenger chats..." onkeyup="filterChats()">
-                </div>
+            <div class="user-info">
+                <h3>ChatZone</h3>
+                <p>Active now</p>
             </div>
-
-            <!-- Online Avatars -->
-            <div class="active-users">
-                <div class="user-bubble">
-                    <div class="avatar-wrap">
-                        <div class="avatar-circle bg-magenta">S</div>
-                        <span class="online-dot"></span>
-                    </div>
-                    <span>Surya</span>
-                </div>
-                <div class="user-bubble">
-                    <div class="avatar-wrap">
-                        <div class="avatar-circle bg-green">C</div>
-                        <span class="online-dot"></span>
-                    </div>
-                    <span>Chatzone</span>
-                </div>
-            </div>
-
-            <!-- User Dropdown + New Chat Button -->
-            <div class="new-chat-row">
-                <select class="user-select" id="userSelect">
-                    <option value="Pooviya (Super Moderator)">Pooviya (Super Moderator)</option>
-                    <option value="Surya">Surya</option>
-                    <option value="Harish">Harish</option>
-                    <option value="Swathi">Swathi</option>
-                </select>
-                <button class="new-chat-btn" onclick="startNewChat()">New Chat</button>
-            </div>
-
-            <!-- Chat Items -->
-            <div class="chat-list" id="chatList">
-                <div class="chat-item">
-                    <div class="chat-item-left">
-                        <div class="avatar-wrap">
-                            <div class="avatar-circle bg-green">C</div>
-                            <span class="online-dot"></span>
-                        </div>
-                        <div class="chat-info">
-                            <h4 class="name-green">Chatzone</h4>
-                            <p>&#128293;</p>
-                        </div>
-                    </div>
-                    <div class="chat-time">12:44 PM &#8250;</div>
-                </div>
-
-                <div class="chat-item">
-                    <div class="chat-item-left">
-                        <div class="avatar-wrap">
-                            <div class="avatar-circle bg-magenta">S</div>
-                        </div>
-                        <div class="chat-info">
-                            <h4 class="name-dark">Swathi</h4>
-                            <p>You: Mm</p>
-                        </div>
-                    </div>
-                    <div class="chat-time">12:40 PM &#8250;</div>
-                </div>
-
-                <div class="chat-item">
-                    <div class="chat-item-left">
-                        <div class="avatar-wrap">
-                            <div class="avatar-circle bg-magenta">S</div>
-                            <span class="online-dot"></span>
-                        </div>
-                        <div class="chat-info">
-                            <h4 class="name-red">Surya</h4>
-                            <p>You: Hh8</p>
-                        </div>
-                    </div>
-                    <div class="chat-time">12:38 PM &#8250;</div>
-                </div>
-
-                <div class="chat-item">
-                    <div class="chat-item-left">
-                        <div class="avatar-wrap">
-                            <div class="avatar-circle bg-green">H</div>
-                            <span class="online-dot"></span>
-                        </div>
-                        <div class="chat-info">
-                            <h4 class="name-blue">Harish</h4>
-                            <p>You: Hi</p>
-                        </div>
-                    </div>
-                    <div class="chat-time">12:38 PM &#8250;</div>
-                </div>
-            </div>
-
         </div>
-
-        <!-- Footer -->
-        <div class="powered-footer">
-            Powered by <span>ChatZone</span>
+        <div class="header-actions">
+            <button class="icon-btn" title="Call">&#128222;</button>
+            <button class="icon-btn" title="Menu">&#8942;</button>
         </div>
     </div>
 
-    <script>
-        function filterChats() {
-            const input = document.getElementById('searchInput').value.toLowerCase();
-            const items = document.querySelectorAll('.chat-item');
-            items.forEach(item => {
-                const name = item.querySelector('h4').textContent.toLowerCase();
-                item.style.display = name.includes(input) ? 'flex' : 'none';
-            });
-        }
+    <!-- Chat Area -->
+    <div class="chat-body" id="chatBody">
+        <div class="message received">வணக்கம்! ChatZone-க்கு வரவேற்கிறோம்.</div>
+        <div class="message sent">புதிய Grey Header வடிவமைப்பு நன்றாக உள்ளது!</div>
+    </div>
 
-        function startNewChat() {
-            const selectedUser = document.getElementById('userSelect').value;
-            alert('Starting new chat with ' + selectedUser);
+    <!-- Input Area -->
+    <div class="chat-footer">
+        <input type="text" id="msgInput" placeholder="செய்தியை தட்டச்சு செய்யவும்..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">அனுப்பு</button>
+    </div>
+</div>
+
+<script>
+    function sendMessage() {
+        const input = document.getElementById('msgInput');
+        const text = input.value.trim();
+        if (text !== '') {
+            const chatBody = document.getElementById('chatBody');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message sent';
+            msgDiv.textContent = text;
+            chatBody.appendChild(msgDiv);
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
         }
-    </script>
+    }
+</script>
 
 </body>
 </html>
