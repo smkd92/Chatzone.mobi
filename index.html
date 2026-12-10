@@ -9,7 +9,7 @@
   body {
     margin: 0;
     padding: 0;
-    background: #e9ecef;
+    background: #ffffff;
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
     color: #111;
@@ -41,6 +41,7 @@
     overflow-x: hidden;
   }
   @media (min-width: 521px) {
+    body { background: #e9ecef; }
     .wap-wrap {
       max-width: 520px;
       border-left: 1px solid #d0d7de;
@@ -1049,6 +1050,7 @@ function renderLogin(app) {
       <div class="stat-line">Registered: ${regCount}</div>
       <div><span class="link-blue" onclick="navigate('rules')">Rules</span></div>
       <div><span class="link-blue" onclick="navigate('register')">Registration</span></div>
+      <div><span class="link-blue" onclick="refreshCurrentPage()">Refresh</span></div>
     </div>
   `;
 }
@@ -3209,7 +3211,17 @@ function openChatUserDetails(username) {
 function setRoomRefreshInterval(sec) {
   state.roomRefreshSec = sec;
   saveState();
-  
+  setupRoomAutoRefresh();
+  render();
+}
+
+function refreshCurrentPage() {
+  state = loadState();
+  restorePageStateFromHash();
+  setupRoomAutoRefresh();
+  render();
+}
+
 function triggerSecurityShield(reasonText) {
   const shield = document.getElementById("czSecurityShield");
   if (shield) {
@@ -3316,10 +3328,6 @@ function clearSecurityShield() {
     }, 1000);
   } catch (err) {}
 })();
-
-setupRoomAutoRefresh();
-  render();
-}
 
 function manualRefreshRoom() {
   if (czDatabase) {
