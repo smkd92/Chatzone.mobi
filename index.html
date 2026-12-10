@@ -1802,6 +1802,10 @@ function renderControlPanel(app, me) {
   const bannedList = state.users.filter(u => isBanned(u));
   const kickedList = state.users.filter(u => isKicked(u));
 
+  // Normalize tab names cleanly
+  const validTabs = ["users", "roles", "modlog", "updates", "rooms_acc", "owner_tools"];
+  if (!validTabs.includes(state.cpTab)) state.cpTab = "users";
+
   let bodyHtml = "";
 
   if (state.cpTab === "users") {
@@ -1809,65 +1813,96 @@ function renderControlPanel(app, me) {
     const filteredUsers = qLow
       ? state.users.filter(u =>
           String(u.username || "").toLowerCase().includes(qLow) ||
-          String(u.location || "").toLowerCase().includes(qLow)
+          String(u.location || "").toLowerCase().includes(qLow) ||
+          String(u.role || "").toLowerCase().includes(qLow)
         )
       : state.users;
     const pager = renderPaginationBar(filteredUsers.length);
     const pagedUsers = filteredUsers.slice(pager.startIdx, pager.endIdx);
+
     bodyHtml = `
-      <div class="card-box">
-        <div><b>Total Registered:</b> ${totalUsers} | <b>Male:</b> ${maleCount} | <b>Female:</b> ${femaleCount}</div>
-        <div style="margin-top:6px;display:flex;gap:5px;">
-          <input type="text" id="cpUserSearchBox" value="${escapeHtml(cpUserSearchQuery)}" placeholder="🔍 Search user..." oninput="handleCpUserSearchInput(this.value)" style="flex:1;">
+      <div class="card-box" style="background:#f8f9fa;border-left:3px solid #2e7d32;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;">
+          <span>👥 Total: <b>${totalUsers}</b></span>
+          <span>👨 Male: <b>${maleCount}</b></span>
+          <span>👩 Female: <b>${femaleCount}</b></span>
+        </div>
+        <div style="margin-top:7px;display:flex;gap:5px;">
+          <input type="text" id="cpUserSearchBox" value="${escapeHtml(cpUserSearchQuery)}" placeholder="🔍 Search username, role or location..." oninput="handleCpUserSearchInput(this.value)" style="flex:1;">
           ${cpUserSearchQuery ? `<button type="button" class="btn" onclick="clearCpUserSearch()">Clear</button>` : ""}
         </div>
       </div>
+
       ${pager.html}
+
       ${pagedUsers.map(u => {
         const canMod = canModerateTarget(me, u);
         const uKey = String(u.username || "").toLowerCase();
         const isExpanded = expandedCpUserActions.has(uKey);
-        return `<div class="card-box" style="padding:6px 8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <a href="#" onclick="toggleCpUserActions('${escapeHtml(u.username)}');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
-            <span style="font-size:11px;color:#666;">${isExpanded ? "▲ Hide" : "▼ Options"}</span>
-          </div>
-          ${isExpanded ? `
-            <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #ccc;">
-              <div style="font-size:11px;">Role: <b>${escapeHtml(u.role)}</b> | Gender: <b>${escapeHtml(u.gender)}</b> | IP: ${escapeHtml(u.ip || "-")}</div>
-              <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
-                <button type="button" class="btn" style="font-size:11px;" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">Full Profile</button>
-                ${isOwner ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openOwnerUserPowerAndColor('${escapeHtml(u.username)}')">⚡ Power &amp; 🎨 Color</button>` : ""}
+        const totalPosts = getUserTotalChatsCount(u);
+
+        return `<div class="card-box" style="padding:8px;background:#fff;border:1px solid #d0d7de;">
+          <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="toggleCpUserActions('${escapeHtml(u.username)}')">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="" class="avatar-sm" style="margin-right:0;">
+              <div>
+                <div>${renderColoredUserName(u)} <span style="font-size:10px;color:#555;background:#eef2f7;padding:1px 5px;border-radius:3px;">${escapeHtml(u.role)}</span></div>
+                <div style="font-size:10px;color:#666;">💬 Posts: <b>${totalPosts}</b> | 📍 ${escapeHtml(u.location || "-")}</div>
               </div>
+            </div>
+            <button type="button" class="btn" style="font-size:10px;padding:2px 7px;">${isExpanded ? "▲ Close" : "▼ Manage"}</button>
+          </div>
+
+          ${isExpanded ? `
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-direction:column;gap:7px;">
+              <div style="font-size:11px;color:#444;background:#f8f9fa;padding:5px 7px;border-radius:3px;">
+                Gender: <b>${escapeHtml(u.gender)}</b> | IP: <b>${escapeHtml(u.ip || "-")}</b>
+                ${isOwner ? ` | Password: <b style="color:#1b5e20;">${escapeHtml(u.password)}</b>` : ""}
+              </div>
+
               ${isOwner ? `
-                <div style="font-size:11px;color:#1b5e20;margin-top:4px;"><b>Password:</b> ${escapeHtml(u.password)}</div>
-                <div style="margin-top:4px;display:flex;gap:4px;">
-                  <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="flex:1;padding:3px 6px;font-size:11px;">
-                  <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
+                <div style="background:#f1f8e9;border:1px solid #c8e6c9;padding:6px;border-radius:4px;">
+                  <div style="font-size:11px;font-weight:bold;color:#1b5e20;margin-bottom:4px;">💬 User Chat Post Control (Current: ${totalPosts})</div>
+                  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                    <input type="number" id="cpChatPost_${escapeHtml(u.username)}" min="1" value="10" style="width:85px;padding:3px 6px;font-size:11px;" placeholder="Count">
+                    <button type="button" class="btn btn-primary" style="font-size:11px;padding:3px 8px;" onclick="ownerUpdateUserChatPost('${escapeHtml(u.username)}', 'add')">+ Add Posts</button>
+                    <button type="button" class="btn" style="font-size:11px;padding:3px 8px;" onclick="ownerUpdateUserChatPost('${escapeHtml(u.username)}', 'set')">Set Total</button>
+                  </div>
                 </div>
-                <div style="margin-top:4px;display:flex;gap:4px;">
-                  <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="flex:1;padding:3px 6px;font-size:11px;">
-                  <button type="button" class="btn" style="font-size:11px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                  <div style="display:flex;gap:3px;">
+                    <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="flex:1;padding:3px 5px;font-size:11px;" placeholder="New name">
+                    <button type="button" class="btn btn-primary" style="font-size:10px;padding:3px 6px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
+                  </div>
+                  <div style="display:flex;gap:3px;">
+                    <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="flex:1;padding:3px 5px;font-size:11px;" placeholder="Password">
+                    <button type="button" class="btn" style="font-size:10px;padding:3px 6px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
+                  </div>
                 </div>
               ` : ""}
-              <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                <button type="button" class="btn" style="font-size:11px;" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">👤 Profile</button>
+                ${isOwner ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openOwnerUserPowerAndColor('${escapeHtml(u.username)}')">⚡ Power &amp; 🎨 Color</button>` : ""}
                 ${canMod && canKick ? `
-                  <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:2px;font-size:11px;">
-                    <option value="1000">1000 sec</option>
-                    <option value="10000">10000 sec</option>
-                    <option value="87000">87000 sec</option>
+                  <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
+                    <option value="1000">1000s</option>
+                    <option value="10000">10000s</option>
+                    <option value="87000">87000s</option>
                   </select>
-                  <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick Out</button>
+                  <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick</button>
                 ` : ""}
                 ${canMod && canBan ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpBanUser('${escapeHtml(u.username)}')">Ban</button>` : ""}
                 ${canMod && canDeleteUsers && u.username !== me.username ? `
-                  <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete Account</button>
+                  <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete</button>
                 ` : ""}
               </div>
             </div>
           ` : ""}
         </div>`;
       }).join("")}
+
       ${pager.html}
     `;
   } else if (state.cpTab === "roles") {
@@ -1875,18 +1910,22 @@ function renderControlPanel(app, me) {
     const filteredRoleUsers = state.users.filter(u => !q || u.username.toLowerCase().includes(q));
     const rolePager = renderPaginationBar(filteredRoleUsers.length);
     const pagedRoleUsers = filteredRoleUsers.slice(rolePager.startIdx, rolePager.endIdx);
+
     bodyHtml = `
-      <div class="card-box">
-        <label class="field-lbl">Search User:</label>
-        <input type="text" id="roleSearchInput" value="${escapeHtml(q)}" placeholder="Enter username" oninput="state.cpPage=1;render()">
+      <div class="card-box" style="background:#f8f9fa;">
+        <label class="field-lbl" style="margin-top:0;">🔍 Filter User by Name:</label>
+        <input type="text" id="roleSearchInput" value="${escapeHtml(q)}" placeholder="Type username..." oninput="state.cpPage=1;render()">
       </div>
       ${rolePager.html}
       ${pagedRoleUsers.map(u => {
         const canAssign = canAssignRoles && canModerateTarget(me, u);
-        return `<div class="card-box">
-          ${renderColoredUserName(u)} (${escapeHtml(u.role)})
+        return `<div class="card-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#fff;">
+          <div>
+            ${renderColoredUserName(u)}
+            <span style="font-size:11px;color:#555;">(${escapeHtml(u.role)})</span>
+          </div>
           ${canAssign ? `
-            <div style="margin-top:5px;">
+            <div style="display:flex;gap:4px;align-items:center;">
               <select id="roleSel_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
                 <option value="Member" ${u.role === "Member" ? "selected" : ""}>Member</option>
                 <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>Staff</option>
@@ -1894,153 +1933,110 @@ function renderControlPanel(app, me) {
                 <option value="Super Moderator" ${u.role === "Super Moderator" ? "selected" : ""}>Super Moderator</option>
                 ${isOwner ? `<option value="Admin" ${u.role === "Admin" ? "selected" : ""}>Admin</option>` : ""}
               </select>
-              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpChangeRole('${escapeHtml(u.username)}')">Update Role</button>
+              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpChangeRole('${escapeHtml(u.username)}')">Save</button>
             </div>
-          ` : ""}
+          ` : `<span style="font-size:11px;color:#888;">Locked</span>`}
         </div>`;
       }).join("")}
     `;
   } else if (state.cpTab === "modlog") {
     bodyHtml = `
-      <div class="card-box">
-        <div><b>Banned Users (${bannedList.length}):</b></div>
+      <div class="card-box" style="background:#fff;">
+        <div style="font-weight:bold;color:#b71c1c;margin-bottom:5px;">🚫 Banned Users (${bannedList.length})</div>
         ${bannedList.length ? bannedList.map(u => `
-          <div style="padding:3px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;">
             ${renderColoredUserName(u)}
-            ${canBan ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpUnban('${escapeHtml(u.username)}')">Unban</button>` : ""}
+            ${canBan ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnban('${escapeHtml(u.username)}')">Unban</button>` : ""}
           </div>
         `).join("") : `<div style="color:#666;font-size:11px;">No banned users.</div>`}
       </div>
-      <div class="card-box">
-        <div><b>Kicked Out Users (${kickedList.length}):</b></div>
+
+      <div class="card-box" style="background:#fff;">
+        <div style="font-weight:bold;color:#e65100;margin-bottom:5px;">⏳ Kicked Out Users (${kickedList.length})</div>
         ${kickedList.length ? kickedList.map(u => `
-          <div style="padding:3px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;">
             ${renderColoredUserName(u)}
-            ${canKick ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpUnkick('${escapeHtml(u.username)}')">Un Kick Out</button>` : ""}
+            ${canKick ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnkick('${escapeHtml(u.username)}')">Un-Kick</button>` : ""}
           </div>
         `).join("") : `<div style="color:#666;font-size:11px;">No kicked out users.</div>`}
       </div>
     `;
   } else if (state.cpTab === "updates") {
     bodyHtml = canPostUpdates ? `
-      <div class="card-box">
-        <div class="cz-update-title">CZ Update :</div>
-        <form onsubmit="cpAddUpdate(event)">
-          <label class="field-lbl">New Update Message:</label>
-          <input type="text" id="czUpdateText" required>
-          <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Post CZ Update</button></div>
+      <div class="card-box" style="background:#f8f9fa;">
+        <div class="cz-update-title" style="margin-bottom:4px;">📢 Post New CZ Update</div>
+        <form onsubmit="cpAddUpdate(event)" style="display:flex;gap:5px;">
+          <input type="text" id="czUpdateText" placeholder="Write update message..." required style="flex:1;">
+          <button type="submit" class="btn btn-primary">Post</button>
         </form>
       </div>
       ${state.updates.map(up => `
-        <div class="card-box">
-          <div class="cz-update-title">CZ Update :</div>
-          <div class="cz-update-msg">${escapeHtml(up.text)}</div>
-          <div style="margin-top:5px;">
-            <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUpdate(${up.id})">Delete</button>
+        <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fff;">
+          <div>
+            <div class="cz-update-title">CZ Update :</div>
+            <div class="cz-update-msg">${escapeHtml(up.text)}</div>
           </div>
+          <button type="button" class="btn btn-danger" style="font-size:11px;flex-shrink:0;" onclick="cpDeleteUpdate(${up.id})">Delete</button>
         </div>
       `).join("")}
     ` : `<div class="card-box">Permission denied to post CZ Updates.</div>`;
-  } else if (state.cpTab === "create") {
-    const activeSub = (cpSubTab === "account" || cpSubTab === "security") ? cpSubTab : "rooms";
-    let subContentHtml = "";
-    if (activeSub === "rooms") {
-      subContentHtml = canManageRooms ? `
-        <div class="card-box">
-          <div style="margin-bottom:8px;"><b>Chat Rooms List:</b></div>
+  } else if (state.cpTab === "rooms_acc") {
+    const activeSub = cpSubTab === "account" ? "account" : "rooms";
+    bodyHtml = `
+      <div class="tab-bar" style="background:#f1f8e9;padding:5px;border-radius:4px;">
+        <button type="button" class="tab-btn ${activeSub === "rooms" ? "active" : ""}" onclick="setCpSubTab('rooms')">💬 Manage Rooms</button>
+        <button type="button" class="tab-btn ${activeSub === "account" ? "active" : ""}" onclick="setCpSubTab('account')">➕ Create Account</button>
+      </div>
+
+      ${activeSub === "rooms" ? (canManageRooms ? `
+        <div class="card-box" style="background:#fff;">
+          <div style="font-weight:bold;margin-bottom:6px;">Active Chat Rooms (${state.rooms.length})</div>
           ${state.rooms.map(r => `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px;border:1px solid #e0e0e0;margin-bottom:5px;background:#fff;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border:1px solid #e0e0e0;margin-bottom:4px;border-radius:3px;">
               <span><b>${r.icon || "💬"} ${escapeHtml(r.name)}</b></span>
-              <span>
-                <button type="button" class="btn" style="font-size:11px;background:#1565c0;color:#fff;" onclick="cpEditRoom('${escapeHtml(r.name)}')">Edit</button>
-                <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteRoom('${escapeHtml(r.name)}')">Delete</button>
+              <span style="display:flex;gap:4px;">
+                <button type="button" class="btn" style="font-size:10px;background:#1565c0;color:#fff;" onclick="cpEditRoom('${escapeHtml(r.name)}')">Edit</button>
+                <button type="button" class="btn btn-danger" style="font-size:10px;" onclick="cpDeleteRoom('${escapeHtml(r.name)}')">Delete</button>
               </span>
             </div>
           `).join("")}
-          <form onsubmit="cpCreateRoom(event)" style="margin-top:10px;">
-            <label class="field-lbl">New Chat Room Name:</label>
-            <input type="text" id="newRoomName" required>
-            <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Create Room</button></div>
+          <form onsubmit="cpCreateRoom(event)" style="margin-top:8px;display:flex;gap:5px;">
+            <input type="text" id="newRoomName" placeholder="New room name..." required style="flex:1;">
+            <button type="submit" class="btn btn-primary">Add Room</button>
           </form>
         </div>
-      ` : `<div class="card-box">Permission denied to manage chat rooms.</div>`;
-    } else if (activeSub === "account") {
-      subContentHtml = canAssignRoles ? `
-        <div class="card-box">
-          <div><b>Create New Account:</b></div>
+      ` : `<div class="card-box">Permission denied to manage chat rooms.</div>`) : (canAssignRoles ? `
+        <div class="card-box" style="background:#fff;">
+          <div style="font-weight:bold;margin-bottom:5px;">Create New User Account</div>
           <form onsubmit="cpCreateAccount(event)">
             <label class="field-lbl">Username:</label>
             <input type="text" id="newAccUser" required>
             <label class="field-lbl">Password:</label>
             <input type="password" id="newAccPass" required>
-            <label class="field-lbl">Gender:</label>
-            <select id="newAccGender"><option value="Male">Male</option><option value="Female">Female</option></select>
-            <label class="field-lbl">Role:</label>
-            <select id="newAccRole">
-              <option value="Member">Member</option>
-              <option value="Staff">Staff</option>
-              <option value="Moderator">Moderator</option>
-              <option value="Super Moderator">Super Moderator</option>
-              ${isOwner ? `<option value="Admin">Admin</option>` : ""}
-            </select>
-            <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Create Account</button></div>
-          </form>
-        </div>
-      ` : `<div class="card-box">Permission denied to create accounts.</div>`;
-    } else if (activeSub === "security") {
-      subContentHtml = isOwner ? `
-        <div class="card-box" style="background:#fffde7;border-color:#fbc02d;">
-          <div style="font-weight:bold;color:#b71c1c;margin-bottom:4px;">🛠️ Site Maintenance Control:</div>
-          <div style="font-size:11px;margin-bottom:6px;">
-            Status: <b>${isSiteMaintenanceActive() ? "ON (" + escapeHtml(getMaintenanceRemainingText()) + ")" : "OFF"}</b>
-          </div>
-          <form onsubmit="ownerEnableMaintenance(event)">
-            <label class="field-lbl">Maintenance Message (shown before login):</label>
-            <input type="text" id="maintMsgInput" value="${escapeHtml((state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.")}" required>
-            <label class="field-lbl">Site Maintenance Time (Minutes):</label>
-            <input type="number" id="maintMinutesInput" min="1" max="1440" value="${Number((state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15)}" required>
-            <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="submit" class="btn btn-danger">Turn Maintenance ON</button>
-              <button type="button" class="btn btn-primary" onclick="ownerDisableMaintenance()">Turn Maintenance OFF</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div>
+                <label class="field-lbl">Gender:</label>
+                <select id="newAccGender"><option value="Male">Male</option><option value="Female">Female</option></select>
+              </div>
+              <div>
+                <label class="field-lbl">Role:</label>
+                <select id="newAccRole">
+                  <option value="Member">Member</option>
+                  <option value="Staff">Staff</option>
+                  <option value="Moderator">Moderator</option>
+                  <option value="Super Moderator">Super Moderator</option>
+                  ${isOwner ? `<option value="Admin">Admin</option>` : ""}
+                </select>
+              </div>
             </div>
+            <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Create Account</button></div>
           </form>
         </div>
-
-        <div class="card-box" style="background:#e8f5e9;border-color:#2e7d32;">
-          <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">📢 Send Message to All Users:</div>
-          <form onsubmit="ownerBroadcastMessageToAll(event)">
-            <label class="field-lbl">Message for everyone on site:</label>
-            <input type="text" id="ownerBroadcastText" placeholder="Type message to send to all users..." required>
-            <div style="margin-top:6px;">
-              <button type="submit" class="btn btn-primary">Send to All Users</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card-box" style="background:#f1f8e9;">
-          <div><b>Owner IP Block Control:</b> ${state.ipBlockEnabled ? "ON" : "OFF"}</div>
-          <button type="button" class="btn ${state.ipBlockEnabled ? "btn-danger" : "btn-primary"}" style="margin-top:5px;" onclick="ownerToggleIpBlock()">
-            ${state.ipBlockEnabled ? "Turn IP Block OFF" : "Turn IP Block ON"}
-          </button>
-        </div>
-        <div class="card-box" style="background:#fff5f5;">
-          <div style="color:#c62828;font-weight:bold;">Owner Reset Site:</div>
-          <button type="button" class="btn btn-danger" style="margin-top:5px;" onclick="ownerDeleteSite()">Delete Entire Site</button>
-        </div>
-      ` : `<div class="card-box">Only Owner can access Security &amp; Reset settings.</div>`;
-    }
-
-    bodyHtml = `
-      <div class="tab-bar" style="background:#f1f8e9;padding:6px;border-radius:4px;">
-        <button type="button" class="tab-btn ${activeSub === "rooms" ? "active" : ""}" onclick="setCpSubTab('rooms')">💬 Rooms</button>
-        <button type="button" class="tab-btn ${activeSub === "account" ? "active" : ""}" onclick="setCpSubTab('account')">👤 Account</button>
-        <button type="button" class="tab-btn ${activeSub === "security" ? "active" : ""}" onclick="setCpSubTab('security')">🛡️ Security</button>
-      </div>
-      ${subContentHtml}
+      ` : `<div class="card-box">Permission denied to create accounts.</div>`)}
     `;
-  } else if (state.cpTab === "power_color") {
+  } else if (state.cpTab === "owner_tools") {
     if (!isOwner) {
-      bodyHtml = `<div class="card-box">Only Owner can manage Role Powers &amp; Name Colors.</div>`;
+      bodyHtml = `<div class="card-box">Only Owner can access Owner Tools.</div>`;
     } else {
       const rolesList = ["Member", "Staff", "Moderator", "Super Moderator", "Admin"];
       if (!rolesList.includes(powerSelectedRole)) powerSelectedRole = "Staff";
@@ -2052,147 +2048,160 @@ function renderControlPanel(app, me) {
       const currentUserColor = targetCustomUser ? getUserNameColor(targetCustomUser) : "#000000";
 
       bodyHtml = `
-        <div class="card-box" style="background:#fffde7;border-color:#fbc02d;">
-          <div style="font-weight:bold;color:#b71c1c;margin-bottom:4px;">🛠️ Site Maintenance Control:</div>
-          <div style="font-size:11px;margin-bottom:6px;">
-            Status: <b>${isSiteMaintenanceActive() ? "ON (" + escapeHtml(getMaintenanceRemainingText()) + ")" : "OFF"}</b>
-          </div>
-          <form onsubmit="ownerEnableMaintenance(event)">
-            <label class="field-lbl">Maintenance Message (shown before login):</label>
+        <details class="card-box" style="background:#fffde7;border-color:#fbc02d;" open>
+          <summary style="font-weight:bold;color:#b71c1c;cursor:pointer;">🛠️ 1. Site Maintenance Control (${isSiteMaintenanceActive() ? "ON - " + escapeHtml(getMaintenanceRemainingText()) : "OFF"})</summary>
+          <form onsubmit="ownerEnableMaintenance(event)" style="margin-top:7px;">
+            <label class="field-lbl">Maintenance Message (Before Login):</label>
             <input type="text" id="maintMsgInput" value="${escapeHtml((state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.")}" required>
-            <label class="field-lbl">Site Maintenance Time (Minutes):</label>
+            <label class="field-lbl">Maintenance Time (Minutes):</label>
             <input type="number" id="maintMinutesInput" min="1" max="1440" value="${Number((state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15)}" required>
             <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-danger">Turn Maintenance ON</button>
               <button type="button" class="btn btn-primary" onclick="ownerDisableMaintenance()">Turn Maintenance OFF</button>
             </div>
           </form>
-        </div>
+        </details>
 
-        <div class="card-box" style="background:#e8f5e9;border-color:#2e7d32;">
-          <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">📢 Send Message to All Users:</div>
-          <form onsubmit="ownerBroadcastMessageToAll(event)">
-            <label class="field-lbl">Message for everyone on site:</label>
-            <input type="text" id="ownerBroadcastText" placeholder="Type message to send to all users..." required>
+        <details class="card-box" style="background:#e8f5e9;border-color:#2e7d32;">
+          <summary style="font-weight:bold;color:#1b5e20;cursor:pointer;">📢 2. Send Message to All Users</summary>
+          <form onsubmit="ownerBroadcastMessageToAll(event)" style="margin-top:7px;">
+            <input type="text" id="ownerBroadcastText" placeholder="Type message to send to all members..." required>
             <div style="margin-top:6px;">
               <button type="submit" class="btn btn-primary">Send to All Users</button>
             </div>
           </form>
-        </div>
+        </details>
 
-        <div class="card-box" style="border-color:#2e7d32;background:#f9fbe7;">
-          <div class="section-green" style="margin-top:0;">⚡ 1. Role Powers (Member / Staff / Moderator / Admin)</div>
-          <div style="font-size:11px;color:#444;margin-bottom:6px;">
-            Select and save permissions for each role:
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
-            ${rolesList.map(r => `
-              <button type="button" class="tab-btn ${powerSelectedRole === r ? "active" : ""}" onclick="powerSelectedRole='${r}';render()">${r}</button>
-            `).join("")}
-          </div>
-          <div style="background:#fff;border:1px solid #ddd;padding:7px;border-radius:3px;">
-            <div style="font-weight:bold;margin-bottom:5px;color:#1b5e20;">Permissions for ${escapeHtml(powerSelectedRole)}:</div>
-            ${POWER_DEFINITIONS.map(p => `
-              <label style="display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;">
-                <input type="checkbox" id="rolePerm_${p.key}" ${rolePerms[p.key] ? "checked" : ""} style="width:auto;">
-                <span>${escapeHtml(p.label)}</span>
-              </label>
-            `).join("")}
-            <div style="margin-top:8px;">
-              <button type="button" class="btn btn-primary" onclick="ownerSaveRolePermissions('${escapeHtml(powerSelectedRole)}')">Save ${escapeHtml(powerSelectedRole)} Powers</button>
+        <details class="card-box" style="background:#f9fbe7;border-color:#558b2f;">
+          <summary style="font-weight:bold;color:#33691e;cursor:pointer;">⚡ 3. Role Powers (Member / Staff / Mod / Admin)</summary>
+          <div style="margin-top:7px;">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
+              ${rolesList.map(r => `
+                <button type="button" class="tab-btn ${powerSelectedRole === r ? "active" : ""}" onclick="powerSelectedRole='${r}';render()">${r}</button>
+              `).join("")}
+            </div>
+            <div style="background:#fff;border:1px solid #ddd;padding:6px;border-radius:3px;">
+              ${POWER_DEFINITIONS.map(p => `
+                <label style="display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:11px;">
+                  <input type="checkbox" id="rolePerm_${p.key}" ${rolePerms[p.key] ? "checked" : ""} style="width:auto;">
+                  <span>${escapeHtml(p.label)}</span>
+                </label>
+              `).join("")}
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerSaveRolePermissions('${escapeHtml(powerSelectedRole)}')">Save ${escapeHtml(powerSelectedRole)} Powers</button>
+              </div>
             </div>
           </div>
-        </div>
+        </details>
 
-        <div class="card-box" style="border-color:#1565c0;background:#f3f8ff;">
-          <div class="section-green" style="margin-top:0;color:#0d47a1;">🎨 2. Name Colors (பல வகையான கலர்கள்)</div>
-          <div style="font-size:11px;color:#444;margin-bottom:6px;">
-            Choose from multiple colors by role or for individual user names:
-          </div>
-
-          <div style="background:#fff;border:1px solid #ddd;padding:7px;border-radius:3px;margin-bottom:8px;">
-            <div style="font-weight:bold;margin-bottom:4px;">A) Role Default Colors:</div>
-            ${["Member", "Staff", "Moderator", "Super Moderator", "Admin", "Owner"].map(r => {
-              const rc = (state.roleColors && state.roleColors[r]) || defaultRoleColors()[r];
-              return `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0;">
-                <span style="color:${escapeHtml(rc)};font-weight:bold;">${escapeHtml(r)}</span>
-                <div style="display:flex;align-items:center;gap:4px;">
-                  <select id="roleColorSel_${escapeHtml(r)}" style="width:auto;padding:2px 4px;font-size:11px;">
-                    ${NAME_COLOR_PALETTE.filter(c => c.hex).map(c => `
-                      <option value="${c.hex}" ${rc.toLowerCase() === c.hex.toLowerCase() ? "selected" : ""}>${c.name}</option>
-                    `).join("")}
-                  </select>
-                  <button type="button" class="btn btn-primary" style="font-size:11px;padding:2px 7px;" onclick="ownerSaveRoleColor('${escapeHtml(r)}')">Set</button>
-                </div>
-              </div>`;
-            }).join("")}
-          </div>
-
-          <div style="background:#fff;border:1px solid #ddd;padding:7px;border-radius:3px;">
-            <div style="font-weight:bold;margin-bottom:4px;">B) Individual User Color &amp; Custom Power:</div>
-            <input type="text" id="powerUserFilterInp" value="${escapeHtml(powerTargetUserSearch)}" placeholder="Search username..." oninput="powerTargetUserSearch=this.value;render()" style="margin-bottom:5px;">
-            <select id="colorTargetUserSel" onchange="colorSelectedUser=this.value;render()" style="margin-bottom:6px;">
-              ${state.users
-                .filter(u => !powerTargetUserSearch || u.username.toLowerCase().includes(powerTargetUserSearch.toLowerCase()))
-                .slice(0, 60)
-                .map(u => `<option value="${escapeHtml(u.username)}" ${targetCustomUser && targetCustomUser.username === u.username ? "selected" : ""}>${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`)
-                .join("")}
-            </select>
-
-            ${targetCustomUser ? `
-              <div style="margin-bottom:6px;">
-                Preview: <span style="color:${escapeHtml(currentUserColor)};font-weight:bold;font-size:13px;">${escapeHtml(targetCustomUser.username)}</span>
-              </div>
-              <div class="color-swatch-grid">
-                ${NAME_COLOR_PALETTE.map(c => `
-                  <button type="button" class="color-swatch-btn ${(targetCustomUser.nameColor || "") === c.hex ? "selected" : ""}"
-                    style="color:${c.hex || "#111"};"
-                    onclick="ownerApplyUserColor('${escapeHtml(targetCustomUser.username)}', '${c.hex}')">
-                    ${escapeHtml(c.name)}
-                  </button>
-                `).join("")}
-              </div>
-              <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
-                <label style="font-size:11px;">Custom Picker:</label>
-                <input type="color" id="customHexColorInput" value="${escapeHtml(currentUserColor)}" style="width:45px;height:26px;padding:0;border:1px solid #888;">
-                <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerApplyUserColor('${escapeHtml(targetCustomUser.username)}', document.getElementById('customHexColorInput').value)">Apply Custom Color</button>
-              </div>
-
-              ${targetCustomUser.role !== "Owner" ? `
-                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #ccc;">
-                  <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">Special Individual Powers for ${escapeHtml(targetCustomUser.username)}:</div>
-                  ${POWER_DEFINITIONS.map(p => {
-                    const checked = hasPower(targetCustomUser, p.key);
-                    return `<label style="display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:11px;">
-                      <input type="checkbox" id="userCustomPerm_${p.key}" ${checked ? "checked" : ""} style="width:auto;">
-                      <span>${escapeHtml(p.label)}</span>
-                    </label>`;
-                  }).join("")}
-                  <div style="margin-top:6px;display:flex;gap:5px;">
-                    <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerSaveUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Save User Powers</button>
-                    <button type="button" class="btn" style="font-size:11px;" onclick="ownerResetUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Reset to Role Default</button>
+        <details class="card-box" style="background:#f3f8ff;border-color:#1565c0;">
+          <summary style="font-weight:bold;color:#0d47a1;cursor:pointer;">🎨 4. Name Colors &amp; Individual User Powers</summary>
+          <div style="margin-top:7px;">
+            <div style="background:#fff;border:1px solid #ddd;padding:6px;border-radius:3px;margin-bottom:7px;">
+              <div style="font-weight:bold;font-size:11px;margin-bottom:4px;">Role Default Colors:</div>
+              ${["Member", "Staff", "Moderator", "Super Moderator", "Admin", "Owner"].map(r => {
+                const rc = (state.roleColors && state.roleColors[r]) || defaultRoleColors()[r];
+                return `<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f0f0f0;">
+                  <span style="color:${escapeHtml(rc)};font-weight:bold;font-size:11px;">${escapeHtml(r)}</span>
+                  <div style="display:flex;align-items:center;gap:4px;">
+                    <select id="roleColorSel_${escapeHtml(r)}" style="width:auto;padding:2px 4px;font-size:11px;">
+                      ${NAME_COLOR_PALETTE.filter(c => c.hex).map(c => `
+                        <option value="${c.hex}" ${rc.toLowerCase() === c.hex.toLowerCase() ? "selected" : ""}>${c.name}</option>
+                      `).join("")}
+                    </select>
+                    <button type="button" class="btn btn-primary" style="font-size:10px;padding:2px 6px;" onclick="ownerSaveRoleColor('${escapeHtml(r)}')">Set</button>
                   </div>
+                </div>`;
+              }).join("")}
+            </div>
+
+            <div style="background:#fff;border:1px solid #ddd;padding:6px;border-radius:3px;">
+              <div style="font-weight:bold;font-size:11px;margin-bottom:4px;">User Color &amp; Special Power:</div>
+              <input type="text" id="powerUserFilterInp" value="${escapeHtml(powerTargetUserSearch)}" placeholder="Search username..." oninput="powerTargetUserSearch=this.value;render()" style="margin-bottom:5px;">
+              <select id="colorTargetUserSel" onchange="colorSelectedUser=this.value;render()" style="margin-bottom:6px;">
+                ${state.users
+                  .filter(u => !powerTargetUserSearch || u.username.toLowerCase().includes(powerTargetUserSearch.toLowerCase()))
+                  .slice(0, 60)
+                  .map(u => `<option value="${escapeHtml(u.username)}" ${targetCustomUser && targetCustomUser.username === u.username ? "selected" : ""}>${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`)
+                  .join("")}
+              </select>
+
+              ${targetCustomUser ? `
+                <div style="margin-bottom:5px;font-size:11px;">
+                  Preview: <span style="color:${escapeHtml(currentUserColor)};font-weight:bold;">${escapeHtml(targetCustomUser.username)}</span>
                 </div>
+                <div class="color-swatch-grid">
+                  ${NAME_COLOR_PALETTE.map(c => `
+                    <button type="button" class="color-swatch-btn ${(targetCustomUser.nameColor || "") === c.hex ? "selected" : ""}"
+                      style="color:${c.hex || "#111"};"
+                      onclick="ownerApplyUserColor('${escapeHtml(targetCustomUser.username)}', '${c.hex}')">
+                      ${escapeHtml(c.name)}
+                    </button>
+                  `).join("")}
+                </div>
+                <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+                  <input type="color" id="customHexColorInput" value="${escapeHtml(currentUserColor)}" style="width:42px;height:24px;padding:0;border:1px solid #888;">
+                  <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerApplyUserColor('${escapeHtml(targetCustomUser.username)}', document.getElementById('customHexColorInput').value)">Apply Color</button>
+                </div>
+
+                ${targetCustomUser.role !== "Owner" ? `
+                  <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #ccc;">
+                    <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;font-size:11px;">Special Powers for ${escapeHtml(targetCustomUser.username)}:</div>
+                    ${POWER_DEFINITIONS.map(p => {
+                      const checked = hasPower(targetCustomUser, p.key);
+                      return `<label style="display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:11px;">
+                        <input type="checkbox" id="userCustomPerm_${p.key}" ${checked ? "checked" : ""} style="width:auto;">
+                        <span>${escapeHtml(p.label)}</span>
+                      </label>`;
+                    }).join("")}
+                    <div style="margin-top:6px;display:flex;gap:5px;">
+                      <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerSaveUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Save Powers</button>
+                      <button type="button" class="btn" style="font-size:11px;" onclick="ownerResetUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Reset</button>
+                    </div>
+                  </div>
+                ` : ""}
               ` : ""}
-            ` : ""}
+            </div>
           </div>
-        </div>
+        </details>
+
+        <details class="card-box" style="background:#fff5f5;border-color:#ef9a9a;">
+          <summary style="font-weight:bold;color:#c62828;cursor:pointer;">🛡️ 5. Security &amp; Site Reset</summary>
+          <div style="margin-top:7px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span>IP Block: <b>${state.ipBlockEnabled ? "ON" : "OFF"}</b></span>
+              <button type="button" class="btn ${state.ipBlockEnabled ? "btn-danger" : "btn-primary"}" style="font-size:11px;" onclick="ownerToggleIpBlock()">
+                ${state.ipBlockEnabled ? "Turn OFF" : "Turn ON"}
+              </button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5c6cb;padding-top:6px;">
+              <span style="color:#c62828;font-weight:bold;">Reset Entire Site:</span>
+              <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="ownerDeleteSite()">Delete Site Data</button>
+            </div>
+          </div>
+        </details>
       `;
     }
   }
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green">🖥️ Control Panel (${escapeHtml(me.role)})</div>
-    <div class="tab-bar">
-      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';state.cpPage=1;render()">1. Users &amp; Stats</button>
-      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';state.cpPage=1;render()">2. Roles &amp; Search</button>
-      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">3. Ban / Kick</button>
-      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">4. CZ Updates</button>
-      <button type="button" class="tab-btn ${state.cpTab === "create" ? "active" : ""}" onclick="state.cpTab='create';state.cpPage=1;render()">5. Create / Rooms</button>
-      ${isOwner ? `<button type="button" class="tab-btn ${state.cpTab === "power_color" ? "active" : ""}" onclick="state.cpTab='power_color';render()">6. ⚡ Power &amp; 🎨 Color</button>` : ""}
+    <div class="section-green" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>🖥️ Control Panel (${escapeHtml(me.role)})</span>
+      <button type="button" class="btn" style="font-size:11px;" onclick="navigate('home')">Home</button>
     </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:4px;margin-bottom:8px;">
+      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';state.cpPage=1;render()">👥 Users</button>
+      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';state.cpPage=1;render()">🏷️ Roles</button>
+      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">🚫 Ban/Kick</button>
+      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">📢 Updates</button>
+      <button type="button" class="tab-btn ${state.cpTab === "rooms_acc" ? "active" : ""}" onclick="state.cpTab='rooms_acc';state.cpPage=1;render()">💬 Rooms/Add</button>
+      ${isOwner ? `<button type="button" class="tab-btn ${state.cpTab === "owner_tools" ? "active" : ""}" onclick="state.cpTab='owner_tools';render()">👑 Owner Tools</button>` : ""}
+    </div>
+
     ${bodyHtml}
+
     <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
@@ -2202,7 +2211,7 @@ function renderControlPanel(app, me) {
 
 function openOwnerUserPowerAndColor(username) {
   colorSelectedUser = username;
-  state.cpTab = "power_color";
+  state.cpTab = "owner_tools";
   render();
 }
 
@@ -2329,6 +2338,33 @@ function cpRenameUser(oldUsername) {
   target.username = newName;
   if (state.currentUser === oldUsername) state.currentUser = newName;
   setNotice("ok", `Username changed to ${newName}.`);
+  saveState();
+  render();
+}
+
+
+function ownerUpdateUserChatPost(username, mode) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const target = getUser(username);
+  if (!target) return;
+  const inp = document.getElementById("cpChatPost_" + username);
+  const val = parseInt(inp ? inp.value : "0", 10);
+  if (isNaN(val) || val < 0) {
+    setNotice("err", "Please enter a valid number for chat posts.");
+    render();
+    return;
+  }
+  if (typeof target.chatPosts !== "number") target.chatPosts = 0;
+  if (mode === "add") {
+    target.chatPosts += val;
+    setNotice("ok", `Added +${val} chat posts to ${target.username} (Total: ${getUserTotalChatsCount(target)}).`);
+  } else {
+    // Set exact total displayed posts by adjusting base chatPosts
+    const roomMsgsCount = Math.max(0, getUserTotalChatsCount(target) - target.chatPosts);
+    target.chatPosts = Math.max(0, val - roomMsgsCount);
+    setNotice("ok", `Updated ${target.username}'s chat posts to ${getUserTotalChatsCount(target)}.`);
+  }
   saveState();
   render();
 }
