@@ -343,6 +343,41 @@
     outline: 2px solid #111;
     background: #f1f8e9;
   }
+  .cz-uniform-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: stretch;
+  }
+  .cz-uniform-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 5px 6px;
+  }
+  .cz-bottom-nav-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: stretch;
+  }
+  .cz-bottom-nav-row .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
 </style>
 </head>
 <body>
@@ -1324,7 +1359,7 @@ function renderOnline(app, me) {
         <span style="font-size:11px;color:#555;"> - ${escapeHtml(u.role)} (${escapeHtml(u.location)})</span>
       </div>
     `).join("")}
-    <div style="margin-top:8px;display:flex;gap:6px;">
+    <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
@@ -1480,11 +1515,11 @@ function renderProfile(app, me) {
         ${isOwner ? `<div><b>Password :</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
       ${!isSelf ? `
-        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
-          <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ Send PM</button>
-          <button type="button" class="btn" style="font-size:11px;" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
-          <button type="button" class="btn" style="font-size:11px;" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Un Friend" : "🤝 Add Friend"}</button>
-          <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="toggleReportProfileBox()">🚩 Report Profile</button>
+        <div class="cz-uniform-actions">
+          <button type="button" class="btn btn-primary" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ PM</button>
+          <button type="button" class="btn" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
+          <button type="button" class="btn" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Unfriend" : "🤝 Friend"}</button>
+          <button type="button" class="btn btn-danger" onclick="toggleReportProfileBox()">🚩 Report</button>
         </div>
         <div id="reportProfileBox" style="display:none;margin-top:8px;padding:8px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:4px;">
           <div style="font-size:11px;font-weight:bold;color:#c62828;margin-bottom:5px;">🚩 Report ${escapeHtml(target.username)} directly to ChatZone:</div>
@@ -1516,7 +1551,7 @@ function renderProfile(app, me) {
       </form>
     ` : ""}
 
-    <div style="margin-top:10px;display:flex;gap:6px;">
+    <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
@@ -1835,7 +1870,7 @@ function renderControlPanel(app, me) {
         <div class="card-box" style="border-color:#2e7d32;background:#f9fbe7;">
           <div class="section-green" style="margin-top:0;">⚡ 1. Role Powers (Member / Staff / Moderator / Admin)</div>
           <div style="font-size:11px;color:#444;margin-bottom:6px;">
-            ஒவ்வொரு பதவிக்கும் (Role) எந்தெந்த பவர் இருக்க வேண்டும் என்பதை தேர்ந்தெடுத்து சேமிக்கவும்:
+            Select and save permissions for each role:
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
             ${rolesList.map(r => `
@@ -1859,7 +1894,7 @@ function renderControlPanel(app, me) {
         <div class="card-box" style="border-color:#1565c0;background:#f3f8ff;">
           <div class="section-green" style="margin-top:0;color:#0d47a1;">🎨 2. Name Colors (பல வகையான கலர்கள்)</div>
           <div style="font-size:11px;color:#444;margin-bottom:6px;">
-            பதவி வாரியாக (Role Color) அல்லது தனிப்பட்ட யூசர் பெயருக்கு (User Name Color) பல வகையான கலர்களைத் தேர்ந்தெடுக்கவும்:
+            Choose from multiple colors by role or for individual user names:
           </div>
 
           <div style="background:#fff;border:1px solid #ddd;padding:7px;border-radius:3px;margin-bottom:8px;">
@@ -1945,7 +1980,7 @@ function renderControlPanel(app, me) {
       ${isOwner ? `<button type="button" class="tab-btn ${state.cpTab === "power_color" ? "active" : ""}" onclick="state.cpTab='power_color';render()">6. ⚡ Power &amp; 🎨 Color</button>` : ""}
     </div>
     ${bodyHtml}
-    <div style="margin-top:8px;display:flex;gap:6px;">
+    <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
@@ -3030,18 +3065,29 @@ function sendPrivateMessage(e) {
 
 function openRoom(name) {
   const me = getUser(state.currentUser);
-  if (name === "Hidden Room") {
+  const rawName = String(name || "").trim();
+  if (!rawName) return;
+  if (rawName.toLowerCase() === "hidden room") {
     state.activeRoom = "Hidden Room";
     state.page = "hidden_key";
+    persistPageStateInHash();
     render();
     return;
   }
-  state.activeRoom = name;
+  const matched = (state.rooms || []).find(r => r && String(r.name || "").trim().toLowerCase() === rawName.toLowerCase());
+  const finalName = matched ? matched.name : rawName;
+  if (!matched) {
+    if (!Array.isArray(state.rooms)) state.rooms = [];
+    state.rooms.push({ name: finalName, icon: "💬", messages: [] });
+  }
+  state.activeRoom = finalName;
   state.activeHiddenKey = "";
   if (me && !isBotUsername(me.username)) {
-    me.currentRoom = name;
+    me.currentRoom = finalName;
     me.online = true;
     saveState();
+  } else {
+    persistPageStateInHash();
   }
   state.page = "room";
   render();
@@ -3084,14 +3130,28 @@ function enterHiddenRoomWithKey(e) {
 }
 
 function getActiveRoomObj() {
-  if (state.activeRoom === "Hidden Room") {
+  if (String(state.activeRoom || "").toLowerCase() === "hidden room") {
     const key = String(state.activeHiddenKey || "").trim();
     if (!key) return null;
     if (!state.hiddenRooms) state.hiddenRooms = {};
     if (!state.hiddenRooms[key]) state.hiddenRooms[key] = { key, messages: [] };
-    return { name: `Hidden Room #${key}`, isHidden: true, hiddenKey: key, icon: "🔒", messages: state.hiddenRooms[key].messages || [] };
+    if (!Array.isArray(state.hiddenRooms[key].messages)) state.hiddenRooms[key].messages = [];
+    return { name: `Hidden Room #${key}`, isHidden: true, hiddenKey: key, icon: "🔒", messages: state.hiddenRooms[key].messages };
   }
-  return state.rooms.find(r => r.name === state.activeRoom) || state.rooms[0];
+  if (!Array.isArray(state.rooms) || !state.rooms.length) {
+    state.rooms = [
+      { name: "Tamil", icon: "🗣️", messages: [] },
+      { name: "Telugu", icon: "💬", messages: [] },
+      { name: "Kannadam", icon: "🗨️", messages: [] },
+      { name: "Malayalam", icon: "💭", messages: [] },
+      { name: "General", icon: "🌐", messages: [] },
+      { name: "Hidden Room", icon: "🔒", messages: [] }
+    ];
+  }
+  const activeLow = String(state.activeRoom || "").trim().toLowerCase();
+  const found = state.rooms.find(r => r && String(r.name || "").trim().toLowerCase() === activeLow) || state.rooms[0];
+  if (found && !Array.isArray(found.messages)) found.messages = [];
+  return found;
 }
 
 function getRoomActiveChatters(roomObj, me) {
