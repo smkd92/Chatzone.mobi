@@ -35,7 +35,8 @@
   .wap-wrap {
     width: 100%;
     max-width: 100%;
-    margin: 14px auto 0 auto;
+    margin: 0 auto;
+    padding: 0;
     background: #ffffff;
     min-height: auto;
     overflow-x: hidden;
@@ -159,11 +160,11 @@
   }
   .stat-line { margin: 2px 0; font-size: 12px; }
   .footer-bar {
+    width: 100%;
     background: #f4f5f7;
     border-top: 1px solid #ddd;
     padding: 8px 10px;
-    margin-top: 10px;
-    margin-bottom: 0;
+    margin: 8px 0 0 0;
     font-size: 11px;
     color: #444;
   }
@@ -1443,8 +1444,9 @@ function renderHome(app, me) {
       <div id="teamCategoryList"></div>
     </div>
 
-    <div class="logout-bottom-wrap">
+    <div class="logout-bottom-wrap" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn-logout-red" onclick="handleLogout()">Logout</button>
+      <button type="button" class="btn" onclick="refreshCurrentPage()">🔄 Refresh</button>
     </div>
   `;
 }
@@ -2090,9 +2092,90 @@ function renderPaginationBar(totalItems) {
   };
 }
 
+
+const CUSTOM_POWER_DEFS = [
+  { key: "controlPanel", label: "Control Panel Access" },
+  { key: "kickBan", label: "Kick Out & Ban Users" },
+  { key: "deleteMsg", label: "Delete / Clear Room Messages" },
+  { key: "postUpdates", label: "Post & Delete CZ Updates" },
+  { key: "manageRooms", label: "Create / Edit / Delete Rooms" },
+  { key: "createAccounts", label: "Create User Accounts" },
+  { key: "chatStyle", label: "Bold & Underline in Chat" }
+];
+
+let selectedPowerTargetUser = "";
+let ownerPowerSearchQuery = "";
+
+function ensureUserPowersObj(u) {
+  if (!u || typeof u !== "object") return {};
+  if (!u.customPowers || typeof u.customPowers !== "object") {
+    u.customPowers = {};
+  }
+  return u.customPowers;
+}
+
+function hasUserPower(u, powerKey) {
+  if (!u) return false;
+  if (u.role === "Owner") return true;
+  const cp = ensureUserPowersObj(u);
+  if (Object.prototype.hasOwnProperty.call(cp, powerKey)) {
+    return Boolean(cp[powerKey]);
+  }
+  const rank = ROLE_RANK[u.role] || 0;
+  if (powerKey === "controlPanel") return rank >= 1;
+  if (powerKey === "kickBan") return rank >= 1;
+  if (powerKey === "deleteMsg") return rank >= 2;
+  if (powerKey === "postUpdates") return rank >= 2;
+  if (powerKey === "manageRooms") return rank >= 4;
+  if (powerKey === "createAccounts") return rank >= 4;
+  if (powerKey === "chatStyle") return rank >= 1;
+  return false;
+}
+
+function cpToggleCustomPower(targetUsername, powerKey, enabled) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") {
+    setNotice("err", "Only Owner can assign custom powers to users.");
+    render();
+    return;
+  }
+  const target = getUser(targetUsername);
+  if (!target || target.role === "Owner") return;
+  const cp = ensureUserPowersObj(target);
+  cp[powerKey] = Boolean(enabled);
+  const def = CUSTOM_POWER_DEFS.find(d => d.key === powerKey);
+  const pLabel = def ? def.label : powerKey;
+  setNotice("ok", `${pLabel} ${enabled ? "GRANTED to" : "REMOVED from"} ${target.username} (${target.role}).`);
+  saveState();
+  render();
+}
+
+function cpGrantAllPowers(targetUsername) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const target = getUser(targetUsername);
+  if (!target || target.role === "Owner") return;
+  const cp = ensureUserPowersObj(target);
+  CUSTOM_POWER_DEFS.forEach(d => { cp[d.key] = true; });
+  setNotice("ok", `All powers granted to ${target.username} (${target.role}).`);
+  saveState();
+  render();
+}
+
+function cpResetDefaultPowers(targetUsername) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const target = getUser(targetUsername);
+  if (!target || target.role === "Owner") return;
+  target.customPowers = {};
+  setNotice("ok", `Reset ${target.username} powers to default ${target.role} role.`);
+  saveState();
+  render();
+}
+
 function renderControlPanel(app, me) {
   const rank = ROLE_RANK[me.role] || 0;
-  if (rank < 1) {
+  if (rank < 1 && !hasUserPower(me, "controlPanel")) {
     setNotice("err", "Access denied to Control Panel.");
     navigate("home");
     return;
@@ -2343,7 +2426,61 @@ function renderControlPanel(app, me) {
     `;
   }
 
-  app.innerHTML = `
+  } else if (state.cpTab === "powers" && me.role === "Owner") {
+    const q = String(ownerPowerSearchQuery || "").trim().toLowerCase();
+    const candidates = state.users.filter(u => u.role !== "Owner" && (
+      !q ||
+      String(u.username || "").toLowerCase().includes(q) ||
+      String(u.role || "").toLowerCase().includes(q) ||
+      String(u.mobile || "").toLowerCase().includes(q)
+    ));
+    const chosenTarget = getUser(selectedPowerTargetUser) || candidates[0] || null;
+    bodyHtml = `
+      <div class="card-box" style="background:#f1f8e9;border-color:#a5d6a7;">
+        <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">👑 Owner Custom Power Control</div>
+        <div style="font-size:11px;color:#333;margin-bottom:6px;">
+          Select ANY specific user (Member, Staff, Moderator, Super Moderator, Admin) and assign or remove powers individually.
+        </div>
+        <input type="text" id="ownerPowerSearch" value="${escapeHtml(ownerPowerSearchQuery)}" placeholder="Search user by name, role, or mobile..." oninput="ownerPowerSearchQuery=this.value;render()">
+        <label class="field-lbl" style="margin-top:6px;">Select Specific User (${candidates.length} available):</label>
+        <select id="ownerPowerUserSelect" onchange="selectedPowerTargetUser=this.value;render()">
+          ${candidates.map(u => `
+            <option value="${escapeHtml(u.username)}" ${chosenTarget && chosenTarget.username === u.username ? "selected" : ""}>
+              ${escapeHtml(u.username)} — [${escapeHtml(u.role)}]
+            </option>
+          `).join("")}
+        </select>
+      </div>
+      ${chosenTarget ? `
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <div>
+              <b>Target User:</b> <span class="${roleClass(chosenTarget.role)}">${escapeHtml(chosenTarget.username)}</span>
+              <span style="font-size:11px;color:#555;">(${escapeHtml(chosenTarget.role)})</span>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpGrantAllPowers('${escapeHtml(chosenTarget.username)}')">Grant All</button>
+              <button type="button" class="btn" style="font-size:11px;" onclick="cpResetDefaultPowers('${escapeHtml(chosenTarget.username)}')">Default Role</button>
+            </div>
+          </div>
+          ${CUSTOM_POWER_DEFS.map(def => {
+            const active = hasUserPower(chosenTarget, def.key);
+            return `
+              <label style="display:flex;align-items:center;justify-content:space-between;padding:5px 4px;border-top:1px dashed #e0e0e0;cursor:pointer;font-size:12px;">
+                <span><b>${escapeHtml(def.label)}</b></span>
+                <span style="display:inline-flex;align-items:center;gap:5px;">
+                  <span style="font-size:11px;font-weight:bold;color:${active ? "#1b5e20" : "#c62828"};">${active ? "ALLOWED" : "OFF"}</span>
+                  <input type="checkbox" ${active ? "checked" : ""} onchange="cpToggleCustomPower('${escapeHtml(chosenTarget.username)}', '${def.key}', this.checked)" style="width:auto;">
+                </span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      ` : `<div class="card-box">No users match your search.</div>`}
+    `;
+  }
+
+    app.innerHTML = `
     ${getFirebaseStatusHtml()}
     ${renderNoticeHtml()}
     <div class="section-green">🖥️ Control Panel (${escapeHtml(me.role)})</div>
@@ -2353,6 +2490,7 @@ function renderControlPanel(app, me) {
       <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">3. Ban / Kick</button>
       <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">4. CZ Updates</button>
       <button type="button" class="tab-btn ${state.cpTab === "create" ? "active" : ""}" onclick="state.cpTab='create';state.cpPage=1;render()">5. Create / Rooms</button>
+      ${me.role === "Owner" ? `<button type="button" class="tab-btn ${state.cpTab === "powers" ? "active" : ""}" onclick="state.cpTab='powers';state.cpPage=1;render()">6. Powers</button>` : ""}
     </div>
     ${bodyHtml}
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
@@ -3219,7 +3357,28 @@ function refreshCurrentPage() {
   state = loadState();
   restorePageStateFromHash();
   setupRoomAutoRefresh();
+  setNotice("ok", "Page refreshed.");
   render();
+  if (czDatabase) {
+    try {
+      czDatabase.ref("chatzone_data").once("value", (snap) => {
+        const val = snap.val();
+        if (val) {
+          suppressCloudPush = true;
+          if (Array.isArray(val.users) && val.users.length) state.users = val.users;
+          normalizeAllNamesInState();
+          if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
+          if (val.hiddenRooms && typeof val.hiddenRooms === "object") state.hiddenRooms = val.hiddenRooms;
+          if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
+          if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
+          if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          suppressCloudPush = false;
+          render();
+        }
+      });
+    } catch (e) {}
+  }
 }
 
 function triggerSecurityShield(reasonText) {
