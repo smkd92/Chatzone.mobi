@@ -602,6 +602,12 @@ function defaultState() {
     selectedPmUser: "ChatZone",
     captcha: String(Math.floor(10000 + Math.random() * 90000)),
     ipBlockEnabled: true,
+    siteMaintenance: {
+      enabled: false,
+      message: "Site update work is in progress. It will open shortly.",
+      durationMinutes: 15,
+      endTime: 0
+    },
     rolePermissions: defaultRolePermissions(),
     roleColors: defaultRoleColors(),
     notice: null,
@@ -685,6 +691,7 @@ function syncToFirebase() {
       updates: state.updates,
       privateMessages: state.privateMessages,
       ipBlockEnabled: Boolean(state.ipBlockEnabled),
+      siteMaintenance: state.siteMaintenance || { enabled: false, message: "Site update work is in progress. It will open shortly.", durationMinutes: 15, endTime: 0 },
       rolePermissions: state.rolePermissions || defaultRolePermissions(),
       roleColors: state.roleColors || defaultRoleColors(),
       updatedAt: Date.now()
@@ -756,6 +763,14 @@ function listenFirebaseUpdates() {
       if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
       if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
       if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
+      if (val.siteMaintenance && typeof val.siteMaintenance === "object") {
+        state.siteMaintenance = {
+          enabled: Boolean(val.siteMaintenance.enabled),
+          message: val.siteMaintenance.message || "Site update work is in progress. It will open shortly.",
+          durationMinutes: Number(val.siteMaintenance.durationMinutes) || 15,
+          endTime: Number(val.siteMaintenance.endTime) || 0
+        };
+      }
       if (val.rolePermissions && typeof val.rolePermissions === "object") {
         state.rolePermissions = { ...defaultRolePermissions(), ...val.rolePermissions };
       }
@@ -789,6 +804,12 @@ function loadState() {
       cpPage: typeof parsed.cpPage === "number" && parsed.cpPage >= 1 ? parsed.cpPage : 1,
       cpPageSize: typeof parsed.cpPageSize === "number" && parsed.cpPageSize >= 10 ? parsed.cpPageSize : 25,
       ipBlockEnabled: typeof parsed.ipBlockEnabled === "boolean" ? parsed.ipBlockEnabled : true,
+      siteMaintenance: {
+        enabled: Boolean(parsed.siteMaintenance && parsed.siteMaintenance.enabled),
+        message: (parsed.siteMaintenance && parsed.siteMaintenance.message) || "Site update work is in progress. It will open shortly.",
+        durationMinutes: Number(parsed.siteMaintenance && parsed.siteMaintenance.durationMinutes) || 15,
+        endTime: Number(parsed.siteMaintenance && parsed.siteMaintenance.endTime) || 0
+      },
       chatSoundEnabled: typeof parsed.chatSoundEnabled === "boolean" ? parsed.chatSoundEnabled : true,
       rolePermissions: { ...defaultRolePermissions(), ...(parsed.rolePermissions || {}) },
       roleColors: { ...defaultRoleColors(), ...(parsed.roleColors || {}) }
@@ -920,6 +941,130 @@ function render() {
   } else {
     topRight.style.display = "";
     topRight.innerHTML = `<a href="#" onclick="navigate('register');return false;">Register</a>`;
+  }
+
+
+function isSiteMaintenanceActive() {
+  const sm = state && state.siteMaintenance;
+  if (!sm || !sm.enabled) return false;
+  if (sm.endTime && Number(sm.endTime) > 0 && Date.now() >= Number(sm.endTime)) {
+    sm.enabled = false;
+    sm.endTime = 0;
+    saveState();
+    return false;
+  }
+  return true;
+}
+
+function getMaintenanceRemainingText() {
+  const sm = state && state.siteMaintenance;
+  if (!sm || !sm.enabled) return "";
+  if (sm.endTime && Number(sm.endTime) > Date.now()) {
+    const remSec = Math.max(1, Math.ceil((Number(sm.endTime) - Date.now()) / 1000));
+    const mins = Math.floor(remSec / 60);
+    const secs = remSec % 60;
+    return `${mins}m ${secs}s remaining`;
+  }
+  return `${Number(sm.durationMinutes || 15)} minutes set`;
+}
+
+function renderSiteMaintenanceGate(app) {
+  const sm = state.siteMaintenance || {};
+  const msg = sm.message || "Site update work is in progress. It will open shortly.";
+  const remText = getMaintenanceRemainingText();
+  app.innerHTML = `
+    ${renderNoticeHtml()}
+    <div style="border:2px solid #c62828;background:#fff8f8;border-radius:6px;padding:14px;margin:10px 0;">
+      <div style="font-size:16px;font-weight:bold;color:#c62828;margin-bottom:6px;">🛠️ Site Under Maintenance</div>
+      <div style="font-size:13px;color:#111;line-height:1.5;margin-bottom:8px;">
+        ${escapeHtml(msg)}
+      </div>
+      ${remText ? `<div style="font-size:11px;color:#455a64;font-weight:bold;margin-bottom:10px;">⏳ Estimated Time: ${escapeHtml(remText)}</div>` : ""}
+      <div style="font-size:11px;color:#555;margin-bottom:10px;">Only the Site Owner can enter during maintenance.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="refreshCurrentPage()">🔄 Refresh Status</button>
+        <button type="button" class="btn" onclick="openOwnerMaintenanceLogin()">🔐 Owner Login</button>
+      </div>
+    </div>
+  `;
+}
+
+let forceOwnerMaintLoginForm = false;
+function openOwnerMaintenanceLogin() {
+  forceOwnerMaintLoginForm = true;
+  render();
+}
+
+function ownerEnableMaintenance(e) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const msgVal = (document.getElementById("maintMsgInput")?.value || "").trim() || "Site update work is in progress. It will open shortly.";
+  const minsVal = Math.max(1, parseInt(document.getElementById("maintMinutesInput")?.value || "15", 10) || 15);
+  state.siteMaintenance = {
+    enabled: true,
+    message: msgVal,
+    durationMinutes: minsVal,
+    endTime: Date.now() + minsVal * 60 * 1000
+  };
+  forceOwnerMaintLoginForm = false;
+  setNotice("ok", `Site Maintenance enabled for ${minsVal} minute(s). Only Owner can enter now.`);
+  saveState();
+  render();
+}
+
+function ownerDisableMaintenance() {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  state.siteMaintenance = {
+    enabled: false,
+    message: (state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.",
+    durationMinutes: (state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15,
+    endTime: 0
+  };
+  setNotice("ok", "Site Maintenance turned OFF. All users can access the site now.");
+  saveState();
+  render();
+}
+
+function ownerBroadcastMessageToAll(e) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const txt = (document.getElementById("ownerBroadcastText")?.value || "").trim();
+  if (!txt) return;
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  const timeNow = formatIndianTime12h(new Date());
+  let sentCount = 0;
+  state.users.forEach(u => {
+    if (!u || !u.username) return;
+    if (u.username.toLowerCase() === me.username.toLowerCase()) return;
+    if (isBotUsername(u.username)) return;
+    state.privateMessages.push({
+      id: Date.now() + Math.floor(Math.random() * 100000),
+      from: me.username,
+      to: u.username,
+      text: txt,
+      time: timeNow,
+      read: false
+    });
+    sentCount++;
+  });
+  setNotice("ok", `Broadcast message sent to all ${sentCount} member(s) via Message!`);
+  saveState();
+  render();
+}
+
+  if (isSiteMaintenanceActive()) {
+    const loggedInOwner = Boolean(state.currentUser && getUser(state.currentUser) && getUser(state.currentUser).role === "Owner");
+    if (!loggedInOwner) {
+      if (state.page === "login" && forceOwnerMaintLoginForm) {
+        renderLogin(app);
+        return;
+      }
+      renderSiteMaintenanceGate(app);
+      return;
+    }
   }
 
   if (!state.currentUser) {
@@ -1832,6 +1977,34 @@ function renderControlPanel(app, me) {
       ` : `<div class="card-box">Permission denied to create accounts.</div>`;
     } else if (activeSub === "security") {
       subContentHtml = isOwner ? `
+        <div class="card-box" style="background:#fffde7;border-color:#fbc02d;">
+          <div style="font-weight:bold;color:#b71c1c;margin-bottom:4px;">🛠️ Site Maintenance Control:</div>
+          <div style="font-size:11px;margin-bottom:6px;">
+            Status: <b>${isSiteMaintenanceActive() ? "ON (" + escapeHtml(getMaintenanceRemainingText()) + ")" : "OFF"}</b>
+          </div>
+          <form onsubmit="ownerEnableMaintenance(event)">
+            <label class="field-lbl">Maintenance Message (shown before login):</label>
+            <input type="text" id="maintMsgInput" value="${escapeHtml((state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.")}" required>
+            <label class="field-lbl">Site Maintenance Time (Minutes):</label>
+            <input type="number" id="maintMinutesInput" min="1" max="1440" value="${Number((state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15)}" required>
+            <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-danger">Turn Maintenance ON</button>
+              <button type="button" class="btn btn-primary" onclick="ownerDisableMaintenance()">Turn Maintenance OFF</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-box" style="background:#e8f5e9;border-color:#2e7d32;">
+          <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">📢 Send Message to All Users:</div>
+          <form onsubmit="ownerBroadcastMessageToAll(event)">
+            <label class="field-lbl">Message for everyone on site:</label>
+            <input type="text" id="ownerBroadcastText" placeholder="Type message to send to all users..." required>
+            <div style="margin-top:6px;">
+              <button type="submit" class="btn btn-primary">Send to All Users</button>
+            </div>
+          </form>
+        </div>
+
         <div class="card-box" style="background:#f1f8e9;">
           <div><b>Owner IP Block Control:</b> ${state.ipBlockEnabled ? "ON" : "OFF"}</div>
           <button type="button" class="btn ${state.ipBlockEnabled ? "btn-danger" : "btn-primary"}" style="margin-top:5px;" onclick="ownerToggleIpBlock()">
@@ -1867,6 +2040,34 @@ function renderControlPanel(app, me) {
       const currentUserColor = targetCustomUser ? getUserNameColor(targetCustomUser) : "#000000";
 
       bodyHtml = `
+        <div class="card-box" style="background:#fffde7;border-color:#fbc02d;">
+          <div style="font-weight:bold;color:#b71c1c;margin-bottom:4px;">🛠️ Site Maintenance Control:</div>
+          <div style="font-size:11px;margin-bottom:6px;">
+            Status: <b>${isSiteMaintenanceActive() ? "ON (" + escapeHtml(getMaintenanceRemainingText()) + ")" : "OFF"}</b>
+          </div>
+          <form onsubmit="ownerEnableMaintenance(event)">
+            <label class="field-lbl">Maintenance Message (shown before login):</label>
+            <input type="text" id="maintMsgInput" value="${escapeHtml((state.siteMaintenance && state.siteMaintenance.message) || "Site update work is in progress. It will open shortly.")}" required>
+            <label class="field-lbl">Site Maintenance Time (Minutes):</label>
+            <input type="number" id="maintMinutesInput" min="1" max="1440" value="${Number((state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15)}" required>
+            <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-danger">Turn Maintenance ON</button>
+              <button type="button" class="btn btn-primary" onclick="ownerDisableMaintenance()">Turn Maintenance OFF</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-box" style="background:#e8f5e9;border-color:#2e7d32;">
+          <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;">📢 Send Message to All Users:</div>
+          <form onsubmit="ownerBroadcastMessageToAll(event)">
+            <label class="field-lbl">Message for everyone on site:</label>
+            <input type="text" id="ownerBroadcastText" placeholder="Type message to send to all users..." required>
+            <div style="margin-top:6px;">
+              <button type="submit" class="btn btn-primary">Send to All Users</button>
+            </div>
+          </form>
+        </div>
+
         <div class="card-box" style="border-color:#2e7d32;background:#f9fbe7;">
           <div class="section-green" style="margin-top:0;">⚡ 1. Role Powers (Member / Staff / Moderator / Admin)</div>
           <div style="font-size:11px;color:#444;margin-bottom:6px;">
