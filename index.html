@@ -1186,7 +1186,7 @@ function renderHome(app, me) {
     </div>
     ${hasCp ? `<div class="nav-row"><a href="#" onclick="navigate('cp');return false;">🖥️ Control Panel</a></div>` : ""}
     <div class="nav-row">
-      <a href="#" onclick="navigate('messages');return false;">
+      <a href="#" onclick="pmActiveThreadUser='';state.selectedPmUser='ChatZone';navigate('messages');return false;">
         💌 Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)
       </a>
     </div>
@@ -1423,8 +1423,12 @@ function toggleFriendRequest(targetUsername) {
 }
 
 function openSendPmToUser(targetUsername) {
-  state.selectedPmUser = targetUsername;
+  const target = getUser(targetUsername);
+  const cleanName = target ? target.username : formatFirstCap(targetUsername);
+  state.selectedPmUser = cleanName;
+  pmActiveThreadUser = cleanName;
   state.page = "messages";
+  persistPageStateInHash();
   render();
 }
 
@@ -1467,6 +1471,18 @@ function renderProfile(app, me) {
           <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openSendPmToUser('${escapeHtml(target.username)}')">✉️ Send PM</button>
           <button type="button" class="btn" style="font-size:11px;" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "🔓 Unblock" : "🚫 Block"}</button>
           <button type="button" class="btn" style="font-size:11px;" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "💔 Un Friend" : "🤝 Add Friend"}</button>
+          <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="toggleReportProfileBox('${escapeHtml(target.username)}')">🚩 Report Profile</button>
+        </div>
+        <div id="reportProfileBox_${escapeHtml(target.username)}" style="display:none;margin-top:8px;padding:7px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:3px;">
+          <div style="font-size:11px;font-weight:bold;color:#c62828;margin-bottom:4px;">Report ${escapeHtml(target.username)} to ChatZone:</div>
+          <select id="reportReasonSel_${escapeHtml(target.username)}" style="margin-bottom:5px;font-size:11px;">
+            <option value="Abusive / Bad Language">Abusive / Bad Language</option>
+            <option value="Spam / Flooding">Spam / Flooding</option>
+            <option value="Fake Profile / Impersonation">Fake Profile / Impersonation</option>
+            <option value="Harassment / Rule Violation">Harassment / Rule Violation</option>
+          </select>
+          <input type="text" id="reportNoteInp_${escapeHtml(target.username)}" placeholder="Optional details..." style="margin-bottom:5px;font-size:11px;">
+          <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="submitProfileReportToChatZone('${escapeHtml(target.username)}')">Send Report to ChatZone</button>
         </div>
       ` : ""}
     </div>
@@ -1499,6 +1515,34 @@ function saveProfileEdit(e, targetUsername) {
   target.location = document.getElementById("edLocation").value.trim() || target.location;
   target.about = document.getElementById("edAbout").value.trim();
   setNotice("ok", `Profile updated for ${target.username}.`);
+  saveState();
+  render();
+}
+
+function toggleReportProfileBox(targetUsername) {
+  const box = document.getElementById("reportProfileBox_" + targetUsername);
+  if (!box) return;
+  box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
+}
+
+function submitProfileReportToChatZone(targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername);
+  if (!me || !target) return;
+  const reason = document.getElementById("reportReasonSel_" + targetUsername)?.value || "Rule Violation";
+  const note = (document.getElementById("reportNoteInp_" + targetUsername)?.value || "").trim();
+  const reportText = `🚩 Profile Report: ${me.username} reported ${target.username} (${target.role}) — Reason: ${reason}${note ? " | Details: " + note : ""}`;
+
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  state.privateMessages.push({
+    id: Date.now(),
+    from: me.username,
+    to: "ChatZone",
+    text: reportText,
+    time: formatIndianTime12h(new Date()),
+    read: false
+  });
+  setNotice("ok", `Report for ${target.username} sent directly to ChatZone!`);
   saveState();
   render();
 }
@@ -2165,39 +2209,178 @@ function ownerDeleteSite() {
 
 let pmActiveThreadUser = "";
 
+function openPmThread(partnerName) {
+  const partner = getUser(partnerName);
+  pmActiveThreadUser = partner ? partner.username : formatFirstCap(partnerName);
+  state.selectedPmUser = pmActiveThreadUser;
+  persistPageStateInHash();
+  render();
+}
+
+function backToPmInboxList() {
+  pmActiveThreadUser = "";
+  persistPageStateInHash();
+  render();
+}
+
 function renderMessages(app, me) {
   const meLow = String(me.username || "").toLowerCase();
-  const allowedRecipients = state.users.filter(u => u.username.toLowerCase() !== meLow);
-  const myMsgs = (state.privateMessages || []).filter(
-    m => String(m.from || "").toLowerCase() === meLow || String(m.to || "").toLowerCase() === meLow
+  const allMsgs = Array.isArray(state.privateMessages) ? state.privateMessages : [];
+  const myMsgs = allMsgs.filter(
+    m => m && (String(m.from || "").toLowerCase() === meLow || String(m.to || "").toLowerCase() === meLow)
   );
-  myMsgs.forEach(m => { if (String(m.to || "").toLowerCase() === meLow) m.read = true; });
-  saveState();
+
+  // If a partner is selected (or opened from profile "Send PM"), show Messenger-style inner chat screen
+  let activePartner = pmActiveThreadUser ? getUser(pmActiveThreadUser) : null;
+  if (!activePartner && state.selectedPmUser && state.selectedPmUser !== "ChatZone") {
+    const candidate = getUser(state.selectedPmUser);
+    if (candidate && candidate.username.toLowerCase() !== meLow) {
+      activePartner = candidate;
+      pmActiveThreadUser = candidate.username;
+    }
+  }
+
+  if (activePartner) {
+    const partnerLow = activePartner.username.toLowerCase();
+    const threadMsgs = myMsgs.filter(m => {
+      const fLow = String(m.from || "").toLowerCase();
+      const tLow = String(m.to || "").toLowerCase();
+      return (fLow === meLow && tLow === partnerLow) || (fLow === partnerLow && tLow === meLow);
+    });
+    threadMsgs.forEach(m => {
+      if (String(m.to || "").toLowerCase() === meLow && String(m.from || "").toLowerCase() === partnerLow) {
+        m.read = true;
+      }
+    });
+    saveState();
+
+    app.innerHTML = `
+      ${renderNoticeHtml()}
+      <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;background:#e8f5e9;border-color:#a5d6a7;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn" onclick="backToPmInboxList()">← Chats</button>
+          <img src="${escapeHtml(getUserAvatarSrc(activePartner))}" alt="${escapeHtml(activePartner.username)}" class="avatar-sm" style="margin-right:0;" onclick="state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">
+          <div>
+            <div>${renderColoredUserName(activePartner)}</div>
+            <div style="font-size:10px;color:#2e7d32;">${activePartner.online ? "● Active Now" : "Last seen: " + escapeHtml(activePartner.lastSeen || "Offline")}</div>
+          </div>
+        </div>
+        <button type="button" class="btn" style="font-size:11px;" onclick="state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">Profile</button>
+      </div>
+
+      <div id="pmThreadBox" class="card-box" style="max-height:320px;overflow-y:auto;background:#ffffff;">
+        ${threadMsgs.length ? threadMsgs.map(m => {
+          const isMine = String(m.from || "").toLowerCase() === meLow;
+          return `
+            <div style="margin-bottom:8px;display:flex;flex-direction:column;align-items:${isMine ? "flex-end" : "flex-start"};">
+              <div style="max-width:82%;padding:6px 10px;border-radius:10px;background:${isMine ? "#dcf8c6" : "#f1f3f5"};border:1px solid ${isMine ? "#b2df8a" : "#e0e0e0"};">
+                <div style="font-size:12px;">${formatAnimatedEmojis(m.text)}</div>
+              </div>
+              <div style="font-size:10px;color:#777;margin-top:2px;">${escapeHtml(m.time)} ${isMine ? (m.read ? "✓✓" : "✓") : ""}</div>
+            </div>
+          `;
+        }).join("") : `<div style="color:#666;text-align:center;padding:16px 6px;">No messages with ${escapeHtml(activePartner.username)} yet. Say hi below!</div>`}
+      </div>
+
+      <form onsubmit="sendPrivateMessageToThread(event, '${escapeHtml(activePartner.username)}')" class="card-box" style="display:flex;gap:6px;align-items:center;">
+        <input type="text" id="pmThreadInput" placeholder="Message ${escapeHtml(activePartner.username)}..." required style="flex:1;">
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    `;
+    const box = document.getElementById("pmThreadBox");
+    if (box) box.scrollTop = box.scrollHeight;
+    return;
+  }
+
+  // Messenger-style separate conversations list
+  const partnerMap = new Map();
+  myMsgs.forEach(m => {
+    const fLow = String(m.from || "").toLowerCase();
+    const partnerName = fLow === meLow ? m.to : m.from;
+    const pLow = String(partnerName || "").toLowerCase();
+    if (!pLow || pLow === meLow) return;
+    const prev = partnerMap.get(pLow);
+    const unreadInc = (fLow === pLow && !m.read) ? 1 : 0;
+    if (!prev || Number(m.id || 0) >= Number(prev.lastMsg.id || 0)) {
+      partnerMap.set(pLow, {
+        username: formatFirstCap(partnerName),
+        lastMsg: m,
+        unread: (prev ? prev.unread : 0) + unreadInc
+      });
+    } else {
+      prev.unread += unreadInc;
+    }
+  });
+
+  const threads = Array.from(partnerMap.values()).sort((a, b) => Number(b.lastMsg.id || 0) - Number(a.lastMsg.id || 0));
+  const otherUsers = state.users.filter(u => u.username.toLowerCase() !== meLow);
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green">💌 Private Messages</div>
-    <form onsubmit="sendPrivateMessage(event)" class="card-box">
-      <label class="field-lbl">Send to User:</label>
-      <select id="pmTo">
-        ${allowedRecipients.map(u => `
-          <option value="${escapeHtml(u.username)}" ${state.selectedPmUser === u.username ? "selected" : ""}>${escapeHtml(u.username)}</option>
-        `).join("")}
-      </select>
-      <label class="field-lbl">Message:</label>
-      <input type="text" id="pmText" placeholder="Type message..." required>
-      <div style="margin-top:6px;"><button type="submit" class="btn btn-primary">Send Message</button></div>
-    </form>
-    <div class="card-box">
-      ${myMsgs.length ? myMsgs.slice().reverse().map(m => `
-        <div class="msg-item">
-          <div>${renderColoredUserName(m.from)} → ${renderColoredUserName(m.to)} <span style="font-size:10px;color:#777;">[${escapeHtml(m.time)}]</span></div>
-          <div>${formatAnimatedEmojis(m.text)}</div>
-        </div>
-      `).join("") : `<div style="color:#666;">No messages yet.</div>`}
+    <div class="section-green">💌 Messenger Chats</div>
+
+    <div class="card-box" style="background:#f9fbe7;">
+      <div style="font-size:11px;font-weight:bold;color:#1b5e20;margin-bottom:4px;">Start New Chat:</div>
+      <div style="display:flex;gap:6px;">
+        <select id="pmQuickStartUser" style="flex:1;">
+          ${otherUsers.map(u => `
+            <option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>
+          `).join("")}
+        </select>
+        <button type="button" class="btn btn-primary" onclick="openPmThread(document.getElementById('pmQuickStartUser').value)">Open Chat</button>
+      </div>
     </div>
-    <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+
+    <div>
+      ${threads.length ? threads.map(th => {
+        const pUser = getUser(th.username) || { username: th.username, gender: "Male", role: "Member" };
+        const isFromMe = String(th.lastMsg.from || "").toLowerCase() === meLow;
+        const previewPrefix = isFromMe ? "You: " : "";
+        return `
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:${th.unread > 0 ? "#eef7ee" : "#ffffff"};" onclick="openPmThread('${escapeHtml(pUser.username)}')">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <img src="${escapeHtml(getUserAvatarSrc(pUser))}" alt="${escapeHtml(pUser.username)}" class="avatar-sm" style="width:34px;height:34px;margin-right:0;flex-shrink:0;">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>${renderColoredUserName(pUser)}</span>
+                  <span style="font-size:10px;color:#777;">${escapeHtml(th.lastMsg.time || "")}</span>
+                </div>
+                <div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:${th.unread > 0 ? "bold" : "normal"};">
+                  ${escapeHtml(previewPrefix + (th.lastMsg.text || ""))}
+                </div>
+              </div>
+            </div>
+            ${th.unread > 0 ? `<span style="background:#d32f2f;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:10px;margin-left:6px;">${th.unread}</span>` : `<span style="color:#888;font-size:12px;margin-left:6px;">›</span>`}
+          </div>
+        `;
+      }).join("") : `<div class="card-box" style="color:#666;">No conversations yet. Pick a user above to start chatting!</div>`}
+    </div>
+
+    <div style="margin-top:8px;">
+      <button type="button" class="btn" onclick="navigate('home')">Back to Home</button>
+    </div>
   `;
+}
+
+function sendPrivateMessageToThread(e, partnerName) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  const partner = getUser(partnerName);
+  const inp = document.getElementById("pmThreadInput");
+  const text = (inp?.value || "").trim();
+  if (!me || !partner || !text) return;
+  pmActiveThreadUser = partner.username;
+  state.selectedPmUser = partner.username;
+  state.privateMessages.push({
+    id: Date.now(),
+    from: me.username,
+    to: partner.username,
+    text,
+    time: formatIndianTime12h(new Date()),
+    read: false
+  });
+  saveState();
+  render();
 }
 
 function sendPrivateMessage(e) {
@@ -2207,6 +2390,7 @@ function sendPrivateMessage(e) {
   const text = (document.getElementById("pmText")?.value || "").trim();
   if (!me || !to || !text) return;
   state.selectedPmUser = to;
+  pmActiveThreadUser = to;
   state.privateMessages.push({
     id: Date.now(), from: me.username, to, text,
     time: formatIndianTime12h(new Date()), read: false
