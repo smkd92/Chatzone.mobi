@@ -528,12 +528,38 @@ function getUserNameColor(userObjOrName) {
   return rc[role] || defaultRoleColors()[role] || "#000000";
 }
 
+
+function isChatZoneVerified(userObjOrName) {
+  const u = typeof userObjOrName === "string" ? getUser(userObjOrName) : userObjOrName;
+  if (!u) return false;
+  return Boolean(u.czVerified);
+}
+
+function renderVerifiedBadge(userObjOrName) {
+  if (!isChatZoneVerified(userObjOrName)) return "";
+  return `<span title="ChatZone Verified" style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1877f2;color:#ffffff;font-size:10px;font-weight:bold;line-height:1;margin-left:3px;vertical-align:middle;box-shadow:0 0 0 1px rgba(24,119,242,0.2);">✓</span>`;
+}
+
+function ownerToggleVerifiedBadge(username) {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const target = getUser(username);
+  if (!target) return;
+  target.czVerified = !Boolean(target.czVerified);
+  setNotice("ok", target.czVerified
+    ? `Facebook-style ChatZone Verified tick given to ${target.username}!`
+    : `ChatZone Verified tick removed from ${target.username}.`
+  );
+  saveState();
+  render();
+}
+
 function renderColoredUserName(userObjOrName, fallbackRole) {
   const u = typeof userObjOrName === "string" ? getUser(userObjOrName) : userObjOrName;
   const displayName = u ? u.username : String(userObjOrName || "");
   const role = u ? u.role : (fallbackRole || "Member");
   const color = u ? getUserNameColor(u) : ((state && state.roleColors && state.roleColors[role]) || defaultRoleColors()[role] || "#000000");
-  return `<span style="color:${escapeHtml(color)};font-weight:bold;">${escapeHtml(displayName)}</span>`;
+  return `<span style="color:${escapeHtml(color)};font-weight:bold;">${escapeHtml(displayName)}</span>${renderVerifiedBadge(u || displayName)}`;
 }
 
 function getClientIp() {
@@ -1371,6 +1397,44 @@ function handleVerify(e) {
   render();
 }
 
+
+function renderMyFriendsListHtml(me) {
+  ensureUserSocialArrays(me);
+  const friends = Array.isArray(me.friends) ? me.friends : [];
+  if (!friends.length) {
+    return `<div style="font-size:12px;color:#555;">You have <b>0</b> friends added yet. Open any user's profile and tap <b>🤝 Friend</b>.</div>`;
+  }
+  return `
+    <div style="font-weight:bold;color:#1b5e20;margin-bottom:6px;font-size:12px;">🤝 My Friends (${friends.length}) — Tap a friend to open profile:</div>
+    ${friends.map(fname => {
+      const fu = getUser(fname) || { username: formatFirstCap(fname), role: "Member", location: "ChatZone", online: false };
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;background:#fff;border:1px solid #d0d7de;border-radius:4px;margin-bottom:5px;cursor:pointer;" onclick="state.selectedProfile='${escapeHtml(fu.username)}';navigate('profile')">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <img src="${escapeHtml(getUserAvatarSrc(fu))}" alt="" class="avatar-sm" style="margin-right:0;">
+          <div>
+            <div>${renderColoredUserName(fu)}</div>
+            <div style="font-size:10px;color:#666;">${escapeHtml(fu.role)} · 📍 ${escapeHtml(fu.location || "ChatZone")} · ${fu.online ? "<b style='color:#2e7d32;'>Online</b>" : "Offline"}</div>
+          </div>
+        </div>
+        <span class="btn" style="font-size:10px;padding:2px 7px;">Open ›</span>
+      </div>`;
+    }).join("")}
+  `;
+}
+
+function toggleMyFriendsPanel() {
+  const me = getUser(state.currentUser);
+  const box = document.getElementById("myFriendsPanelBox");
+  if (!me || !box) return;
+  const isOpen = box.style.display === "block";
+  if (isOpen) {
+    box.style.display = "none";
+  } else {
+    box.innerHTML = renderMyFriendsListHtml(me);
+    box.style.display = "block";
+  }
+}
+
 function renderHome(app, me) {
   const onlineUsers = getVisibleOnlineUsers();
   const unreadCount = state.privateMessages.filter(m => m.to === me.username && !m.read).length;
@@ -1390,6 +1454,10 @@ function renderHome(app, me) {
       </a>
     </div>
     ${hasCp ? `<div class="nav-row"><a href="#" onclick="navigate('cp');return false;">🖥️ Control Panel</a></div>` : ""}
+    <div class="nav-row">
+      <a href="#" onclick="toggleMyFriendsPanel();return false;">🤝 My Friends (${(me.friends || []).length})</a>
+    </div>
+    <div id="myFriendsPanelBox" style="display:none;margin:6px 0;padding:8px;background:#f1f8e9;border:1px solid #c8e6c9;border-radius:4px;"></div>
     <div class="nav-row">
       <a href="#" onclick="pmActiveThreadUser='';state.selectedPmUser='ChatZone';navigate('messages');return false;">
         💌 Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)
@@ -1662,6 +1730,12 @@ function renderProfile(app, me) {
       </div>
       <div style="line-height:1.7;">
         <div><b>User Name :</b> ${renderColoredUserName(target)}</div>
+        ${isChatZoneVerified(target) ? `
+          <div style="margin:5px 0;padding:5px 8px;background:#e7f3ff;border:1px solid #b6d4fe;border-radius:4px;color:#084298;font-weight:bold;font-size:12px;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1877f2;color:#fff;font-size:10px;margin-right:4px;">✓</span>
+            This profile has Chatzone verified!
+          </div>
+        ` : ""}
         <div><b>Name Color :</b> <span style="display:inline-block;width:12px;height:12px;background:${escapeHtml(getUserNameColor(target))};vertical-align:middle;border:1px solid #555;"></span> ${escapeHtml(getUserNameColor(target))}</div>
         <div><b>Age :</b> ${escapeHtml(calculateAgeFromDob(target.dob))}</div>
         <div><b>Gender :</b> ${escapeHtml(target.gender)}</div>
@@ -1694,6 +1768,14 @@ function renderProfile(app, me) {
         </div>
       ` : ""}
     </div>
+
+    ${isOwner ? `
+      <div style="margin:6px 0;">
+        <button type="button" class="btn ${isChatZoneVerified(target) ? "btn-danger" : "btn-primary"}" style="font-size:11px;" onclick="ownerToggleVerifiedBadge('${escapeHtml(target.username)}')">
+          ${isChatZoneVerified(target) ? "✗ Remove ChatZone Verified Tick" : "✓ Give ChatZone Verified Tick"}
+        </button>
+      </div>
+    ` : ""}
 
     ${canEditTarget ? `
       <div class="section-green">Edit Profile (${escapeHtml(target.username)})</div>
@@ -1885,6 +1967,7 @@ function renderControlPanel(app, me) {
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
                 <button type="button" class="btn" style="font-size:11px;" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">👤 Profile</button>
                 ${isOwner ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openOwnerUserPowerAndColor('${escapeHtml(u.username)}')">⚡ Power &amp; 🎨 Color</button>` : ""}
+                ${isOwner ? `<button type="button" class="btn" style="font-size:11px;background:#e7f3ff;color:#084298;border-color:#9ec5fe;font-weight:bold;" onclick="ownerToggleVerifiedBadge('${escapeHtml(u.username)}')">${isChatZoneVerified(u) ? "✓ Unverify" : "✓ Verify Tick"}</button>` : ""}
                 ${canMod && canKick ? `
                   <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
                     <option value="1000">1000s</option>
