@@ -1533,6 +1533,79 @@ function renderHome(app, me) {
 let currentTeamCat = "";
 let currentTeamPage = 1;
 
+let selectedTeamMemberSet = new Set();
+
+function isCurrentUserOwnerRole() {
+  const me = getUser(state.currentUser);
+  return Boolean(me && String(me.role || "").toLowerCase() === "owner");
+}
+
+function updateTeamMemberSelection(username, checked) {
+  const low = String(username || "").trim().toLowerCase();
+  if (!low) return;
+  if (checked) selectedTeamMemberSet.add(low);
+  else selectedTeamMemberSet.delete(low);
+  openTeamCategory("", currentTeamPage);
+}
+
+function selectAllTeamMembers() {
+  if (!isCurrentUserOwnerRole()) return;
+  const memberUsers = state.users.filter(u => u && String(u.role || "").toLowerCase() === "member");
+  selectedTeamMemberSet = new Set(memberUsers.map(u => String(u.username || "").trim().toLowerCase()).filter(Boolean));
+  openTeamCategory("", currentTeamPage);
+}
+
+function unselectAllTeamMembers() {
+  if (!isCurrentUserOwnerRole()) return;
+  selectedTeamMemberSet.clear();
+  openTeamCategory("", currentTeamPage);
+}
+
+function deleteSelectedTeamMembers() {
+  if (!isCurrentUserOwnerRole()) {
+    setNotice("err", "Only Owner can bulk delete Member accounts.");
+    render();
+    return;
+  }
+  const me = getUser(state.currentUser);
+  const meLow = me ? String(me.username || "").toLowerCase() : "";
+  if (!selectedTeamMemberSet.size) {
+    setNotice("err", "Please select Member account(s) first.");
+    render();
+    return;
+  }
+  const toDeleteLow = new Set(
+    Array.from(selectedTeamMemberSet).filter(low => {
+      if (!low || low === meLow) return false;
+      const u = state.users.find(x => x && String(x.username || "").toLowerCase() === low);
+      return u && String(u.role || "").toLowerCase() === "member";
+    })
+  );
+  if (!toDeleteLow.size) {
+    setNotice("err", "No eligible Member accounts selected.");
+    render();
+    return;
+  }
+  const beforeCount = state.users.length;
+  state.users = state.users.filter(u => !toDeleteLow.has(String(u.username || "").toLowerCase()));
+  state.privateMessages = (state.privateMessages || []).filter(pm => {
+    if (!pm) return true;
+    const fLow = String(pm.from || "").toLowerCase();
+    const tLow = String(pm.to || "").toLowerCase();
+    return !toDeleteLow.has(fLow) && !toDeleteLow.has(tLow);
+  });
+  (state.rooms || []).forEach(r => {
+    if (r && Array.isArray(r.messages)) {
+      r.messages = r.messages.filter(m => !m || !toDeleteLow.has(String(m.sender || "").toLowerCase()));
+    }
+  });
+  selectedTeamMemberSet.clear();
+  const deletedCount = Math.max(0, beforeCount - state.users.length);
+  setNotice("ok", `Deleted ${deletedCount} Member account(s) completely.`);
+  saveState();
+  render();
+}
+
 function openTeamCategory(cat, pageNum) {
   const roleMap = {
     "Members": "Member", "Staffs": "Staff", "Moderator": "Moderator",
@@ -1550,11 +1623,19 @@ function openTeamCategory(cat, pageNum) {
     el.innerHTML = `<div style="padding:5px;color:#666;">No users in this category.</div>`;
     return;
   }
+  const isOwnerViewer = isCurrentUserOwnerRole();
+  const isMembersCat = currentTeamCat === "Members" || targetRole === "Member";
+  const showOwnerMemberBulkBar = isOwnerViewer && isMembersCat;
+
   const perPage = 10;
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
   if (currentTeamPage > totalPages) currentTeamPage = totalPages;
   const start = (currentTeamPage - 1) * perPage;
   const pagedList = list.slice(start, start + perPage);
+
+  const selectedCount = showOwnerMemberBulkBar
+    ? list.filter(u => selectedTeamMemberSet.has(String(u.username || "").toLowerCase())).length
+    : 0;
 
   el.innerHTML = `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #ccc;">
     <div style="font-size:11px;color:#555;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
@@ -1564,11 +1645,23 @@ function openTeamCategory(cat, pageNum) {
         <button type="button" class="btn" style="padding:2px 6px;font-size:10px;" ${currentTeamPage >= totalPages ? "disabled" : ""} onclick="openTeamCategory('', ${currentTeamPage + 1})">Next</button>
       </span>
     </div>
-    ${pagedList.map(u => `
-      <div style="padding:3px 0;">
-        <a href="#" onclick="openTeamProfile('${escapeHtml(u.username)}');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
+    ${showOwnerMemberBulkBar ? `
+      <div style="margin:6px 0;padding:6px;background:#fff8e1;border:1px solid #ffe082;border-radius:4px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+        <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="selectAllTeamMembers()">☑️ Select All (${list.length})</button>
+        <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="unselectAllTeamMembers()">⬜ Unselect All</button>
+        <button type="button" class="btn btn-danger" style="font-size:10px;padding:2px 8px;" onclick="deleteSelectedTeamMembers()">🗑️ Delete Selected (${selectedCount})</button>
       </div>
-    `).join("")}
+    ` : ""}
+    ${pagedList.map(u => {
+      const uLow = String(u.username || "").toLowerCase();
+      const isChecked = selectedTeamMemberSet.has(uLow);
+      return `<div style="padding:3px 0;display:flex;align-items:center;gap:6px;">
+        ${showOwnerMemberBulkBar ? `
+          <input type="checkbox" ${isChecked ? "checked" : ""} onchange="updateTeamMemberSelection('${escapeHtml(u.username)}', this.checked)" style="width:auto;margin:0;cursor:pointer;">
+        ` : ""}
+        <a href="#" onclick="openTeamProfile('${escapeHtml(u.username)}');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
+      </div>`;
+    }).join("")}
   </div>`;
 }
 
