@@ -600,7 +600,7 @@ function getActiveHiddenBotUsers() {
 }
 
 function generateSeedUsers(ownerIp) {
-  const baseUsers = [
+  return [
     { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120 },
     ...ALWAYS_ONLINE_BOTS.filter(b => b.username.toLowerCase() !== "chatzone").map((b, idx) => ({
       username: b.username, password: "123", realName: b.realName,
@@ -616,7 +616,18 @@ function generateSeedUsers(ownerIp) {
     { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5", regDate: "25-04-2024", lastSeen: "Today, 09:15 AM", chatPosts: 39 },
     { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6", regDate: "01-06-2024", lastSeen: "Today, 11:05 AM", chatPosts: 27 }
   ];
-  return baseUsers;
+}
+
+function purgeBulkFakeIdsFromState() {
+  if (!state || !Array.isArray(state.users)) return;
+  const keepSpecial = new Set(["chatzone", ...ALWAYS_ONLINE_BOTS.map(b => b.username.toLowerCase()), "admin_dev", "supermod_kavi", "mod_priya", "staff_nikhil", "tamil_nanban"]);
+  state.users = state.users.filter(u => {
+    if (!u || !u.username) return false;
+    const low = String(u.username).trim().toLowerCase();
+    if (keepSpecial.has(low)) return true;
+    const isBulkFake = /^user_?\d{1,5}$/i.test(low) || /^fake_?\d{1,5}$/i.test(low) || /^bot_?\d{1,5}$/i.test(low) || /^member_?\d{1,5}$/i.test(low) || /^cz_?user_?\d{1,5}$/i.test(low);
+    return !isBulkFake;
+  });
 }
 
 function defaultState() {
@@ -848,6 +859,15 @@ function loadState() {
       rolePermissions: { ...defaultRolePermissions(), ...(parsed.rolePermissions || {}) },
       roleColors: { ...defaultRoleColors(), ...(parsed.roleColors || {}) }
     };
+    if (Array.isArray(merged.users)) {
+      const keepSpecial = new Set(['chatzone', 'manikandan', 'surya', 'mithra', 'harish', 'pooviya', 'admin_dev', 'supermod_kavi', 'mod_priya', 'staff_nikhil', 'tamil_nanban']);
+      merged.users = merged.users.filter(u => {
+        if (!u || !u.username) return false;
+        const low = String(u.username).trim().toLowerCase();
+        if (keepSpecial.has(low)) return true;
+        return !/^(user|fake|bot|member|cz_?user)_?\d{1,5}$/i.test(low);
+      });
+    }
     return merged;
   } catch (e) {
     return defaultState();
@@ -907,6 +927,7 @@ function ensureAlwaysOnlineBotsInState() {
 
 function normalizeAllNamesInState() {
   if (!state) return;
+  purgeBulkFakeIdsFromState();
   ensureAlwaysOnlineBotsInState();
   if (Array.isArray(state.users)) {
     state.users.forEach(u => {
@@ -2263,6 +2284,10 @@ function renderControlPanel(app, me) {
               </button>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5c6cb;padding-top:6px;">
+              <span style="color:#1b5e20;font-weight:bold;">Remove Bulk Fake IDs (2500+):</span>
+              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerPurgeFakeIdsNow()">Purge Fake IDs</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5c6cb;padding-top:6px;">
               <span style="color:#c62828;font-weight:bold;">Reset Entire Site:</span>
               <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="ownerDeleteSite()">Delete Site Data</button>
             </div>
@@ -2584,6 +2609,17 @@ function ownerToggleIpBlock() {
   if (!me || me.role !== "Owner") return;
   state.ipBlockEnabled = !state.ipBlockEnabled;
   setNotice("ok", `IP Block is now ${state.ipBlockEnabled ? "ON" : "OFF"}.`);
+  saveState();
+  render();
+}
+
+function ownerPurgeFakeIdsNow() {
+  const me = getUser(state.currentUser);
+  if (!me || me.role !== "Owner") return;
+  const beforeCount = state.users.length;
+  purgeBulkFakeIdsFromState();
+  const removed = Math.max(0, beforeCount - state.users.length);
+  setNotice("ok", `Removed ${removed} bulk fake ID(s). Current registered users: ${state.users.length}.`);
   saveState();
   render();
 }
