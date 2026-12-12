@@ -261,18 +261,10 @@
   .cz-mention-me {
     background: #fff176;
     color: #111111;
-    border: 1.5px solid #f57f17;
-    border-radius: 4px;
-    padding: 0 5px;
+    padding: 1px 3px;
     font-weight: bold;
-    box-shadow: 0 0 6px rgba(245, 127, 23, 0.45);
   }
   .cz-mention-other {
-    background: #e3f2fd;
-    color: #0d47a1;
-    border: 1px solid #90caf9;
-    border-radius: 4px;
-    padding: 0 4px;
     font-weight: bold;
   }
   .msg-item.cz-msg-mentioned-me {
@@ -3806,7 +3798,7 @@ function closeRoomModAction() {
 function appendRoomModAnnouncement(roomObj, actorName, targetName, actionType, secVal, reasonText) {
   if (!roomObj) return;
   const noticeText = actionType === "kick"
-    ? `Notice : ${actorName} Kicked Out (${secVal}) ${targetName} - Reason : ${reasonText}`
+    ? `Notice : ${actorName} Kicked Out (${secVal} sec) ${targetName} - Reason : ${reasonText}`
     : `Notice : ${actorName} Banned ${targetName} - Reason : ${reasonText}`;
   const noticeMsg = {
     id: Date.now() + Math.floor(Math.random() * 1000),
@@ -3851,7 +3843,7 @@ function confirmRoomModAction(e) {
     target.kickedUntil = Date.now() + sec * 1000;
     target.kickReason = reason;
     appendRoomModAnnouncement(activeRoom, me.username, target.username, "kick", sec, reason);
-    setNotice("ok", `Notice : ${me.username} Kicked Out (${sec}) ${target.username} - Reason : ${reason}`);
+    setNotice("ok", `Notice : ${me.username} Kicked Out (${sec} sec) ${target.username} - Reason : ${reason}`);
   } else {
     if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
     target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
@@ -3983,7 +3975,7 @@ function renderRoomMessagesListHtml(room, me) {
       const targetUser = getUser(m.target);
       const reasonTxt = m.reason || "Rule violation";
       const isKickNotice = m.actionType === "kick" || typeof m.sec === "number";
-      const secPart = isKickNotice && m.sec ? `Kicked Out (${escapeHtml(String(m.sec))})` : "Banned";
+      const secPart = isKickNotice && m.sec ? `Kicked Out (${escapeHtml(String(m.sec))} sec)` : "Banned";
       return `<div class="msg-item cz-kick-notice-box">
         <span style="font-size:11px;color:#666;font-weight:normal;">[${escapeHtml(m.time)}]</span>
         <span style="color:#b71c1c;font-weight:bold;">Notice : </span>
@@ -4304,20 +4296,11 @@ function formatRoomMessageWithMentions(rawText, viewerName) {
 
   knownNames.forEach(uname => {
     const isMe = viewerLow && uname.toLowerCase() === viewerLow;
-    const cls = isMe ? "cz-mention-me" : "cz-mention-other";
-    const rx = new RegExp(`(^|\\s|&nbsp;|[.,!?;:()\\[\\]])(@?${escapeRegExpSafe(uname)})(?=$|\\s|&nbsp;|[.,!?;:()\\[\\]])`, "gi");
-    htmlOut = htmlOut.replace(rx, (full, prefix, matchedToken) => {
-      if (!isMe && !matchedToken.startsWith("@")) return full;
-      return `${prefix}<span class="${cls}">${matchedToken}</span>`;
+    if (!isMe) return;
+    const rx = new RegExp(`(^|\\s|&nbsp;|[.,!?;:()\\[\\]])@?(${escapeRegExpSafe(uname)})(?=$|\\s|&nbsp;|[.,!?;:()\\[\\]])`, "gi");
+    htmlOut = htmlOut.replace(rx, (full, prefix, cleanName) => {
+      return `${prefix}<span class="cz-mention-me">${cleanName}</span>`;
     });
-  });
-
-  htmlOut = htmlOut.replace(/(^|\s|&nbsp;|[.,!?;:()\[\]])(@[A-Za-z0-9_.-]+)(?=$|\s|&nbsp;|[.,!?;:()\[\]])/g, (full, prefix, token) => {
-    if (full.includes("cz-mention-")) return full;
-    const bare = token.slice(1).toLowerCase();
-    const isMe = viewerLow && bare === viewerLow;
-    const cls = isMe ? "cz-mention-me" : "cz-mention-other";
-    return `${prefix}<span class="${cls}">${token}</span>`;
   });
 
   return htmlOut;
@@ -4329,7 +4312,7 @@ function tagChatUser(username) {
   const inp = document.getElementById("roomMsgInput");
   if (inp) {
     const cur = inp.value.trim();
-    inp.value = cur ? `${cur} @${username} ` : `@${username} `;
+    inp.value = cur ? `${cur} ${username} ` : `${username} `;
     inp.focus();
   }
 }
