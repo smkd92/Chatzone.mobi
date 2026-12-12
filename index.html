@@ -1,9 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChatZone.Mobi - Not Just Chatting!!!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Square, plain, compact WAP styling - no rounded corners, no shadows, no mobile card look */
     * {
@@ -21,6 +23,7 @@
       font-family: Arial, Helvetica, sans-serif;
       font-size: 13px;
       line-height: 1.25;
+      overflow-x: hidden;
     }
 
     /* Straight square header bar */
@@ -39,6 +42,7 @@
       font-weight: bold;
       text-decoration: none;
       display: inline-block;
+      cursor: pointer;
     }
 
     /* Straight square footer bar */
@@ -61,6 +65,12 @@
 
     .page-body {
       padding: 6px 8px;
+    }
+
+    /* Push login view slightly downward to reduce empty bottom space */
+    #view-login.active {
+      padding-top: 28px;
+      padding-bottom: 18px;
     }
 
     .view {
@@ -110,6 +120,9 @@
       font-weight: bold;
       margin: 6px 0 3px 0;
       color: #222222;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .field-label {
@@ -227,10 +240,22 @@
       border-bottom: 1px solid #eeeeee;
       font-size: 12px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .menu-row:hover {
       background: #fafafa;
+    }
+
+    /* Small crisp 12px inline SVG icon styling */
+    .mini-ico {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      display: inline-block;
+      vertical-align: middle;
     }
 
     .cz-update-box {
@@ -245,6 +270,9 @@
       color: #c62828;
       font-weight: bold;
       margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .team-box {
@@ -314,7 +342,7 @@
 </head>
 <body>
 
-  <!-- Straight Square Header (same across all views) -->
+  <!-- Straight Square Header (identical across all views) -->
   <header class="sq-header">
     <a href="#" class="sq-header-brand" onclick="goTopView(); return false;">ChatZone.Mobi</a>
   </header>
@@ -359,7 +387,7 @@
       </div>
     </section>
 
-    <!-- 2. POLICY VIEW -->
+    <!-- 2. POLICY VIEW (Two-Step Registration Step 1) -->
     <section id="view-policy" class="view">
       <div class="section-title">Acceptable Use Policy:</div>
       <ul class="policy-list">
@@ -381,7 +409,7 @@
       </div>
     </section>
 
-    <!-- 3. REGISTER VIEW -->
+    <!-- 3. REGISTER VIEW (Two-Step Registration Step 2) -->
     <section id="view-register" class="view">
       <p>Fields marked with * must be filled</p>
       <div id="regMsg" class="msg-box"></div>
@@ -445,40 +473,74 @@
       <div id="homeWelcome" class="welcome-green">Hi welcome Chatzone</div>
 
       <div class="menu-row" onclick="showInfo('Current active users count synced with Firebase/local state.', 'ok', 'homeMsg')">
-        <span style="color:#d32f2f;">●</span> Online (<span id="homeOnlineCount">1</span>)
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#d32f2f"/></svg>
+        <span>Online (<span id="homeOnlineCount">1</span>)</span>
       </div>
 
       <div class="menu-row" onclick="showInfo('Active account details & role displayed.', 'ok', 'homeMsg')">
-        <span id="homeUserBadge">Chatzone</span> <span style="color:#2e7d32; font-weight:bold;">✓</span>
-        <span id="homeRoleLabel" style="color:#666666;">[Owner]</span>
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
+        <span><span id="homeUserBadge">Chatzone</span> <span style="color:#2e7d32; font-weight:bold;">✓</span> <span id="homeRoleLabel" style="color:#666666;">[Owner]</span></span>
       </div>
 
       <div class="menu-row" onclick="showInfo('Control Panel: Owner & user settings ready.', 'ok', 'homeMsg')">
-        Control Panel
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2" width="9" height="6.5" fill="none" stroke="#374151" stroke-width="1.3"/><line x1="4" y1="10.2" x2="8" y2="10.2" stroke="#374151" stroke-width="1.3"/></svg>
+        <span>Control Panel</span>
       </div>
 
       <div class="menu-row" onclick="showInfo('My Friends: 3 friends connected.', 'ok', 'homeMsg')">
-        My Friends (3)
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.2" cy="4.5" r="2" fill="#d97706"/><circle cx="7.8" cy="4.5" r="2" fill="#f59e0b"/><path d="M1.5 10c0-1.6 1.2-2.6 2.7-2.6s2.7 1 2.7 2.6M5.3 10c0-1.6 1.1-2.6 2.5-2.6s2.5 1 2.5 2.6" fill="#d97706"/></svg>
+        <span>My Friends (3)</span>
       </div>
 
       <div class="menu-row" onclick="showInfo('Message: 0 new messages.', 'ok', 'homeMsg')">
-        Message (0)
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2.2" width="9.6" height="7.6" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/><polyline points="1.6,2.6 6,6.4 10.4,2.6" fill="none" stroke="#e11d48" stroke-width="1.2"/></svg>
+        <span>Message (0)</span>
       </div>
 
       <div class="cz-update-box">
-        <div class="cz-update-title">CZ Update :</div>
+        <div class="cz-update-title">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#c62828"/><rect x="5.3" y="3" width="1.4" height="3.8" fill="#ffffff"/><circle cx="6" cy="8.5" r="0.8" fill="#ffffff"/></svg>
+          <span>CZ Update :</span>
+        </div>
         <div>No One share Mobile Number and External web site Links 😊</div>
       </div>
 
       <div id="homeMsg" class="msg-box"></div>
 
-      <div class="section-title">Chat Rooms</div>
-      <div class="menu-row" onclick="openRoom('Tamil')">Tamil (<span id="roomCount-Tamil">0</span>)</div>
-      <div class="menu-row" onclick="openRoom('Telugu')">Telugu (<span id="roomCount-Telugu">0</span>)</div>
-      <div class="menu-row" onclick="openRoom('Kannadam')">Kannadam (<span id="roomCount-Kannadam">0</span>)</div>
-      <div class="menu-row" onclick="openRoom('Malayalam')">Malayalam (<span id="roomCount-Malayalam">0</span>)</div>
-      <div class="menu-row" onclick="openRoom('General')">General (<span id="roomCount-General">0</span>)</div>
-      <div class="menu-row" onclick="openRoom('Hidden Room')">Hidden Room (<span id="roomCount-Hidden Room">1</span>)</div>
+      <div class="section-title">
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2" width="7.2" height="5.5" fill="none" stroke="#1c54b2" stroke-width="1.2"/><rect x="3.6" y="4.5" width="7.2" height="5.3" fill="#ffffff" stroke="#1c54b2" stroke-width="1.2"/></svg>
+        <span>Chat Rooms</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('Tamil')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#1565c0"/></svg>
+        <span>Tamil (<span id="roomCount-Tamil">0</span>)</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('Telugu')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2.2" width="9" height="6.5" fill="none" stroke="#374151" stroke-width="1.2"/><circle cx="4.5" cy="5.5" r="0.8" fill="#374151"/><circle cx="7.5" cy="5.5" r="0.8" fill="#374151"/></svg>
+        <span>Telugu (<span id="roomCount-Telugu">0</span>)</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('Kannadam')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#374151" stroke-width="1.2"/><path d="M4.2 5.2c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8c0 .9-.7 1.4-1.4 1.7-.3.1-.4.3-.4.6" fill="none" stroke="#374151" stroke-width="1.1"/><circle cx="6" cy="8.8" r="0.7" fill="#374151"/></svg>
+        <span>Kannadam (<span id="roomCount-Kannadam">0</span>)</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('Malayalam')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><ellipse cx="6" cy="6" rx="4.6" ry="3.6" fill="none" stroke="#374151" stroke-width="1.2"/><line x1="3.6" y1="5.2" x2="8.4" y2="5.2" stroke="#374151" stroke-width="1.1"/><line x1="3.6" y1="7" x2="7" y2="7" stroke="#374151" stroke-width="1.1"/></svg>
+        <span>Malayalam (<span id="roomCount-Malayalam">0</span>)</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('General')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#0284c7" stroke-width="1.2"/><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="#0284c7" stroke-width="1"/><ellipse cx="6" cy="6" rx="2.2" ry="4.5" fill="none" stroke="#0284c7" stroke-width="1"/></svg>
+        <span>General (<span id="roomCount-General">0</span>)</span>
+      </div>
+
+      <div class="menu-row" onclick="openRoom('Hidden Room')">
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="2.5" y="5.5" width="7" height="4.8" fill="#eab308" stroke="#854d0e" stroke-width="0.9"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7" fill="none" stroke="#854d0e" stroke-width="1.2"/></svg>
+        <span>Hidden Room (<span id="roomCount-Hidden Room">1</span>)</span>
+      </div>
 
       <div id="chatPanel" class="chat-panel">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -492,14 +554,36 @@
         </form>
       </div>
 
-      <div class="section-title">Chatzone Team</div>
+      <div class="section-title">
+        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#2563eb"/></svg>
+        <span>Chatzone Team</span>
+      </div>
+
       <div class="team-box">
-        <div class="menu-row" onclick="showInfo('Members directory active.', 'ok', 'homeMsg')">Members</div>
-        <div class="menu-row" onclick="showInfo('Staffs directory active.', 'ok', 'homeMsg')">Staffs</div>
-        <div class="menu-row" onclick="showInfo('Moderator directory active.', 'ok', 'homeMsg')">Moderator</div>
-        <div class="menu-row" onclick="showInfo('Super Moderator directory active.', 'ok', 'homeMsg')">Super Moderator</div>
-        <div class="menu-row" onclick="showInfo('Admin directory active.', 'ok', 'homeMsg')">Admin</div>
-        <div class="menu-row" style="border-bottom:none;" onclick="showInfo('Owner: Chatzone', 'ok', 'homeMsg')">Owner</div>
+        <div class="menu-row" onclick="showInfo('Members directory active.', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#0284c7"/><circle cx="7.7" cy="4.8" r="1.8" fill="#0284c7"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#0284c7"/></svg>
+          <span>Members</span>
+        </div>
+        <div class="menu-row" onclick="showInfo('Staffs directory active.', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#0d9488"/><circle cx="7.7" cy="4.8" r="1.8" fill="#0d9488"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#0d9488"/></svg>
+          <span>Staffs</span>
+        </div>
+        <div class="menu-row" onclick="showInfo('Moderator directory active.', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#16a34a"/><circle cx="7.7" cy="4.8" r="1.8" fill="#16a34a"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#16a34a"/></svg>
+          <span>Moderator</span>
+        </div>
+        <div class="menu-row" onclick="showInfo('Super Moderator directory active.', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#ca8a04"/><circle cx="7.7" cy="4.8" r="1.8" fill="#ca8a04"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#ca8a04"/></svg>
+          <span>Super Moderator</span>
+        </div>
+        <div class="menu-row" onclick="showInfo('Admin directory active.', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#dc2626"/><circle cx="7.7" cy="4.8" r="1.8" fill="#dc2626"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#dc2626"/></svg>
+          <span>Admin</span>
+        </div>
+        <div class="menu-row" style="border-bottom:none;" onclick="showInfo('Owner: Chatzone', 'ok', 'homeMsg')">
+          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#7c3aed"/><circle cx="7.7" cy="4.8" r="1.8" fill="#7c3aed"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#7c3aed"/></svg>
+          <span>Owner</span>
+        </div>
       </div>
 
       <div>
@@ -509,12 +593,13 @@
 
   </main>
 
-  <!-- Straight Square Footer (same across all views) -->
+  <!-- Straight Square Footer (identical across all views) -->
   <footer class="sq-footer">
     Powered by <span class="cz-green">ChatZone</span>
   </footer>
 
   <script>
+    // Firebase configuration for project chatzone-ba8c2
     const firebaseConfig = {
       apiKey: "AIzaSyC-RBLCIvWxyk5wfVBuRw8ncn2tElE8aco",
       authDomain: "chatzone-ba8c2.firebaseapp.com",
@@ -526,6 +611,7 @@
       measurementId: "G-52F01787Q8"
     };
 
+    // Pre-configured Owner account
     const OWNER_USER = {
       username: "Chatzone",
       password: "123456",
@@ -542,7 +628,9 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
-      } catch (e) {}
+      } catch (e) {
+        // Fallback if localStorage is restricted
+      }
       return {
         baseOnline: 36,
         baseRegistered: 37739,
@@ -563,17 +651,23 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        // Ignore storage quota or sandbox restrictions
+      }
       syncFirebase("chatzoneState", state);
     }
 
     function syncFirebase(path, payload) {
       if (!firebaseConfig.databaseURL) return;
-      fetch(`${firebaseConfig.databaseURL}/${path}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
+      try {
+        fetch(`${firebaseConfig.databaseURL}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {
+        // Ignore network errors so app stays responsive offline
+      }
     }
 
     function showView(viewId) {
@@ -648,6 +742,8 @@
       const canvas = document.getElementById("captchaCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#f2f2f2";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -806,3 +902,4 @@
   </script>
 </body>
 </html>
+```
