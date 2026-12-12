@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChatZone - Not Just Chatting!!!</title>
   <style>
-    /* Straight square WAP/mobile layout: 0px border-radius, flat bars, no mobile card framing */
+    /* Classic straight-square full-page website styling: zero popups, zero rounded corners, zero shadows */
     * {
       box-sizing: border-box;
       border-radius: 0 !important;
@@ -21,23 +21,22 @@
       color: #222222;
       font-family: Arial, Helvetica, sans-serif;
       font-size: 13px;
-      line-height: 1.25;
+      line-height: 1.3;
       overflow-x: hidden;
     }
 
-    /* Straight square header bar without top green line */
+    /* Straight square Header bar */
     .sq-header {
       width: 100%;
       background: #ffffff;
       border-bottom: 1px solid #cccccc;
-      padding: 6px 8px;
-      text-align: left;
+      padding: 6px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Pushed-down header bar when inside Home view */
+    /* Pushed-down Header bar when on Home view */
     body.home-active .sq-header {
       margin-top: 22px;
       border-top: 1px solid #cccccc;
@@ -45,13 +44,12 @@
 
     .sq-header-brand {
       color: #2e7d32;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       text-decoration: none;
-      display: inline-block;
     }
 
-    .sync-badge {
+    .sync-status {
       font-size: 11px;
       color: #2e7d32;
       border: 1px solid #c8e6c9;
@@ -59,20 +57,20 @@
       padding: 1px 5px;
     }
 
-    .sync-badge.offline {
+    .sync-status.offline {
       color: #b71c1c;
       border-color: #ffcdd2;
       background: #ffebee;
     }
 
-    /* Straight square footer bar */
+    /* Straight square Footer bar in normal document flow */
     .sq-footer {
       width: 100%;
       background: #f2f2f2;
       border-top: 1px solid #cccccc;
       border-bottom: 1px solid #cccccc;
-      padding: 6px 8px;
-      margin-top: 10px;
+      padding: 7px 10px;
+      margin-top: 14px;
       text-align: left;
       font-size: 12px;
       color: #444444;
@@ -83,22 +81,24 @@
       font-weight: bold;
     }
 
-    .page-body {
-      padding: 6px 8px;
-      max-width: 100%;
+    /* Main full-page content container */
+    .page-container {
+      width: 100%;
+      padding: 8px 10px;
     }
 
-    .view {
+    .view-screen {
       display: none;
+      width: 100%;
     }
 
-    .view.active {
+    .view-screen.active {
       display: block;
     }
 
     #view-login.active {
-      padding-top: 24px;
-      padding-bottom: 14px;
+      padding-top: 20px;
+      padding-bottom: 12px;
     }
 
     p {
@@ -112,6 +112,19 @@
 
     a:hover {
       text-decoration: underline;
+    }
+
+    /* Top page navigation bar inside sub-pages */
+    .page-breadcrumb {
+      width: 100%;
+      background: #f6f6f6;
+      border: 1px solid #dddddd;
+      padding: 4px 7px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
     }
 
     .login-logo {
@@ -138,18 +151,19 @@
     .section-title {
       font-size: 13px;
       font-weight: bold;
-      margin: 7px 0 3px 0;
+      margin: 8px 0 4px 0;
       color: #222222;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
     .field-label {
       display: block;
-      margin: 4px 0 2px 0;
+      margin: 5px 0 2px 0;
       font-size: 12px;
       color: #222222;
+      font-weight: bold;
     }
 
     input[type="text"],
@@ -160,7 +174,7 @@
     textarea {
       width: 240px;
       max-width: 100%;
-      padding: 3px 5px;
+      padding: 4px 6px;
       border: 1px solid #888888;
       background: #ffffff;
       color: #111111;
@@ -178,7 +192,7 @@
 
     textarea {
       width: 100%;
-      min-height: 52px;
+      min-height: 54px;
       resize: vertical;
     }
 
@@ -189,7 +203,7 @@
     }
 
     .btn-sq {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border: 1px solid #666666;
       background: #e6e6e6;
       color: #111111;
@@ -224,7 +238,7 @@
     }
 
     .btn-danger-sq {
-      padding: 3px 8px;
+      padding: 4px 9px;
       border: 1px solid #8e1c1c;
       background: #fbe9e7;
       color: #b71c1c;
@@ -234,21 +248,14 @@
     }
 
     .btn-logout {
-      padding: 4px 10px;
+      padding: 5px 12px;
       border: 1px solid #8e1c1c;
       background: #c62828;
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
-      margin: 8px 0 2px 0;
-    }
-
-    .link-stack a,
-    .link-stack button.link-btn {
-      display: block;
-      margin: 2px 0;
-      font-size: 12px;
+      margin: 10px 0 2px 0;
     }
 
     .link-btn {
@@ -265,51 +272,45 @@
       text-decoration: underline;
     }
 
-    .policy-list {
-      margin: 3px 0 5px 0;
-      padding-left: 0;
-      list-style: none;
-    }
-
-    .policy-list li {
-      margin: 1px 0;
+    .inline-banner {
+      margin: 5px 0;
+      padding: 5px 7px;
+      border: 1px solid #cccccc;
+      background: #f9f9f9;
       font-size: 12px;
+      display: none;
     }
 
-    .warn-red {
-      color: #c62828;
-      font-size: 12px;
-      margin: 2px 0;
-      word-break: break-word;
+    .inline-banner.error {
+      border-color: #c62828;
+      color: #b71c1c;
+      background: #fff5f5;
+      display: block;
     }
 
-    .captcha-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 3px 0;
+    .inline-banner.ok {
+      border-color: #2e7d32;
+      color: #1b5e20;
+      background: #f1f8e9;
+      display: block;
     }
 
-    canvas#captchaCanvas {
-      border: 1px solid #888888;
-      background: #f5f5f5;
-    }
-
+    /* Home rows & icons */
     .welcome-green {
       color: #2e7d32;
       font-weight: bold;
       font-size: 13px;
-      margin: 4px 0;
+      margin: 4px 0 6px 0;
     }
 
     .menu-row {
-      padding: 4px 2px;
+      padding: 5px 3px;
       border-bottom: 1px solid #eeeeee;
       font-size: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .menu-row:hover {
@@ -332,8 +333,8 @@
     .cz-update-box {
       border: 1px solid #e0b4b4;
       background: #fffafa;
-      padding: 5px 6px;
-      margin: 6px 0;
+      padding: 6px 7px;
+      margin: 7px 0;
       font-size: 12px;
     }
 
@@ -346,54 +347,115 @@
       gap: 4px;
     }
 
-    .team-box {
+    .section-list-box {
       border: 1px solid #dddddd;
-      padding: 2px 4px;
+      padding: 2px 5px;
+      margin: 4px 0 8px 0;
+      background: #ffffff;
+    }
+
+    /* Profile Page Exact Specification */
+    .profile-verified-banner {
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 12px;
       margin: 4px 0 6px 0;
     }
 
-    .sub-box {
-      border: 1px solid #cccccc;
-      background: #fafafa;
-      padding: 6px;
-      margin: 6px 0;
-      display: none;
+    .profile-photo-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin: 4px 0 8px 0;
     }
 
-    .msg-box {
-      margin: 4px 0;
-      padding: 4px 6px;
-      border: 1px solid #cccccc;
-      background: #f9f9f9;
+    .profile-photo-small {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border: 1px solid #888888;
+      background: #f2f2f2;
+      display: block;
+    }
+
+    .photo-action-links {
       font-size: 12px;
-      display: none;
+      color: #1a4fa3;
     }
 
-    .msg-box.error {
-      border-color: #c62828;
-      color: #b71c1c;
-      background: #fff5f5;
+    .photo-action-links button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #1a4fa3;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .photo-action-links button:hover {
+      text-decoration: underline;
+    }
+
+    .profile-details-list {
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      margin: 6px 0 10px 0;
+    }
+
+    .profile-field-line {
+      padding: 4px 2px;
+      border-bottom: 1px solid #eeeeee;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .profile-field-line strong {
+      display: inline-block;
+      min-width: 118px;
+      color: #222222;
+    }
+
+    /* Five equal-sized solid red buttons stacked vertically one below another */
+    .profile-red-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 220px;
+      max-width: 100%;
+      margin: 8px 0 12px 0;
+    }
+
+    .btn-profile-red {
       display: block;
+      width: 100%;
+      height: 32px;
+      line-height: 30px;
+      padding: 0 10px;
+      border: 1px solid #8e1c1c;
+      background: #c62828;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
     }
 
-    .msg-box.ok {
-      border-color: #2e7d32;
-      color: #1b5e20;
-      background: #f1f8e9;
-      display: block;
+    .btn-profile-red:hover {
+      background: #b71c1c;
     }
 
-    /* Chat Room Layout */
+    /* Full-page Chat Room Styling */
     .room-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 4px;
+      gap: 5px;
+      padding: 5px;
       background: #f4f4f4;
       border: 1px solid #dddddd;
-      margin: 4px 0;
+      margin-bottom: 6px;
       font-size: 11px;
     }
 
@@ -408,26 +470,29 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px;
+      padding: 4px 6px;
       background: #fafafa;
       border: 1px solid #e0e0e0;
-      margin: 4px 0;
+      margin: 5px 0;
       font-size: 11px;
     }
 
-    .chat-log {
-      max-height: 360px;
-      overflow-y: auto;
+    .chat-messages-area {
+      width: 100%;
       background: #ffffff;
       border: 1px solid #dddddd;
       padding: 4px;
-      margin: 4px 0;
+      margin: 5px 0;
       font-size: 12px;
     }
 
     .chat-msg-entry {
-      padding: 4px 5px;
+      padding: 5px 4px;
       border-bottom: 1px solid #eeeeee;
+    }
+
+    .chat-msg-entry:last-child {
+      border-bottom: none;
     }
 
     .chat-msg-entry.tagged-for-me {
@@ -532,11 +597,6 @@
       line-height: 1.3;
     }
 
-    .room-alert-time {
-      color: #555555;
-      font-weight: bold;
-    }
-
     .composer-box {
       border: 1px solid #cccccc;
       background: #f7f7f7;
@@ -557,10 +617,6 @@
       padding: 2px 5px;
       font-size: 13px;
       cursor: pointer;
-    }
-
-    .emoji-btn:hover {
-      background: #eeeeee;
     }
 
     .format-row {
@@ -614,12 +670,12 @@
       font-size: 12px;
     }
 
-    .mod-modal-panel {
-      border: 1px solid #c62828;
-      background: #fffafa;
-      padding: 6px;
-      margin: 6px 0;
-      display: none;
+    /* Inline moderation section inside room or profile */
+    .inline-form-block {
+      border: 1px solid #cccccc;
+      background: #fafafa;
+      padding: 7px;
+      margin: 7px 0;
     }
 
     .avatar-thumb {
@@ -630,80 +686,18 @@
       display: inline-block;
     }
 
-    .profile-verified-banner {
-      color: #2e7d32;
-      font-weight: bold;
-      font-size: 12px;
-      margin: 4px 0;
-    }
-
-    .profile-photo-box {
-      width: 92px;
-      height: 92px;
-      object-fit: cover;
-      border: 1px solid #888888;
-      display: block;
-      margin: 4px 0;
-      background: #f2f2f2;
-    }
-
-    .profile-meta-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 6px 0;
-      font-size: 12px;
-    }
-
-    .profile-meta-table td {
-      padding: 3px 4px;
-      border-bottom: 1px solid #eeeeee;
-      vertical-align: top;
-    }
-
-    .profile-meta-label {
-      width: 115px;
-      font-weight: bold;
-      color: #333333;
-    }
-
-    .action-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin: 8px 0;
-      width: 100%;
-    }
-
-    .btn-equal-4 {
-      width: 100%;
-      padding: 5px 2px;
-      border: 1px solid #666666;
-      background: #e6e6e6;
-      color: #111111;
-      font-size: 11px;
-      font-weight: bold;
-      text-align: center;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-equal-4:hover {
-      background: #d8d8d8;
-    }
-
+    /* Control Panel Styling */
     .cp-tabs-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 3px;
-      margin: 4px 0 6px 0;
+      margin: 4px 0 8px 0;
       border-bottom: 1px solid #cccccc;
-      padding-bottom: 4px;
+      padding-bottom: 5px;
     }
 
     .cp-tab-btn {
-      padding: 3px 7px;
+      padding: 4px 8px;
       border: 1px solid #888888;
       background: #f0f0f0;
       color: #111111;
@@ -721,7 +715,7 @@
     .cp-section {
       border: 1px solid #cccccc;
       background: #ffffff;
-      padding: 6px;
+      padding: 7px;
       margin: 6px 0;
     }
 
@@ -731,7 +725,7 @@
       color: #1c54b2;
       border-bottom: 1px solid #e0e0e0;
       padding-bottom: 3px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .stats-grid {
@@ -744,7 +738,7 @@
     .stat-cell {
       border: 1px solid #dddddd;
       background: #fafafa;
-      padding: 4px;
+      padding: 5px;
       font-size: 12px;
     }
 
@@ -767,51 +761,42 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px;
-      padding: 4px 2px;
+      padding: 5px 2px;
       border-bottom: 1px solid #eeeeee;
       font-size: 12px;
     }
 
-    .topbar-nav {
+    .captcha-box {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #e0e0e0;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
+      gap: 6px;
+      margin: 3px 0;
+    }
+
+    canvas#captchaCanvas {
+      border: 1px solid #888888;
+      background: #f5f5f5;
+    }
+
+    .warn-red {
+      color: #c62828;
       font-size: 12px;
-    }
-
-    .chat-send-row {
-      display: flex;
-      gap: 4px;
-      margin-top: 4px;
-    }
-
-    .chat-send-row input {
-      flex: 1;
-      width: auto;
-    }
-
-    .chat-line {
-      padding: 3px 0;
-      border-bottom: 1px dotted #dddddd;
-      font-size: 12px;
+      margin: 2px 0;
     }
   </style>
 </head>
 <body>
 
-  <!-- Straight Square Header (no top green border line) -->
+  <!-- Straight Square Header Bar -->
   <header class="sq-header">
     <a href="#" class="sq-header-brand" onclick="handleBrandClick(event)">ChatZone</a>
-    <span id="liveSyncStatus" class="sync-badge">Live Sync: Ready</span>
+    <span id="liveSyncStatus" class="sync-status">Live Sync: Ready</span>
   </header>
 
-  <main class="page-body">
+  <main class="page-container">
 
-    <!-- 1. LOGIN VIEW -->
-    <section id="view-login" class="view active">
+    <!-- 1. LOGIN PAGE -->
+    <section id="view-login" class="view-screen active">
       <div class="login-logo">ChatZone</div>
       <div class="login-tagline">Not Just Chatting!!!</div>
 
@@ -821,7 +806,7 @@
       <p><a href="#" onclick="openPolicy(event)">Click Here to get registered!</a></p>
 
       <div class="section-red">Existing Users Login</div>
-      <div id="loginMsg" class="msg-box"></div>
+      <div id="loginMsg" class="inline-banner"></div>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <label class="field-label" for="loginUsername">Username:</label>
@@ -835,9 +820,9 @@
         </div>
       </form>
 
-      <div class="link-stack" style="margin-top: 6px;">
-        <button type="button" class="link-btn" onclick="showBoxMsg('loginMsg', 'Owner login: Chatzone / 123456 or register a new account.', 'ok')">Forgot Password?</button>
-        <button type="button" class="link-btn" onclick="syncFromFirebase(true)">Sync Live Server Now</button>
+      <div style="margin-top: 8px; font-size: 12px;">
+        <div><button type="button" class="link-btn" onclick="showBanner('loginMsg', 'Owner account: Chatzone / 123456 or register a new user account.', 'ok')">Forgot Password?</button></div>
+        <div><button type="button" class="link-btn" onclick="syncFromFirebase(true)">Sync Live Server Now</button></div>
       </div>
 
       <div style="margin-top: 8px; font-size: 12px;">
@@ -848,10 +833,13 @@
       </div>
     </section>
 
-    <!-- 2. ACCEPTABLE USE POLICY VIEW -->
-    <section id="view-policy" class="view">
-      <div class="section-title">Acceptable Use Policy:</div>
-      <ul class="policy-list">
+    <!-- 2. ACCEPTABLE USE POLICY PAGE -->
+    <section id="view-policy" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong>Acceptable Use Policy</strong>
+        <a href="#" onclick="openLogin(event)">Back to Login</a>
+      </div>
+      <ul style="margin: 4px 0 6px 0; padding-left: 16px; font-size: 12px;">
         <li>No Insults</li>
         <li>No Flooding</li>
         <li>No Fake IDs</li>
@@ -864,16 +852,20 @@
       <div class="warn-red">Nothing will be considered for accounts deleted/banned for violation of our Terms of Service.</div>
       <div class="warn-red">Users who get permanently banned will have no more access to ChatZone.</div>
 
-      <div class="link-stack" style="margin-top: 6px;">
-        <a href="#" onclick="openRegister(event)">I Agree</a>
-        <a href="#" onclick="openLogin(event)">Decline</a>
+      <div style="margin-top: 8px; font-size: 12px;">
+        <div><a href="#" onclick="openRegister(event)">I Agree</a></div>
+        <div><a href="#" onclick="openLogin(event)">Decline</a></div>
       </div>
     </section>
 
-    <!-- 3. REGISTER VIEW -->
-    <section id="view-register" class="view">
+    <!-- 3. REGISTRATION PAGE -->
+    <section id="view-register" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong>New User Registration</strong>
+        <a href="#" onclick="openLogin(event)">Back to Login</a>
+      </div>
       <p>Fields marked with * must be filled</p>
-      <div id="regMsg" class="msg-box"></div>
+      <div id="regMsg" class="inline-banner"></div>
 
       <form id="registerForm" onsubmit="handleRegister(event)">
         <label class="field-label" for="regUsername">Username*:</label>
@@ -905,11 +897,8 @@
         <label class="field-label" for="regLocation">Location:</label>
         <input type="text" id="regLocation" value="Chennai, India" />
 
-        <label class="field-label" for="regMobile">Mobile:</label>
-        <input type="text" id="regMobile" value="Mobile Web" />
-
-        <label class="field-label" for="regAbout">About Me:</label>
-        <input type="text" id="regAbout" />
+        <label class="field-label" for="regAbout">Status / About Me:</label>
+        <input type="text" id="regAbout" value="ChatZone Member" />
 
         <label class="field-label" for="regCaptchaInput">Captcha:</label>
         <div class="captcha-box">
@@ -923,77 +912,48 @@
         </div>
       </form>
 
-      <div class="link-stack" style="margin-top: 6px;">
-        <a href="#" onclick="openPolicy(event)">Rules</a>
-        <a href="#" onclick="openLogin(event)">Main Page</a>
+      <div style="margin-top: 8px; font-size: 12px;">
+        <div><a href="#" onclick="openPolicy(event)">Rules</a></div>
+        <div><a href="#" onclick="openLogin(event)">Main Page</a></div>
       </div>
     </section>
 
-    <!-- 4. HOME VIEW -->
-    <section id="view-home" class="view">
+    <!-- 4. HOME PAGE -->
+    <section id="view-home" class="view-screen">
       <div id="homeWelcome" class="welcome-green">Hi welcome Chatzone</div>
-      <div id="homeMsg" class="msg-box"></div>
+      <div id="homeMsg" class="inline-banner"></div>
 
-      <!-- Online count row -->
-      <div class="menu-row" onclick="toggleOnlinePanel()">
+      <!-- Online Users Link -->
+      <div class="menu-row" onclick="openOnlinePage()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#d32f2f"/></svg>
         <span>Online (<span id="homeOnlineCount">0</span>)</span>
       </div>
 
-      <div id="onlinePanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong>Online Members</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeSubPanel('onlinePanel')">Close</button>
-        </div>
-        <div id="onlineMembersList"></div>
-      </div>
-
-      <!-- Current logged-in user row -->
+      <!-- Logged-in User Profile Link -->
       <div class="menu-row" onclick="openOwnProfile()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
         <span id="homeCurrentUserDisplay">Chatzone</span>
       </div>
 
-      <!-- Control Panel row -->
+      <!-- Control Panel Link -->
       <div class="menu-row" onclick="openControlPanel()">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2" width="9" height="6.5" fill="none" stroke="#374151" stroke-width="1.3"/><line x1="4" y1="10.2" x2="8" y2="10.2" stroke="#374151" stroke-width="1.3"/></svg>
         <span>Control Panel</span>
       </div>
 
-      <!-- My Friends row -->
-      <div class="menu-row" onclick="toggleFriendsPanel()">
+      <!-- My Friends Link -->
+      <div class="menu-row" onclick="openFriendsPage()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.2" cy="4.5" r="2" fill="#d97706"/><circle cx="7.8" cy="4.5" r="2" fill="#f59e0b"/><path d="M1.5 10c0-1.6 1.2-2.6 2.7-2.6s2.7 1 2.7 2.6M5.3 10c0-1.6 1.1-2.6 2.5-2.6s2.5 1 2.5 2.6" fill="#d97706"/></svg>
         <span>My Friends (<span id="homeFriendsCount">0</span>)</span>
       </div>
 
-      <div id="friendsPanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong>My Friends</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeSubPanel('friendsPanel')">Close</button>
-        </div>
-        <div id="friendsListContainer"></div>
-      </div>
-
-      <!-- Message row with red count -->
-      <div class="menu-row" onclick="toggleMessagesPanel()">
+      <!-- Message Inbox Link (Red Count) -->
+      <div class="menu-row" onclick="openInboxPage()">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2.2" width="9.6" height="7.6" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/><polyline points="1.6,2.6 6,6.4 10.4,2.6" fill="none" stroke="#e11d48" stroke-width="1.2"/></svg>
         <span>Message (<span id="homeMessageCount" class="msg-red-count">0</span>)</span>
       </div>
 
-      <div id="messagesPanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong>Inbox &amp; Alerts</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeSubPanel('messagesPanel')">Close</button>
-        </div>
-        <div id="messagesListContainer"></div>
-        <form class="chat-send-row" onsubmit="sendDirectMessageFromInbox(event)">
-          <select id="pmRecipientSelect" style="width:100px;"></select>
-          <input type="text" id="pmQuickInput" placeholder="Send PM..." required />
-          <button type="submit" class="btn-sq" style="margin:0;">Send</button>
-        </form>
-      </div>
-
-      <!-- CZ Update announcement feed controlled via Control Panel -->
+      <!-- CZ Update Announcement Feed (Managed via Control Panel) -->
       <div class="cz-update-box">
         <div class="cz-update-title">
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#c62828"/><rect x="5.3" y="3" width="1.4" height="3.8" fill="#ffffff"/><circle cx="6" cy="8.5" r="0.8" fill="#ffffff"/></svg>
@@ -1003,102 +963,12 @@
         <div id="czUpdateUpdatedBy" style="color:#666666; font-size:11px; margin-top:2px;"></div>
       </div>
 
-      <!-- Chat Rooms list -->
+      <!-- Chat Rooms Section -->
       <div class="section-title">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2" width="7.2" height="5.5" fill="none" stroke="#1c54b2" stroke-width="1.2"/><rect x="3.6" y="4.5" width="7.2" height="5.3" fill="#ffffff" stroke="#1c54b2" stroke-width="1.2"/></svg>
         <span>Chat Rooms</span>
       </div>
-      <div id="chatRoomsList" class="team-box"></div>
-
-      <!-- Active Chat Room Panel -->
-      <div id="chatPanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong id="activeRoomTitle">Room</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close Room</button>
-        </div>
-
-        <!-- Room Controls: Sound On/Off, Auto Refresh (Live 2s), Manual Refresh, IST Clock -->
-        <div class="room-toolbar">
-          <div class="room-toolbar-group">
-            <button type="button" id="soundToggleBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleChatSound()">Sound: ON</button>
-            <button type="button" id="autoRefreshBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleAutoRefresh()">Auto Refresh: ON</button>
-            <button type="button" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="manualRefreshRoom()">Refresh</button>
-          </div>
-          <div id="roomIstClock" style="font-weight:bold; color:#1c54b2;">IST --:--:--</div>
-        </div>
-
-        <div id="roomStatusBanner" class="msg-box" style="margin:4px 0;"></div>
-
-        <!-- Kick / Ban Action Form -->
-        <div id="roomModFormPanel" class="mod-modal-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <strong id="roomModFormTitle" style="color:#c62828;">Moderation Action</strong>
-            <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoomModForm()">Cancel</button>
-          </div>
-          <label class="field-label" for="roomModTargetSelect">Target User:</label>
-          <select id="roomModTargetSelect"></select>
-
-          <div id="roomKickMinutesGroup">
-            <label class="field-label" for="roomKickMinutesInput">Kick Out Time (1 to 5000 Minutes):</label>
-            <input type="number" id="roomKickMinutesInput" min="1" max="5000" value="20" style="width:90px;" />
-          </div>
-
-          <label class="field-label" for="roomModReasonInput">Reason (Required):</label>
-          <input type="text" id="roomModReasonInput" placeholder="Enter reason..." style="width:100%;" />
-
-          <div style="margin-top:4px;">
-            <button type="button" id="roomModSubmitBtn" class="btn-danger-sq" onclick="submitRoomModAction()">Confirm Action</button>
-          </div>
-        </div>
-
-        <!-- Pagination Bar (20 chats per page) -->
-        <div class="pagination-bar">
-          <button type="button" id="prevPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(-1)">Prev</button>
-          <span id="chatPageIndicator">Page 1 / 1 (0 total)</span>
-          <button type="button" id="nextPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(1)">Next</button>
-        </div>
-
-        <!-- Chat Log & Alert Notices -->
-        <div id="chatLog" class="chat-log"></div>
-
-        <!-- Composer: Emoji strip, Bold/Underline, Input, Send -->
-        <div class="composer-box">
-          <div class="emoji-strip">
-            <button type="button" class="emoji-btn" onclick="insertEmoji('😂')">😂</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('😍')">😍</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('👏')">👏</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('❤️')">❤️</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('😎')">😎</button>
-            <button type="button" class="emoji-btn" onclick="insertEmoji('🙏')">🙏</button>
-          </div>
-
-          <div class="format-row">
-            <label class="check-row" style="margin:0;">
-              <input type="checkbox" id="composerBoldCheck" />
-              <span>Bold</span>
-            </label>
-            <label class="check-row" style="margin:0;">
-              <input type="checkbox" id="composerUnderlineCheck" />
-              <span>Underline</span>
-            </label>
-          </div>
-
-          <form class="composer-input-row" onsubmit="sendRoomMessage(event)">
-            <input type="text" id="chatInput" placeholder="Type message here..." autocomplete="off" />
-            <div>
-              <button type="submit" id="chatSendBtn" class="btn-green-sq">Send</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Online in this Room bar -->
-        <div class="room-online-bar">
-          <div class="room-online-title">Online in this Room (<span id="roomOnlineCount">0</span>):</div>
-          <div id="roomOnlineList" class="room-online-pills"></div>
-        </div>
-      </div>
+      <div id="chatRoomsList" class="section-list-box"></div>
 
       <!-- Bold ChatZone Team Section below Hidden Room -->
       <div class="section-title" style="font-weight:bold;">
@@ -1106,39 +976,31 @@
         <span>ChatZone Team</span>
       </div>
 
-      <div class="team-box">
-        <div class="menu-row" onclick="openTeamRole('User')">
+      <div class="section-list-box">
+        <div class="menu-row" onclick="openTeamRolePage('User')">
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.1" fill="#4b5563"/><path d="M2 10.2c0-1.9 1.8-3 4-3s4 1.1 4 3" fill="#4b5563"/></svg>
           <span>User (<span id="teamCount-User">0</span>)</span>
         </div>
-        <div class="menu-row" onclick="openTeamRole('Staff')">
+        <div class="menu-row" onclick="openTeamRolePage('Staff')">
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="3.8" r="2" fill="#0d9488"/><path d="M2.2 10.2c0-1.8 1.7-2.9 3.8-2.9s3.8 1.1 3.8 2.9" fill="#0d9488"/></svg>
           <span>Staff (<span id="teamCount-Staff">0</span>)</span>
         </div>
-        <div class="menu-row" onclick="openTeamRole('Moderator')">
+        <div class="menu-row" onclick="openTeamRolePage('Moderator')">
           <svg class="mini-ico" viewBox="0 0 12 12"><polygon points="6,1.2 10,3 9.2,7.8 6,10.8 2.8,7.8 2,3" fill="#16a34a"/></svg>
           <span>Moderator (<span id="teamCount-Moderator">0</span>)</span>
         </div>
-        <div class="menu-row" onclick="openTeamRole('Super Moderator')">
+        <div class="menu-row" onclick="openTeamRolePage('Super Moderator')">
           <svg class="mini-ico" viewBox="0 0 12 12"><polygon points="6,1 7.6,4.2 11,4.7 8.5,7.1 9.1,10.5 6,8.8 2.9,10.5 3.5,7.1 1,4.7 4.4,4.2" fill="#ca8a04"/></svg>
           <span>Super Moderator (<span id="teamCount-Super Moderator">0</span>)</span>
         </div>
-        <div class="menu-row" onclick="openTeamRole('Admin')">
+        <div class="menu-row" onclick="openTeamRolePage('Admin')">
           <svg class="mini-ico" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="#dc2626"/><circle cx="6" cy="6" r="2.2" fill="#ffffff"/></svg>
           <span>Admin (<span id="teamCount-Admin">0</span>)</span>
         </div>
-        <div class="menu-row" style="border-bottom:none;" onclick="openTeamRole('Owner')">
+        <div class="menu-row" style="border-bottom:none;" onclick="openTeamRolePage('Owner')">
           <svg class="mini-ico" viewBox="0 0 12 12"><polygon points="1.5,9.5 1.5,3.5 4.2,6 6,2.5 7.8,6 10.5,3.5 10.5,9.5" fill="#7c3aed"/></svg>
           <span>Owner (<span id="teamCount-Owner">0</span>)</span>
         </div>
-      </div>
-
-      <div id="teamRolePanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong id="teamRoleTitle">Role Members</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeSubPanel('teamRolePanel')">Close</button>
-        </div>
-        <div id="teamRoleList"></div>
       </div>
 
       <div>
@@ -1146,37 +1008,208 @@
       </div>
     </section>
 
-    <!-- 5. PROFILE DETAIL & EDITOR VIEW -->
-    <section id="view-profile" class="view">
-      <div class="topbar-nav">
-        <button type="button" class="btn-sq" style="margin:0;" onclick="showView('view-home')">Back to Home</button>
-        <strong id="profileHeaderTitle">Profile</strong>
+    <!-- 5. FULL-PAGE ONLINE USERS DIRECTORY -->
+    <section id="view-online" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong>Online Users</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
+      </div>
+      <div id="onlineMembersList" class="section-list-box"></div>
+    </section>
+
+    <!-- 6. FULL-PAGE MY FRIENDS DIRECTORY -->
+    <section id="view-friends" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong>My Friends</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
+      </div>
+      <div id="friendsListContainer" class="section-list-box"></div>
+    </section>
+
+    <!-- 7. FULL-PAGE PRIVATE MESSAGES / INBOX -->
+    <section id="view-inbox" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong>Private Messages &amp; Alerts</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
+      </div>
+      <div id="inboxMsgBanner" class="inline-banner"></div>
+      <div id="messagesListContainer" class="section-list-box"></div>
+
+      <div class="inline-form-block">
+        <div class="field-label" style="margin-top:0;">Send Private Message:</div>
+        <form onsubmit="sendDirectMessageFromInbox(event)">
+          <label class="field-label" for="pmRecipientSelect">To User:</label>
+          <select id="pmRecipientSelect"></select>
+
+          <label class="field-label" for="pmQuickInput">Message:</label>
+          <input type="text" id="pmQuickInput" placeholder="Write private message..." required />
+
+          <div>
+            <button type="submit" class="btn-sq">Send PM</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 8. FULL-PAGE CHATZONE TEAM ROLE DIRECTORY -->
+    <section id="view-team" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong id="teamRoleTitle">ChatZone Team</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
+      </div>
+      <div id="teamRoleList" class="section-list-box"></div>
+    </section>
+
+    <!-- 9. FULL-PAGE CHAT ROOM VIEW -->
+    <section id="view-room" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong id="activeRoomTitle">Chat Room</strong>
+        <a href="#" onclick="closeRoomAndGoHome(event)">Back to Home</a>
       </div>
 
-      <div id="profileMsg" class="msg-box"></div>
+      <!-- Toolbar: Sound On/Off, Auto Refresh On/Off, Manual Refresh, IST Clock -->
+      <div class="room-toolbar">
+        <div class="room-toolbar-group">
+          <button type="button" id="soundToggleBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleChatSound()">Sound: ON</button>
+          <button type="button" id="autoRefreshBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleAutoRefresh()">Auto Refresh: ON</button>
+          <button type="button" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="manualRefreshRoom()">Refresh</button>
+        </div>
+        <div id="roomIstClock" style="font-weight:bold; color:#1c54b2;">IST --:--:--</div>
+      </div>
 
+      <div id="roomStatusBanner" class="inline-banner"></div>
+
+      <!-- Inline Kick Out / Ban Moderation Form -->
+      <div id="roomModFormPanel" class="inline-form-block" style="display:none; border-color:#c62828;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="roomModFormTitle" style="color:#c62828;">Moderation Action</strong>
+          <a href="#" onclick="closeRoomModForm(event)">Cancel</a>
+        </div>
+
+        <label class="field-label" for="roomModTargetSelect">Target User:</label>
+        <select id="roomModTargetSelect"></select>
+
+        <div id="roomKickMinutesGroup">
+          <label class="field-label" for="roomKickMinutesInput">Kick Out Time (1 to 5000 Minutes):</label>
+          <input type="number" id="roomKickMinutesInput" min="1" max="5000" value="20" style="width:100px;" />
+        </div>
+
+        <label class="field-label" for="roomModReasonInput">Reason (Required):</label>
+        <input type="text" id="roomModReasonInput" placeholder="Enter reason..." style="width:100%;" />
+
+        <div>
+          <button type="button" id="roomModSubmitBtn" class="btn-danger-sq" onclick="submitRoomModAction()">Confirm Action</button>
+        </div>
+      </div>
+
+      <!-- Pagination (20 chats per page: Prev / Next) -->
+      <div class="pagination-bar">
+        <button type="button" id="prevPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(-1)">Prev</button>
+        <span id="chatPageIndicator">Page 1 / 1 (0 total)</span>
+        <button type="button" id="nextPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(1)">Next</button>
+      </div>
+
+      <!-- Full-page Inline Chat Messages Feed -->
+      <div id="chatLog" class="chat-messages-area"></div>
+
+      <!-- Message Composer -->
+      <div class="composer-box">
+        <div class="emoji-strip">
+          <button type="button" class="emoji-btn" onclick="insertEmoji('😂')">😂</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('😍')">😍</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('👏')">👏</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('❤️')">❤️</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('😎')">😎</button>
+          <button type="button" class="emoji-btn" onclick="insertEmoji('🙏')">🙏</button>
+        </div>
+
+        <div class="format-row">
+          <label class="check-row" style="margin:0;">
+            <input type="checkbox" id="composerBoldCheck" />
+            <span>Bold</span>
+          </label>
+          <label class="check-row" style="margin:0;">
+            <input type="checkbox" id="composerUnderlineCheck" />
+            <span>Underline</span>
+          </label>
+        </div>
+
+        <form class="composer-input-row" onsubmit="sendRoomMessage(event)">
+          <input type="text" id="chatInput" placeholder="Type message here..." autocomplete="off" />
+          <div>
+            <button type="submit" id="chatSendBtn" class="btn-green-sq">Send</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Online in this Room -->
+      <div class="room-online-bar">
+        <div class="room-online-title">Online in this Room (<span id="roomOnlineCount">0</span>):</div>
+        <div id="roomOnlineList" class="room-online-pills"></div>
+      </div>
+    </section>
+
+    <!-- 10. FULL-PAGE USER PROFILE VIEW (EXACT FIELD & BUTTON ORDER) -->
+    <section id="view-profile" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong id="profileHeaderTitle">User Profile</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
+      </div>
+
+      <div id="profileMsg" class="inline-banner"></div>
+
+      <!-- Verified banner above profile photo -->
       <div class="profile-verified-banner">This profile has Chatzone verified!</div>
-      <img id="profilePhotoImg" class="profile-photo-box" src="" alt="Profile Photo" />
 
-      <div id="profilePhotoUploadBox" style="display:none; margin:4px 0;">
-        <label class="field-label" for="profilePhotoInput">Upload Profile Photo:</label>
-        <input type="file" id="profilePhotoInput" accept="image/*" onchange="handlePhotoFileChange(event)" />
-        <button type="button" class="btn-sq" onclick="saveProfilePhoto()">Save Photo</button>
+      <!-- Small profile photo with [Upload/Delete] inline links -->
+      <div class="profile-photo-row">
+        <img id="profilePhotoImg" class="profile-photo-small" src="" alt="Profile Photo" />
+        <div id="profilePhotoControls" class="photo-action-links">
+          [<button type="button" onclick="triggerPhotoUpload()">Upload</button>/<button type="button" onclick="deleteProfilePhoto()">Delete</button>]
+          <input type="file" id="hiddenPhotoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" />
+        </div>
       </div>
 
-      <!-- Four equal-sized buttons -->
-      <div class="action-grid-4">
-        <button type="button" class="btn-equal-4" onclick="handleProfileAction('pm')">Send PM</button>
-        <button type="button" class="btn-equal-4" onclick="handleProfileAction('friend')">Add Friend</button>
-        <button type="button" class="btn-equal-4" onclick="handleProfileAction('block')">Block</button>
-        <button type="button" class="btn-equal-4" onclick="handleProfileAction('report')">Report</button>
+      <!-- Exact Profile Fields in Vertical Order -->
+      <div class="profile-details-list">
+        <div class="profile-field-line"><strong>Name:</strong> <span id="pfName">-</span></div>
+        <div class="profile-field-line"><strong>Age :</strong> <span id="pfAge">-</span></div>
+        <div class="profile-field-line"><strong>Gender :</strong> <span id="pfGender">-</span></div>
+        <div class="profile-field-line"><strong>Role :</strong> <span id="pfRole">-</span></div>
+        <div class="profile-field-line"><strong>Chat post :</strong> <span id="pfChatPost">0</span></div>
+        <div class="profile-field-line"><strong>Status :</strong> <span id="pfStatus">-</span></div>
+        <div class="profile-field-line"><strong>Location :</strong> <span id="pfLocation">-</span></div>
+        <div class="profile-field-line"><strong>Registration Date :</strong> <span id="pfRegDate">-</span></div>
+        <div class="profile-field-line"><strong>Last Seen :</strong> <span id="pfLastSeen">-</span></div>
+        <div class="profile-field-line"><strong>Email :</strong> <span id="pfEmail">-</span></div>
       </div>
 
-      <!-- Profile Kick Out & Ban panel -->
-      <div id="profileModControlsBox" class="cp-section" style="display:none; border-color:#c62828;">
-        <div class="cp-section-title" style="color:#c62828;">Room Moderation (Kick Out / Ban)</div>
+      <!-- Five Equal-Sized Red Buttons Stacked Vertically -->
+      <div class="profile-red-stack">
+        <button type="button" class="btn-profile-red" onclick="openEditProfilePage()">Edit Profile</button>
+        <button type="button" class="btn-profile-red" onclick="toggleInlinePmForm()">Send PM</button>
+        <button type="button" class="btn-profile-red" onclick="handleProfileFriend()">Add Friend</button>
+        <button type="button" class="btn-profile-red" onclick="handleProfileBlock()">Block</button>
+        <button type="button" class="btn-profile-red" onclick="handleProfileReport()">Report</button>
+      </div>
+
+      <!-- Inline Send PM form on Profile Page -->
+      <div id="profileInlinePmBox" class="inline-form-block" style="display:none;">
+        <label class="field-label" for="profilePmText" style="margin-top:0;">Send Private Message:</label>
+        <input type="text" id="profilePmText" placeholder="Write private message..." style="width:100%;" />
+        <div style="margin-top:4px;">
+          <button type="button" class="btn-sq" onclick="sendPmToViewedUser()">Send PM Now</button>
+          <button type="button" class="btn-sq" onclick="document.getElementById('profileInlinePmBox').style.display='none'">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Inline Kick Out / Ban Moderation Controls on Profile Page -->
+      <div id="profileModControlsBox" class="inline-form-block" style="display:none; border-color:#c62828;">
+        <div style="font-weight:bold; color:#c62828; margin-bottom:4px;">Moderation (Kick Out / Ban)</div>
         <label class="field-label" for="profileKickMinutes">Kick Out Time (1 - 5000 Minutes):</label>
-        <input type="number" id="profileKickMinutes" min="1" max="5000" value="20" style="width:90px;" />
+        <input type="number" id="profileKickMinutes" min="1" max="5000" value="20" style="width:100px;" />
 
         <label class="field-label" for="profileModReason">Reason:</label>
         <input type="text" id="profileModReason" placeholder="Reason for Kick Out or Ban..." style="width:100%;" />
@@ -1186,105 +1219,55 @@
           <button type="button" id="profileBanToggleBtn" class="btn-danger-sq" onclick="applyModFromProfile('ban')">Ban User</button>
         </div>
       </div>
+    </section>
 
-      <div id="pmComposeBox" class="sub-box">
-        <label class="field-label" for="pmBodyInput">Private Message:</label>
-        <input type="text" id="pmBodyInput" placeholder="Write private message..." />
-        <button type="button" class="btn-sq" onclick="sendPmToViewedUser()">Send PM Now</button>
+    <!-- 11. FULL-PAGE EDIT PROFILE VIEW -->
+    <section id="view-edit-profile" class="view-screen">
+      <div class="page-breadcrumb">
+        <strong id="editProfileHeaderTitle">Edit Profile</strong>
+        <a href="#" onclick="backToViewedProfile(event)">Back to Profile</a>
       </div>
 
-      <table class="profile-meta-table">
-        <tbody>
-          <tr>
-            <td class="profile-meta-label">Name:</td>
-            <td id="pfName">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Password:</td>
-            <td>
-              <span id="pfPasswordMasked">******</span>
-              <span id="pfPasswordEditArea" style="display:none; margin-top:4px;">
-                <input type="password" id="pfNewPasswordInput" placeholder="New password" style="width:150px;" />
-                <button type="button" class="btn-sq" style="margin-top:2px;" onclick="updateProfilePassword()">Update Password</button>
-              </span>
-            </td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Gender:</td>
-            <td id="pfGender">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Age:</td>
-            <td id="pfAge">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Chat post:</td>
-            <td id="pfChatPost">0</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Location:</td>
-            <td id="pfLocation">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Email:</td>
-            <td id="pfEmail">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Status:</td>
-            <td id="pfStatus">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Registration Date:</td>
-            <td id="pfRegDate">-</td>
-          </tr>
-          <tr>
-            <td class="profile-meta-label">Last Seen:</td>
-            <td id="pfLastSeen">-</td>
-          </tr>
-        </tbody>
-      </table>
+      <div id="editProfileMsg" class="inline-banner"></div>
 
-      <!-- Profile editor form for self or Owner -->
-      <div id="profileEditFormBox" class="cp-section" style="display:none;">
-        <div class="cp-section-title">Edit &amp; Update Profile</div>
-        <label class="field-label" for="editRealName">Real Name:</label>
-        <input type="text" id="editRealName" />
+      <form onsubmit="saveEditedProfile(event)">
+        <label class="field-label" for="editPfPassword">Password:</label>
+        <input type="password" id="editPfPassword" minlength="4" required />
 
-        <label class="field-label" for="editGender">Gender:</label>
-        <select id="editGender">
+        <label class="field-label" for="editPfAge">Age:</label>
+        <input type="number" id="editPfAge" min="1" max="120" style="width:90px;" />
+
+        <label class="field-label" for="editPfGender">Gender:</label>
+        <select id="editPfGender">
           <option value="Male">Male</option>
           <option value="Female">Female</option>
           <option value="Other">Other</option>
         </select>
 
-        <label class="field-label" for="editAge">Age:</label>
-        <input type="number" id="editAge" min="1" max="120" style="width:80px;" />
+        <label class="field-label" for="editPfStatus">Status:</label>
+        <input type="text" id="editPfStatus" />
 
-        <label class="field-label" for="editLocation">Location:</label>
-        <input type="text" id="editLocation" />
+        <label class="field-label" for="editPfLocation">Location:</label>
+        <input type="text" id="editPfLocation" />
 
-        <label class="field-label" for="editEmail">Email:</label>
-        <input type="text" id="editEmail" />
-
-        <label class="field-label" for="editStatus">Status:</label>
-        <input type="text" id="editStatus" />
+        <label class="field-label" for="editPfEmail">Email:</label>
+        <input type="text" id="editPfEmail" />
 
         <div>
-          <button type="button" class="btn-sq" onclick="saveProfileDetails()">Save Profile</button>
+          <button type="submit" class="btn-sq">Update Profile</button>
         </div>
-      </div>
+      </form>
     </section>
 
-    <!-- 6. CONTROL PANEL VIEW (ENGLISH) -->
-    <section id="view-cp" class="view">
-      <div class="topbar-nav">
-        <button type="button" class="btn-sq" style="margin:0;" onclick="showView('view-home')">Back to Home</button>
+    <!-- 12. FULL-PAGE CONTROL PANEL VIEW (ENGLISH) -->
+    <section id="view-cp" class="view-screen">
+      <div class="page-breadcrumb">
         <strong>Control Panel</strong>
+        <a href="#" onclick="goHome(event)">Back to Home</a>
       </div>
 
-      <div id="cpMsg" class="msg-box"></div>
+      <div id="cpMsg" class="inline-banner"></div>
 
-      <!-- Categorized Tabs -->
       <div class="cp-tabs-bar">
         <button type="button" class="cp-tab-btn active" id="cpTabBtn-stats" onclick="switchCpTab('stats')">1. Stats</button>
         <button type="button" class="cp-tab-btn" id="cpTabBtn-roles" onclick="switchCpTab('roles')">2. Roles &amp; Style</button>
@@ -1293,7 +1276,7 @@
         <button type="button" class="cp-tab-btn" id="cpTabBtn-users" onclick="switchCpTab('users')">5. Users &amp; Ban</button>
       </div>
 
-      <!-- Category 1: Statistics & Registrations -->
+      <!-- Category 1: Stats & New Registrations -->
       <div id="cpTab-stats" class="cp-section">
         <div class="cp-section-title">1. Statistics &amp; Registrations</div>
         <div class="stats-grid">
@@ -1301,11 +1284,11 @@
           <div class="stat-cell">Male Users: <strong id="cpMaleCount">0</strong></div>
           <div class="stat-cell">Female Users: <strong id="cpFemaleCount">0</strong></div>
         </div>
-        <div class="field-label" style="font-weight:bold;">Newly Registered Users:</div>
+        <div class="field-label">Newly Registered Users:</div>
         <div id="cpNewRegistrationsList"></div>
       </div>
 
-      <!-- Category 2: Role Powers & Styling -->
+      <!-- Category 2: Role Powers & Name Styling -->
       <div id="cpTab-roles" class="cp-section" style="display:none;">
         <div class="cp-section-title">2. Role Powers &amp; Name Styling</div>
         <label class="field-label" for="cpRoleSelect">Select Role:</label>
@@ -1317,21 +1300,21 @@
           <option value="Admin">Admin</option>
         </select>
 
-        <div class="field-label" style="font-weight:bold; margin-top:6px;">Role Powers:</div>
+        <div class="field-label" style="margin-top:6px;">Role Powers:</div>
         <label class="check-row"><input type="checkbox" id="perm-chat" /> Allow Chatting in Rooms</label>
         <label class="check-row"><input type="checkbox" id="perm-clearRoom" /> Clear Chat Room Messages</label>
-        <label class="check-row"><input type="checkbox" id="perm-manageRooms" /> Create / Rename / Delete Rooms</label>
+        <label class="check-row"><input type="checkbox" id="perm-manageRooms" /> Create / Update / Delete Rooms</label>
         <label class="check-row"><input type="checkbox" id="perm-kick" /> Kick Out Users</label>
         <label class="check-row"><input type="checkbox" id="perm-ban" /> Ban / Unban Users</label>
         <label class="check-row"><input type="checkbox" id="perm-manageUsers" /> Create / Delete Users</label>
 
-        <div class="field-label" style="font-weight:bold; margin-top:6px;">General Powers:</div>
+        <div class="field-label" style="margin-top:6px;">General Powers:</div>
         <label class="check-row"><input type="checkbox" id="gen-allowRegister" /> Allow New Registrations</label>
         <label class="check-row"><input type="checkbox" id="gen-allowRoomChat" /> Enable Room Chat Globally</label>
         <label class="check-row"><input type="checkbox" id="gen-allowFormatting" /> Allow Styled Names (Color / Bold / Underline)</label>
         <label class="check-row"><input type="checkbox" id="gen-enforceBan" /> Enforce Ban Restrictions</label>
 
-        <div class="field-label" style="font-weight:bold; margin-top:6px;">Name Color, Bold &amp; Underline:</div>
+        <div class="field-label" style="margin-top:6px;">Name Color, Bold Text &amp; Underline:</div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0;">
           <label class="check-row" style="margin:0;">
             <span>Color:</span>
@@ -1347,7 +1330,7 @@
         <div style="margin:4px 0;">Preview: <span id="roleStylePreview">SampleMember</span></div>
         <button type="button" class="btn-sq" onclick="saveRolePowersAndStyle()">Save Role Powers &amp; Style</button>
 
-        <div class="field-label" style="font-weight:bold; margin-top:8px;">Verified Tick (Owner Only):</div>
+        <div class="field-label" style="margin-top:8px;">Verified Tick (Owner Only):</div>
         <div id="ownerVerifyLockedNote" class="warn-red" style="display:none;">Only Owner (Chatzone) can grant or revoke the Verified Tick.</div>
         <div id="ownerVerifyUserList"></div>
       </div>
@@ -1360,7 +1343,7 @@
         <button type="button" class="btn-sq" onclick="saveCzUpdateText()">Publish CZ Update</button>
 
         <div id="ownerCzPermissionBox" style="margin-top:8px;">
-          <div class="field-label" style="font-weight:bold;">Allowed to Update CZ Update (Owner Grant):</div>
+          <div class="field-label">Allowed to Update CZ Update (Owner Grant):</div>
           <div id="czUpdatePermUserList"></div>
         </div>
       </div>
@@ -1374,15 +1357,15 @@
           <button type="button" class="btn-sq" style="margin-top:0;" onclick="createChatRoom()">Create Room</button>
         </div>
 
-        <div class="field-label" style="font-weight:bold; margin-top:6px;">Existing Rooms (Rename / Clear / Delete):</div>
+        <div class="field-label" style="margin-top:6px;">Existing Rooms (Update / Clear / Delete):</div>
         <div id="cpRoomsList"></div>
       </div>
 
-      <!-- Category 5: Moderation & User Management -->
+      <!-- Category 5: Users & Moderation -->
       <div id="cpTab-users" class="cp-section" style="display:none;">
-        <div class="cp-section-title">5. Moderation &amp; User Management</div>
+        <div class="cp-section-title">5. Users &amp; Moderation</div>
 
-        <div class="field-label" style="font-weight:bold;">Create User:</div>
+        <div class="field-label">Create User:</div>
         <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
           <input type="text" id="cpNewUsername" placeholder="Username" style="width:110px;" />
           <input type="password" id="cpNewPassword" placeholder="Password" style="width:100px;" />
@@ -1401,14 +1384,14 @@
           <button type="button" class="btn-sq" style="margin-top:0;" onclick="createUserFromCp()">Create User</button>
         </div>
 
-        <div class="field-label" style="font-weight:bold;">Users Moderation (Kick Out / Ban / Delete):</div>
+        <div class="field-label">Users Management (Kick Out / Ban / Delete):</div>
         <div id="cpUsersModList"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Straight Square Footer -->
+  <!-- Straight Square Footer Bar -->
   <footer class="sq-footer">
     Powered by <span class="cz-green">ChatZone</span>
   </footer>
@@ -1424,27 +1407,28 @@
         projectId: "chatzone-ba8c2",
         storageBucket: "chatzone-ba8c2.firebasestorage.app",
         messagingSenderId: "273699233945",
-        appId: "1:273699233945:web:93eef80a224ce074c4d808"
+        appId: "1:273699233945:web:93eef80a224ce074c4d808",
+        measurementId: "G-52F01787Q8"
       };
 
-      const DB_ROOT = FIREBASE_CONFIG.databaseURL + "/chatzoneLiveV3";
+      const DB_ROOT = FIREBASE_CONFIG.databaseURL + "/chatzoneLiveV4";
       const OWNER_USERNAME = "Chatzone";
       const OWNER_PASSWORD = "123456";
-      const STORAGE_KEY = "chatzone_live_state_v3";
-      const SESSION_KEY = "chatzone_live_session_v3";
+      const STORAGE_KEY = "chatzone_fullpage_state_v4";
+      const SESSION_KEY = "chatzone_fullpage_session_v4";
       const MESSAGES_PER_PAGE = 20;
 
       const DEFAULT_AVATAR =
         "data:image/svg+xml;utf8," +
         encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92">' +
-          '<rect width="92" height="92" fill="#e5e7eb"/>' +
-          '<circle cx="46" cy="34" r="16" fill="#9ca3af"/>' +
-          '<path d="M18 80c0-15 12-25 28-25s28 10 28 25" fill="#9ca3af"/>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">' +
+          '<rect width="64" height="64" fill="#e5e7eb"/>' +
+          '<circle cx="32" cy="24" r="11" fill="#9ca3af"/>' +
+          '<path d="M12 56c0-10 9-17 20-17s20 7 20 17" fill="#9ca3af"/>' +
           "</svg>"
         );
 
-      // Small 12px green starburst verified tick SVG placed strictly at the end of verified usernames
+      // Small 12px green starburst verified tick placed strictly at the end of verified usernames
       const VERIFIED_TICK_SVG =
         '<svg class="mini-ico" viewBox="0 0 12 12" title="ChatZone Verified">' +
         '<polygon points="6,0.5 7.4,2.1 9.5,1.6 9.8,3.7 11.8,4.6 10.6,6.4 11.5,8.4 9.5,9 9.1,11.1 7,10.5 5.4,11.9 4.1,10.1 2,10.3 2.1,8.2 0.3,7.1 1.7,5.4 1.1,3.3 3.2,3.1 4.1,1.1" fill="#2e7d32"/>' +
@@ -1453,20 +1437,18 @@
 
       let captchaCode = "";
       let activeRoomName = null;
+      let activeTeamRole = "User";
       let currentChatPage = 1;
       let soundEnabled = true;
       let autoRefreshEnabled = true;
       let livePollTimer = null;
       let clockInterval = null;
       let viewedProfileUsername = null;
-      let stagedPhotoDataUrl = null;
       let activeModMode = "kick";
       let activeCpTab = "stats";
       let audioCtx = null;
       let isSyncing = false;
-      let lastKnownMsgCountMap = {};
 
-      // Encode/decode safe Firebase RTDB keys
       function encodeFbKey(raw) {
         return encodeURIComponent(String(raw)).replace(/\./g, "%2E");
       }
@@ -1592,7 +1574,6 @@
               age: 28,
               chatPost: 145,
               location: "Chennai, India",
-              mobile: "Mobile Web",
               about: "ChatZone Founder & Owner",
               role: "Owner",
               verified: true,
@@ -1616,7 +1597,6 @@
               age: 22,
               chatPost: 34,
               location: "Madurai, India",
-              mobile: "Android",
               about: "Tamil chat regular",
               role: "User",
               verified: false,
@@ -1640,7 +1620,6 @@
               age: 24,
               chatPost: 68,
               location: "Kochi, India",
-              mobile: "iOS Safari",
               about: "Community helper",
               role: "Staff",
               verified: false,
@@ -1664,7 +1643,6 @@
               age: 26,
               chatPost: 92,
               location: "Coimbatore, India",
-              mobile: "Android",
               about: "Room moderator",
               role: "Moderator",
               verified: false,
@@ -1791,7 +1769,6 @@
         } catch (err) {}
       }
 
-      // Atomic push of specific nodes to Firebase RTDB so concurrent users never overwrite each other's messages
       function fbPutNode(subPath, payload) {
         if (!FIREBASE_CONFIG.databaseURL || typeof fetch !== "function") return Promise.resolve();
         return fetch(`${DB_ROOT}/${subPath}.json`, {
@@ -1824,7 +1801,6 @@
         });
       }
 
-      // Pull live state from Firebase RTDB and merge atomically with local state
       function syncFromFirebase(showBannerFeedback) {
         if (isSyncing || !FIREBASE_CONFIG.databaseURL || typeof fetch !== "function") return;
         isSyncing = true;
@@ -1838,7 +1814,6 @@
             isSyncing = false;
             updateSyncIndicator("Live Sync: Connected", false);
 
-            // First-time bootstrap if Firebase node is empty
             if (!remoteData || typeof remoteData !== "object") {
               pushConfigToFirebase();
               state.users.forEach(pushUserToFirebase);
@@ -1851,7 +1826,6 @@
               return;
             }
 
-            // 1. Merge Meta (czUpdate, generalPowers, roleSettings, roomList)
             if (remoteData.meta && typeof remoteData.meta === "object") {
               if (remoteData.meta.czUpdate) {
                 state.czUpdate = Object.assign(state.czUpdate, remoteData.meta.czUpdate);
@@ -1878,7 +1852,6 @@
               }
             }
 
-            // 2. Merge Users map
             if (remoteData.users && typeof remoteData.users === "object") {
               const current = getCurrentUser();
               const currentLower = current ? current.username.toLowerCase() : "";
@@ -1897,7 +1870,6 @@
                 if (!localU) {
                   mergedUsersMap[uLower] = ru;
                 } else {
-                  // Keep local online status for self, but pull remote moderation (banned/kickedUntil/verified/role/inbox)
                   const preserveOnline = uLower === currentLower ? localU.online : Boolean(ru.online);
                   const mergedInbox = mergeInboxArrays(localU.inbox || [], ru.inbox || []);
                   mergedUsersMap[uLower] = Object.assign({}, localU, ru, {
@@ -1911,7 +1883,6 @@
               ensureOwnerAccountIntegrity();
             }
 
-            // 3. Merge Rooms & Messages by unique message ID
             let incomingNewMessageInActiveRoom = false;
             if (remoteData.rooms && typeof remoteData.rooms === "object") {
               Object.keys(remoteData.rooms).forEach(function (encodedKey) {
@@ -1952,7 +1923,7 @@
               playChatTone("msg");
             }
             if (showBannerFeedback) {
-              showBoxMsg("loginMsg", "Synced with ChatZone live server.", "ok");
+              showBanner("loginMsg", "Synced with ChatZone live server.", "ok");
             }
           })
           .catch(function () {
@@ -2071,32 +2042,46 @@
         return `<span${styleAttr}>${escapeHtml(userObj.username)}</span>${tickHtml}`;
       }
 
-      function showBoxMsg(boxId, text, kind) {
+      function showBanner(boxId, text, kind) {
         const el = document.getElementById(boxId);
         if (!el) return;
-        el.className = "msg-box " + (kind === "error" ? "error" : "ok");
+        el.className = "inline-banner " + (kind === "error" ? "error" : "ok");
         el.textContent = text;
       }
 
-      function clearAllBoxMsgs() {
-        ["loginMsg", "regMsg", "homeMsg", "profileMsg", "cpMsg", "roomStatusBanner"].forEach(function (id) {
+      function clearAllBanners() {
+        ["loginMsg", "regMsg", "homeMsg", "inboxMsgBanner", "profileMsg", "editProfileMsg", "cpMsg", "roomStatusBanner"].forEach(function (id) {
           const el = document.getElementById(id);
           if (el) {
-            el.className = "msg-box";
+            el.className = "inline-banner";
             el.textContent = "";
           }
         });
       }
 
+      /* Full-page View Switcher (no popup overlays anywhere) */
       function showView(viewId) {
         try {
-          const validViews = ["view-login", "view-policy", "view-register", "view-home", "view-profile", "view-cp"];
+          const validViews = [
+            "view-login",
+            "view-policy",
+            "view-register",
+            "view-home",
+            "view-online",
+            "view-friends",
+            "view-inbox",
+            "view-team",
+            "view-room",
+            "view-profile",
+            "view-edit-profile",
+            "view-cp"
+          ];
           const targetId = validViews.indexOf(viewId) !== -1 ? viewId : "view-login";
           const currentUser = getCurrentUser();
-          const protectedViews = ["view-home", "view-profile", "view-cp"];
-          const finalView = protectedViews.indexOf(targetId) !== -1 && !currentUser ? "view-login" : targetId;
+          const publicViews = ["view-login", "view-policy", "view-register"];
+          const finalView = publicViews.indexOf(targetId) === -1 && !currentUser ? "view-login" : targetId;
 
-          document.querySelectorAll(".view").forEach(function (sec) {
+          document.querySelectorAll(".view-screen").forEach(function (sec) {
             sec.classList.remove("active");
           });
           const activeSec = document.getElementById(finalView);
@@ -2108,8 +2093,13 @@
             document.body.classList.remove("home-active");
           }
 
+          if (finalView !== "view-room") {
+            activeRoomName = null;
+          }
+
           state.activeView = finalView;
           saveLocalStateOnly();
+          window.scrollTo(0, 0);
 
           if (finalView === "view-register") {
             drawCaptcha();
@@ -2124,23 +2114,32 @@
         showView(user ? "view-home" : "view-login");
       }
 
+      function goHome(e) {
+        if (e) e.preventDefault();
+        clearAllBanners();
+        showView("view-home");
+      }
+
       function openLogin(e) {
         if (e) e.preventDefault();
+        clearAllBanners();
         showView("view-login");
       }
 
       function openPolicy(e) {
         if (e) e.preventDefault();
+        clearAllBanners();
         showView("view-policy");
       }
 
       function openRegister(e) {
         if (e) e.preventDefault();
         if (!state.generalPowers.allowRegister) {
-          showBoxMsg("loginMsg", "New registrations are currently disabled.", "error");
+          showBanner("loginMsg", "New registrations are currently disabled.", "error");
           showView("view-login");
           return;
         }
+        clearAllBanners();
         showView("view-register");
       }
 
@@ -2183,12 +2182,12 @@
           });
 
           if (!found) {
-            showBoxMsg("loginMsg", "Invalid username or password. Click 'Sync Live Server Now' if recently registered.", "error");
+            showBanner("loginMsg", "Invalid username or password.", "error");
             return;
           }
 
           if (state.generalPowers.enforceBan && found.banned && !isOwner(found)) {
-            showBoxMsg("loginMsg", "This account is permanently banned from ChatZone.", "error");
+            showBanner("loginMsg", "This account is permanently banned from ChatZone.", "error");
             return;
           }
 
@@ -2197,10 +2196,10 @@
           state.loggedInUsername = found.username;
           saveLocalStateOnly();
           pushUserToFirebase(found);
-          clearAllBoxMsgs();
+          clearAllBanners();
           showView("view-home");
         } catch (err) {
-          showBoxMsg("loginMsg", "Unable to sign in right now.", "error");
+          showBanner("loginMsg", "Unable to sign in right now.", "error");
         }
       }
 
@@ -2228,7 +2227,7 @@
         if (e) e.preventDefault();
         try {
           if (!state.generalPowers.allowRegister) {
-            showBoxMsg("regMsg", "Registration is currently closed.", "error");
+            showBanner("regMsg", "Registration is currently closed.", "error");
             return;
           }
 
@@ -2241,18 +2240,17 @@
           const mm = document.getElementById("dobMonth").value.trim();
           const yyyy = document.getElementById("dobYear").value.trim();
           const location = document.getElementById("regLocation").value.trim() || "India";
-          const mobile = document.getElementById("regMobile").value.trim() || "Mobile Web";
           const about = document.getElementById("regAbout").value.trim() || "ChatZone Member";
           const capVal = document.getElementById("regCaptchaInput").value.trim().toUpperCase();
 
           if (capVal !== captchaCode) {
-            showBoxMsg("regMsg", "Captcha code does not match.", "error");
+            showBanner("regMsg", "Captcha code does not match.", "error");
             drawCaptcha();
             return;
           }
 
           if (!username || username.toLowerCase() === OWNER_USERNAME.toLowerCase()) {
-            showBoxMsg("regMsg", "Username is not available.", "error");
+            showBanner("regMsg", "Username is not available.", "error");
             return;
           }
 
@@ -2260,7 +2258,7 @@
             return u.username.toLowerCase() === username.toLowerCase();
           });
           if (exists) {
-            showBoxMsg("regMsg", "Username already exists.", "error");
+            showBanner("regMsg", "Username already exists.", "error");
             return;
           }
 
@@ -2280,7 +2278,6 @@
             age: computedAge,
             chatPost: 0,
             location: location,
-            mobile: mobile,
             about: about,
             dob: (dd && mm && yyyy) ? `${dd}-${mm}-${yyyy}` : "",
             role: "User",
@@ -2302,45 +2299,33 @@
           pushUserToFirebase(newUser);
           document.getElementById("registerForm").reset();
           document.getElementById("regLocation").value = "Chennai, India";
-          document.getElementById("regMobile").value = "Mobile Web";
-          showBoxMsg("regMsg", "Registration completed & synced! Please log in.", "ok");
+          document.getElementById("regAbout").value = "ChatZone Member";
+          showBanner("regMsg", "Registration completed! Please log in.", "ok");
           setTimeout(function () {
             showView("view-login");
           }, 700);
         } catch (err) {
-          showBoxMsg("regMsg", "Error while registering.", "error");
+          showBanner("regMsg", "Error while registering.", "error");
         }
       }
 
-      function closeSubPanel(id) {
-        const el = document.getElementById(id);
-        if (el) el.style.display = "none";
+      /* Full-page Sub-views from Home */
+      function openOnlinePage() {
+        showView("view-online");
       }
 
-      function toggleSubPanel(id, renderFn) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const shouldOpen = el.style.display !== "block";
-        ["onlinePanel", "friendsPanel", "messagesPanel", "chatPanel", "teamRolePanel"].forEach(function (panelId) {
-          const p = document.getElementById(panelId);
-          if (p) p.style.display = "none";
-        });
-        if (shouldOpen) {
-          el.style.display = "block";
-          if (typeof renderFn === "function") renderFn();
-        }
+      function openFriendsPage() {
+        showView("view-friends");
       }
 
-      function toggleOnlinePanel() {
-        toggleSubPanel("onlinePanel", renderOnlineMembers);
+      function openInboxPage() {
+        clearAllBanners();
+        showView("view-inbox");
       }
 
-      function toggleFriendsPanel() {
-        toggleSubPanel("friendsPanel", renderFriendsList);
-      }
-
-      function toggleMessagesPanel() {
-        toggleSubPanel("messagesPanel", renderMessagesList);
+      function openTeamRolePage(roleName) {
+        activeTeamRole = roleName;
+        showView("view-team");
       }
 
       function renderOnlineMembers() {
@@ -2353,9 +2338,10 @@
           container.innerHTML = `<div class="list-item-row"><span>No users online right now.</span></div>`;
           return;
         }
-        container.innerHTML = onlineUsers.map(function (u) {
+        container.innerHTML = onlineUsers.map(function (u, idx) {
+          const borderStyle = idx === onlineUsers.length - 1 ? ' style="border-bottom:none;"' : "";
           return `
-            <div class="menu-row" onclick="openProfileDetail('${escapeHtml(u.username)}')">
+            <div class="menu-row"${borderStyle} onclick="openProfileDetail('${escapeHtml(u.username)}')">
               <img class="avatar-thumb" src="${u.photo || DEFAULT_AVATAR}" alt="${escapeHtml(u.username)}" />
               <span>${formatUsernameHtml(u)} <span style="color:#666666;">[${escapeHtml(getUserRole(u))}]</span></span>
             </div>
@@ -2376,13 +2362,14 @@
           return;
         }
 
-        container.innerHTML = friendNames.map(function (fname) {
+        container.innerHTML = friendNames.map(function (fname, idx) {
           const friendObj = state.users.find(function (u) {
             return u.username.toLowerCase() === fname.toLowerCase();
           });
           const label = friendObj ? formatUsernameHtml(friendObj) : escapeHtml(fname);
+          const borderStyle = idx === friendNames.length - 1 ? ' style="border-bottom:none;"' : "";
           return `
-            <div class="menu-row" onclick="openProfileDetail('${escapeHtml(fname)}')">
+            <div class="menu-row"${borderStyle} onclick="openProfileDetail('${escapeHtml(fname)}')">
               <span>${label}</span>
             </div>
           `;
@@ -2413,8 +2400,9 @@
           return;
         }
 
-        container.innerHTML = inbox.map(function (m) {
-          return `<div class="chat-line"><b>${escapeHtml(m.from)}:</b> ${escapeHtml(m.text)}</div>`;
+        container.innerHTML = inbox.map(function (m, idx) {
+          const borderStyle = idx === inbox.length - 1 ? ' style="border-bottom:none;"' : "";
+          return `<div class="list-item-row"${borderStyle}><span><b>${escapeHtml(m.from)}:</b> ${escapeHtml(m.text)}</span></div>`;
         }).join("");
       }
 
@@ -2434,7 +2422,7 @@
         saveLocalStateOnly();
         pushUserToFirebase(target);
         input.value = "";
-        showBoxMsg("homeMsg", `PM sent to ${recipientName}.`, "ok");
+        showBanner("inboxMsgBanner", `Private message sent to ${recipientName}.`, "ok");
         renderMessagesList();
       }
 
@@ -2459,22 +2447,20 @@
         activeRoomName = roomName;
         const totalPages = Math.max(1, Math.ceil((state.rooms[roomName] || []).length / MESSAGES_PER_PAGE));
         currentChatPage = totalPages;
-        closeRoomModForm();
-        toggleSubPanel("chatPanel", function () {
-          document.getElementById("activeRoomTitle").textContent = roomName;
-          updateRoomClockDisplay();
-          if (!clockInterval) {
-            clockInterval = setInterval(updateRoomClockDisplay, 1000);
-          }
-          syncFromFirebase(false);
-          renderRoomView();
-        });
+        document.getElementById("activeRoomTitle").textContent = roomName;
+        document.getElementById("roomModFormPanel").style.display = "none";
+        updateRoomClockDisplay();
+        if (!clockInterval) {
+          clockInterval = setInterval(updateRoomClockDisplay, 1000);
+        }
+        showView("view-room");
+        syncFromFirebase(false);
       }
 
-      function closeRoom() {
+      function closeRoomAndGoHome(e) {
+        if (e) e.preventDefault();
         activeRoomName = null;
-        closeRoomModForm();
-        closeSubPanel("chatPanel");
+        showView("view-home");
       }
 
       function updateRoomClockDisplay() {
@@ -2503,10 +2489,10 @@
         }
         if (autoRefreshEnabled) {
           startLivePolling();
-          showBoxMsg("roomStatusBanner", "Live Auto Refresh ON (2s sync).", "ok");
+          showBanner("roomStatusBanner", "Live Auto Refresh ON (2s sync).", "ok");
         } else {
           stopLivePolling();
-          showBoxMsg("roomStatusBanner", "Auto Refresh OFF.", "ok");
+          showBanner("roomStatusBanner", "Auto Refresh OFF.", "ok");
         }
       }
 
@@ -2530,7 +2516,7 @@
         syncFromFirebase(false);
         renderRoomView();
         playChatTone("msg");
-        showBoxMsg("roomStatusBanner", "Synced at " + formatIndianTime12h() + " IST.", "ok");
+        showBanner("roomStatusBanner", "Refreshed at " + formatIndianTime12h() + " IST.", "ok");
       }
 
       function changeChatPage(delta) {
@@ -2554,7 +2540,6 @@
         input.focus();
       }
 
-      // Tag user by clicking their name WITHOUT any '@' symbol
       function tagUserInComposer(targetUsername) {
         const input = document.getElementById("chatInput");
         if (!input || !targetUsername) return;
@@ -2624,11 +2609,11 @@
         const current = getCurrentUser();
         if (!current) return;
         if (mode === "kick" && !canUserKick(current)) {
-          showBoxMsg("roomStatusBanner", "You do not have Kick Out permission.", "error");
+          showBanner("roomStatusBanner", "You do not have Kick Out permission.", "error");
           return;
         }
         if (mode === "ban" && !canUserBan(current)) {
-          showBoxMsg("roomStatusBanner", "You do not have Ban permission.", "error");
+          showBanner("roomStatusBanner", "You do not have Ban permission.", "error");
           return;
         }
 
@@ -2666,7 +2651,8 @@
         if (panel) panel.style.display = "block";
       }
 
-      function closeRoomModForm() {
+      function closeRoomModForm(e) {
+        if (e) e.preventDefault();
         const panel = document.getElementById("roomModFormPanel");
         if (panel) panel.style.display = "none";
       }
@@ -2680,15 +2666,15 @@
         const minutesVal = parseInt(document.getElementById("roomKickMinutesInput").value, 10);
 
         if (!targetUsername) {
-          showBoxMsg("roomStatusBanner", "Please select a target user.", "error");
+          showBanner("roomStatusBanner", "Please select a target user.", "error");
           return;
         }
         if (!reasonText) {
-          showBoxMsg("roomStatusBanner", "Please enter a reason.", "error");
+          showBanner("roomStatusBanner", "Please enter a reason.", "error");
           return;
         }
         if (activeModMode === "kick" && (isNaN(minutesVal) || minutesVal < 1 || minutesVal > 5000)) {
-          showBoxMsg("roomStatusBanner", "Kick Out time must be between 1 and 5000 minutes.", "error");
+          showBanner("roomStatusBanner", "Kick Out time must be between 1 and 5000 minutes.", "error");
           return;
         }
 
@@ -2699,23 +2685,23 @@
       function applyModFromProfile(mode) {
         const current = getCurrentUser();
         if (!current || !viewedProfileUsername) return;
-        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        const roomToUse = Object.keys(state.rooms)[0] || "General";
         const mins = parseInt(document.getElementById("profileKickMinutes").value, 10);
         const reason = document.getElementById("profileModReason").value.trim();
 
         if (!reason) {
-          showBoxMsg("profileMsg", "Please type a reason first.", "error");
+          showBanner("profileMsg", "Please type a reason first.", "error");
           return;
         }
         if (mode === "kick" && (isNaN(mins) || mins < 1 || mins > 5000)) {
-          showBoxMsg("profileMsg", "Kick Out time must be between 1 and 5000 minutes.", "error");
+          showBanner("profileMsg", "Kick Out time must be between 1 and 5000 minutes.", "error");
           return;
         }
 
         const ok = applyModerationAction(roomToUse, current, viewedProfileUsername, mode, mins, reason);
         if (ok) {
           renderProfileDetail();
-          showBoxMsg("profileMsg", "Action applied and announced in " + roomToUse + ".", "ok");
+          showBanner("profileMsg", "Action applied and announced in " + roomToUse + ".", "ok");
         }
       }
 
@@ -2724,7 +2710,7 @@
           return u.username.toLowerCase() === targetUsername.toLowerCase();
         });
         if (!target || isOwner(target)) {
-          showBoxMsg("roomStatusBanner", "Owner account cannot be kicked or banned.", "error");
+          showBanner("roomStatusBanner", "Owner account cannot be kicked or banned.", "error");
           return false;
         }
 
@@ -2733,7 +2719,7 @@
 
         if (mode === "kick") {
           if (!canUserKick(actorUser)) {
-            showBoxMsg("roomStatusBanner", "No permission to Kick Out.", "error");
+            showBanner("roomStatusBanner", "No permission to Kick Out.", "error");
             return false;
           }
           const mins = Math.min(5000, Math.max(1, minutesVal));
@@ -2742,7 +2728,7 @@
           noticeText = `${actorUser.username} Kicked Out (${mins} Minutes) for ${target.username} Reason: ${reasonText}`;
         } else {
           if (!canUserBan(actorUser)) {
-            showBoxMsg("roomStatusBanner", "No permission to Ban.", "error");
+            showBanner("roomStatusBanner", "No permission to Ban.", "error");
             return false;
           }
           target.banned = !target.banned;
@@ -2822,7 +2808,7 @@
               if (m.type === "alert") {
                 return `
                   <div class="room-alert-box">
-                    <span class="room-alert-time">[${escapeHtml(m.time || formatIndianTime12h())}]</span>
+                    <span style="color:#555555; font-weight:bold;">[${escapeHtml(m.time || formatIndianTime12h())}]</span>
                     <span>${escapeHtml(m.text)}</span>
                   </div>
                 `;
@@ -2884,11 +2870,11 @@
           chatSendBtn.disabled = restriction.blocked;
         }
         if (restriction.blocked) {
-          showBoxMsg("roomStatusBanner", restriction.reasonText, "error");
+          showBanner("roomStatusBanner", restriction.reasonText, "error");
         } else {
           const banner = document.getElementById("roomStatusBanner");
           if (banner && banner.classList.contains("error")) {
-            banner.className = "msg-box";
+            banner.className = "inline-banner";
             banner.textContent = "";
           }
         }
@@ -2922,18 +2908,18 @@
 
         const restriction = getChatRestrictionStatus(current);
         if (restriction.blocked) {
-          showBoxMsg("roomStatusBanner", restriction.reasonText, "error");
+          showBanner("roomStatusBanner", restriction.reasonText, "error");
           return;
         }
 
         if (!state.generalPowers.allowRoomChat && !isOwner(current)) {
-          showBoxMsg("roomStatusBanner", "Room chat is disabled by Control Panel.", "error");
+          showBanner("roomStatusBanner", "Room chat is disabled by Control Panel.", "error");
           return;
         }
 
         const roleCfg = getRoleConfig(getUserRole(current));
         if (roleCfg.perms && roleCfg.perms.chat === false && !isOwner(current)) {
-          showBoxMsg("roomStatusBanner", "Your role does not have chat permission.", "error");
+          showBanner("roomStatusBanner", "Your role does not have chat permission.", "error");
           return;
         }
 
@@ -2981,33 +2967,33 @@
         renderRoomView();
       }
 
-      function openTeamRole(roleName) {
-        toggleSubPanel("teamRolePanel", function () {
-          const titleEl = document.getElementById("teamRoleTitle");
-          const listEl = document.getElementById("teamRoleList");
-          const matches = state.users.filter(function (u) {
-            return getUserRole(u).toLowerCase() === roleName.toLowerCase();
-          });
-
-          if (titleEl) titleEl.textContent = `${roleName} (${matches.length})`;
-          if (!listEl) return;
-
-          if (matches.length === 0) {
-            listEl.innerHTML = `<div class="list-item-row"><span>No members in ${escapeHtml(roleName)}.</span></div>`;
-            return;
-          }
-
-          listEl.innerHTML = matches.map(function (u) {
-            return `
-              <div class="menu-row" onclick="openProfileDetail('${escapeHtml(u.username)}')">
-                <img class="avatar-thumb" src="${u.photo || DEFAULT_AVATAR}" alt="${escapeHtml(u.username)}" />
-                <span>${formatUsernameHtml(u)} <span style="color:#666666;">- ${escapeHtml(u.location || "")}</span></span>
-              </div>
-            `;
-          }).join("");
+      function renderTeamRolePage() {
+        const titleEl = document.getElementById("teamRoleTitle");
+        const listEl = document.getElementById("teamRoleList");
+        const matches = state.users.filter(function (u) {
+          return getUserRole(u).toLowerCase() === activeTeamRole.toLowerCase();
         });
+
+        if (titleEl) titleEl.textContent = `${activeTeamRole} (${matches.length})`;
+        if (!listEl) return;
+
+        if (matches.length === 0) {
+          listEl.innerHTML = `<div class="list-item-row"><span>No members in ${escapeHtml(activeTeamRole)}.</span></div>`;
+          return;
+        }
+
+        listEl.innerHTML = matches.map(function (u, idx) {
+          const borderStyle = idx === matches.length - 1 ? ' style="border-bottom:none;"' : "";
+          return `
+            <div class="menu-row"${borderStyle} onclick="openProfileDetail('${escapeHtml(u.username)}')">
+              <img class="avatar-thumb" src="${u.photo || DEFAULT_AVATAR}" alt="${escapeHtml(u.username)}" />
+              <span>${formatUsernameHtml(u)} <span style="color:#666666;">- ${escapeHtml(u.location || "")}</span></span>
+            </div>
+          `;
+        }).join("");
       }
 
+      /* Profile View & Edit Profile Page */
       function openOwnProfile() {
         const current = getCurrentUser();
         if (!current) return;
@@ -3021,10 +3007,9 @@
         if (!target) return;
 
         viewedProfileUsername = target.username;
-        stagedPhotoDataUrl = null;
-        closeSubPanel("pmComposeBox");
+        clearAllBanners();
+        document.getElementById("profileInlinePmBox").style.display = "none";
         showView("view-profile");
-        renderProfileDetail();
       }
 
       function renderProfileDetail() {
@@ -3039,12 +3024,8 @@
         const canModTarget = Boolean(current && !isSelf && !isOwner(target) && (canUserKick(current) || canUserBan(current)));
 
         document.getElementById("profileHeaderTitle").textContent = target.username;
-        document.getElementById("profilePhotoImg").src = stagedPhotoDataUrl || target.photo || DEFAULT_AVATAR;
-
-        document.getElementById("profilePhotoUploadBox").style.display = canEdit ? "block" : "none";
-        document.getElementById("pfPasswordMasked").style.display = canEdit ? "none" : "inline";
-        document.getElementById("pfPasswordEditArea").style.display = canEdit ? "block" : "none";
-        document.getElementById("profileEditFormBox").style.display = canEdit ? "block" : "none";
+        document.getElementById("profilePhotoImg").src = target.photo || DEFAULT_AVATAR;
+        document.getElementById("profilePhotoControls").style.display = canEdit ? "block" : "none";
 
         const modBox = document.getElementById("profileModControlsBox");
         if (modBox) modBox.style.display = canModTarget ? "block" : "none";
@@ -3052,160 +3033,196 @@
         if (banBtn) banBtn.textContent = target.banned ? "Unban User" : "Ban User";
 
         const remKickMins = getActiveKickRemainingMinutes(target);
-        let statusLabel = target.online ? "Online" : "Offline";
-        if (target.banned) statusLabel = "Banned";
-        else if (remKickMins > 0) statusLabel = `Kicked (${remKickMins}m left)`;
+        let statusDisplay = target.about || (target.online ? "Online" : "Offline");
+        if (target.banned) statusDisplay = "Banned";
+        else if (remKickMins > 0) statusDisplay = `Kicked (${remKickMins}m left)`;
 
-        document.getElementById("pfName").innerHTML = `${formatUsernameHtml(target)} (${escapeHtml(target.realName || target.username)})`;
-        document.getElementById("pfGender").textContent = target.gender || "Male";
+        document.getElementById("pfName").innerHTML = formatUsernameHtml(target);
         document.getElementById("pfAge").textContent = String(target.age || 20);
+        document.getElementById("pfGender").textContent = target.gender || "Male";
+        document.getElementById("pfRole").textContent = getUserRole(target);
         document.getElementById("pfChatPost").textContent = String(target.chatPost || 0);
+        document.getElementById("pfStatus").textContent = statusDisplay;
         document.getElementById("pfLocation").textContent = target.location || "India";
-        document.getElementById("pfEmail").textContent = target.email || "not-set@chatzone.local";
-        document.getElementById("pfStatus").textContent = statusLabel;
         document.getElementById("pfRegDate").textContent = target.regDate || "2026-01-01";
         document.getElementById("pfLastSeen").textContent = target.online ? "Online Now" : (target.lastSeen || "Recently");
-
-        if (canEdit) {
-          document.getElementById("pfNewPasswordInput").value = target.password || "";
-          document.getElementById("editRealName").value = target.realName || "";
-          document.getElementById("editGender").value = target.gender || "Male";
-          document.getElementById("editAge").value = target.age || 20;
-          document.getElementById("editLocation").value = target.location || "";
-          document.getElementById("editEmail").value = target.email || "";
-          document.getElementById("editStatus").value = target.about || "ChatZone Member";
-        }
+        document.getElementById("pfEmail").textContent = target.email || "not-set@chatzone.local";
       }
 
-      function handlePhotoFileChange(e) {
+      function triggerPhotoUpload() {
+        const inp = document.getElementById("hiddenPhotoFileInput");
+        if (inp) inp.click();
+      }
+
+      function handlePhotoSelected(e) {
         try {
+          const current = getCurrentUser();
+          const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
+          if (!target || !current || (current.username !== target.username && !isOwner(current))) return;
+
           const file = e && e.target && e.target.files && e.target.files[0];
           if (!file || typeof FileReader === "undefined") return;
+
           const reader = new FileReader();
           reader.onload = function (ev) {
-            stagedPhotoDataUrl = ev && ev.target ? ev.target.result : null;
-            const imgEl = document.getElementById("profilePhotoImg");
-            if (imgEl && stagedPhotoDataUrl) imgEl.src = stagedPhotoDataUrl;
+            const img = new Image();
+            img.onload = function () {
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = 96;
+                canvas.height = 96;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, 96, 96);
+                target.photo = canvas.toDataURL("image/jpeg", 0.78);
+              } catch (canvasErr) {
+                target.photo = ev.target.result;
+              }
+              saveLocalStateOnly();
+              pushUserToFirebase(target);
+              renderAll();
+              showBanner("profileMsg", "Profile photo uploaded and saved.", "ok");
+            };
+            img.src = ev.target.result;
           };
           reader.readAsDataURL(file);
+          e.target.value = "";
         } catch (err) {}
       }
 
-      function saveProfilePhoto() {
+      function deleteProfilePhoto() {
         const current = getCurrentUser();
         const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
-        if (!target || (!current || (current.username !== target.username && !isOwner(current)))) return;
+        if (!target || !current || (current.username !== target.username && !isOwner(current))) return;
 
-        if (stagedPhotoDataUrl) {
-          target.photo = stagedPhotoDataUrl;
-          saveLocalStateOnly();
-          pushUserToFirebase(target);
-          renderAll();
-          showBoxMsg("profileMsg", "Profile photo updated.", "ok");
-        } else {
-          showBoxMsg("profileMsg", "Please choose an image file first.", "error");
-        }
-      }
-
-      function updateProfilePassword() {
-        const current = getCurrentUser();
-        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
-        if (!target || (!current || (current.username !== target.username && !isOwner(current)))) return;
-
-        const newPass = document.getElementById("pfNewPasswordInput").value;
-        if (!newPass || newPass.length < 4) {
-          showBoxMsg("profileMsg", "Password must be at least 4 characters.", "error");
-          return;
-        }
-        target.password = newPass;
-        saveLocalStateOnly();
-        pushUserToFirebase(target);
-        showBoxMsg("profileMsg", "Password updated successfully.", "ok");
-      }
-
-      function saveProfileDetails() {
-        const current = getCurrentUser();
-        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
-        if (!target || (!current || (current.username !== target.username && !isOwner(current)))) return;
-
-        target.realName = document.getElementById("editRealName").value.trim() || target.username;
-        target.gender = document.getElementById("editGender").value;
-        target.age = parseInt(document.getElementById("editAge").value, 10) || 20;
-        target.location = document.getElementById("editLocation").value.trim();
-        target.email = document.getElementById("editEmail").value.trim();
-        target.about = document.getElementById("editStatus").value.trim();
+        target.photo = DEFAULT_AVATAR;
         saveLocalStateOnly();
         pushUserToFirebase(target);
         renderAll();
-        showBoxMsg("profileMsg", "Profile details updated.", "ok");
+        showBanner("profileMsg", "Profile photo deleted.", "ok");
       }
 
-      function handleProfileAction(actionType) {
+      function openEditProfilePage() {
         const current = getCurrentUser();
         const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
-        if (!current || !target) return;
+        if (!target || !current) return;
 
-        if (actionType === "pm") {
-          const box = document.getElementById("pmComposeBox");
-          if (box) box.style.display = box.style.display === "block" ? "none" : "block";
+        if (current.username !== target.username && !isOwner(current)) {
+          showBanner("profileMsg", "You can only edit your own profile.", "error");
           return;
         }
 
-        if (actionType === "friend") {
-          current.friends = current.friends || [];
-          if (target.username !== current.username && current.friends.indexOf(target.username) === -1) {
-            current.friends.push(target.username);
-          }
-          saveLocalStateOnly();
-          pushUserToFirebase(current);
-          renderFriendsList();
-          showBoxMsg("profileMsg", `${target.username} added to friends.`, "ok");
+        document.getElementById("editProfileHeaderTitle").textContent = "Edit Profile: " + target.username;
+        document.getElementById("editPfPassword").value = target.password || "";
+        document.getElementById("editPfAge").value = target.age || 20;
+        document.getElementById("editPfGender").value = target.gender || "Male";
+        document.getElementById("editPfStatus").value = target.about || "ChatZone Member";
+        document.getElementById("editPfLocation").value = target.location || "";
+        document.getElementById("editPfEmail").value = target.email || "";
+        clearAllBanners();
+        showView("view-edit-profile");
+      }
+
+      function backToViewedProfile(e) {
+        if (e) e.preventDefault();
+        clearAllBanners();
+        showView("view-profile");
+      }
+
+      function saveEditedProfile(e) {
+        if (e) e.preventDefault();
+        const current = getCurrentUser();
+        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
+        if (!target || !current || (current.username !== target.username && !isOwner(current))) return;
+
+        const newPass = document.getElementById("editPfPassword").value;
+        if (!newPass || newPass.length < 4) {
+          showBanner("editProfileMsg", "Password must be at least 4 characters.", "error");
           return;
         }
 
-        if (actionType === "block") {
-          current.blocked = current.blocked || [];
-          if (current.blocked.indexOf(target.username) === -1) {
-            current.blocked.push(target.username);
-          }
-          saveLocalStateOnly();
-          pushUserToFirebase(current);
-          showBoxMsg("profileMsg", `${target.username} has been blocked.`, "ok");
-          return;
-        }
+        target.password = newPass;
+        target.age = parseInt(document.getElementById("editPfAge").value, 10) || 20;
+        target.gender = document.getElementById("editPfGender").value;
+        target.about = document.getElementById("editPfStatus").value.trim() || "ChatZone Member";
+        target.location = document.getElementById("editPfLocation").value.trim();
+        target.email = document.getElementById("editPfEmail").value.trim();
 
-        if (actionType === "report") {
-          const ownerObj = state.users.find(function (u) { return isOwner(u); });
-          if (ownerObj) {
-            ownerObj.inbox = ownerObj.inbox || [];
-            ownerObj.inbox.push({
-              from: "Report System",
-              text: `${current.username} reported user ${target.username}.`
-            });
-            pushUserToFirebase(ownerObj);
-          }
-          saveLocalStateOnly();
-          renderMessagesList();
-          showBoxMsg("profileMsg", `Report sent directly to Owner (${OWNER_USERNAME}).`, "ok");
-        }
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
+        showView("view-profile");
+        showBanner("profileMsg", "Profile updated successfully.", "ok");
+      }
+
+      function toggleInlinePmForm() {
+        const box = document.getElementById("profileInlinePmBox");
+        if (!box) return;
+        box.style.display = box.style.display === "block" ? "none" : "block";
       }
 
       function sendPmToViewedUser() {
         const current = getCurrentUser();
         const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
         if (!current || !target) return;
-        const input = document.getElementById("pmBodyInput");
+        const input = document.getElementById("profilePmText");
         const text = input.value.trim();
         if (!text) return;
+
         target.inbox = target.inbox || [];
         target.inbox.push({ from: current.username, text: text });
         saveLocalStateOnly();
         pushUserToFirebase(target);
         input.value = "";
-        closeSubPanel("pmComposeBox");
-        showBoxMsg("profileMsg", `Private message sent to ${target.username}.`, "ok");
+        document.getElementById("profileInlinePmBox").style.display = "none";
+        showBanner("profileMsg", `Private message sent to ${target.username}.`, "ok");
       }
 
+      function handleProfileFriend() {
+        const current = getCurrentUser();
+        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
+        if (!current || !target) return;
+        current.friends = current.friends || [];
+        if (target.username !== current.username && current.friends.indexOf(target.username) === -1) {
+          current.friends.push(target.username);
+        }
+        saveLocalStateOnly();
+        pushUserToFirebase(current);
+        renderFriendsList();
+        showBanner("profileMsg", `${target.username} added to your friends list.`, "ok");
+      }
+
+      function handleProfileBlock() {
+        const current = getCurrentUser();
+        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
+        if (!current || !target) return;
+        current.blocked = current.blocked || [];
+        if (current.blocked.indexOf(target.username) === -1) {
+          current.blocked.push(target.username);
+        }
+        saveLocalStateOnly();
+        pushUserToFirebase(current);
+        showBanner("profileMsg", `${target.username} has been blocked.`, "ok");
+      }
+
+      function handleProfileReport() {
+        const current = getCurrentUser();
+        const target = state.users.find(function (u) { return u.username === viewedProfileUsername; });
+        if (!current || !target) return;
+
+        const ownerObj = state.users.find(function (u) { return isOwner(u); });
+        if (ownerObj) {
+          ownerObj.inbox = ownerObj.inbox || [];
+          ownerObj.inbox.push({
+            from: "Report Alert",
+            text: `${current.username} reported user ${target.username}.`
+          });
+          pushUserToFirebase(ownerObj);
+        }
+        saveLocalStateOnly();
+        renderMessagesList();
+        showBanner("profileMsg", `Report sent to Owner (${OWNER_USERNAME}).`, "ok");
+      }
+
+      /* Full-page Control Panel (English) */
       function switchCpTab(tabKey) {
         activeCpTab = tabKey;
         ["stats", "roles", "czupdate", "rooms", "users"].forEach(function (k) {
@@ -3217,9 +3234,9 @@
       }
 
       function openControlPanel() {
+        clearAllBanners();
         showView("view-cp");
         switchCpTab(activeCpTab);
-        renderControlPanel();
       }
 
       function renderControlPanel() {
@@ -3364,13 +3381,13 @@
         saveLocalStateOnly();
         pushConfigToFirebase();
         renderAll();
-        showBoxMsg("cpMsg", `Saved powers and styling for ${roleName}.`, "ok");
+        showBanner("cpMsg", `Saved powers and styling for ${roleName}.`, "ok");
       }
 
       function toggleUserVerifiedByOwner(username, checked) {
         const current = getCurrentUser();
         if (!isOwner(current)) {
-          showBoxMsg("cpMsg", "Only Owner can assign Verified Tick.", "error");
+          showBanner("cpMsg", "Only Owner can assign Verified Tick.", "error");
           renderControlPanel();
           return;
         }
@@ -3380,7 +3397,7 @@
         saveLocalStateOnly();
         pushUserToFirebase(target);
         renderAll();
-        showBoxMsg("cpMsg", `Verified tick ${checked ? "granted to" : "removed from"} ${username}.`, "ok");
+        showBanner("cpMsg", `Verified tick ${checked ? "granted to" : "removed from"} ${username}.`, "ok");
       }
 
       function saveCzUpdateText() {
@@ -3388,12 +3405,12 @@
         if (!current) return;
         const allowed = state.czUpdate.allowedUpdaters || [OWNER_USERNAME];
         if (!isOwner(current) && allowed.indexOf(current.username) === -1) {
-          showBoxMsg("cpMsg", "You do not have permission to update CZ Update.", "error");
+          showBanner("cpMsg", "You do not have permission to update CZ Update.", "error");
           return;
         }
         const textVal = document.getElementById("czUpdateInput").value.trim();
         if (!textVal) {
-          showBoxMsg("cpMsg", "CZ Update text cannot be empty.", "error");
+          showBanner("cpMsg", "CZ Update text cannot be empty.", "error");
           return;
         }
         state.czUpdate.text = textVal;
@@ -3401,7 +3418,7 @@
         saveLocalStateOnly();
         pushConfigToFirebase();
         renderAll();
-        showBoxMsg("cpMsg", "CZ Update published to Home.", "ok");
+        showBanner("cpMsg", "CZ Update published to Home.", "ok");
       }
 
       function toggleCzUpdaterPermission(username, allowedFlag) {
@@ -3414,7 +3431,7 @@
         state.czUpdate.allowedUpdaters = list;
         saveLocalStateOnly();
         pushConfigToFirebase();
-        showBoxMsg("cpMsg", `Updated CZ Update permission for ${username}.`, "ok");
+        showBanner("cpMsg", `Updated CZ Update permission for ${username}.`, "ok");
       }
 
       function createChatRoom() {
@@ -3422,7 +3439,7 @@
         const rName = input.value.trim();
         if (!rName) return;
         if (state.rooms[rName]) {
-          showBoxMsg("cpMsg", "Room already exists.", "error");
+          showBanner("cpMsg", "Room already exists.", "error");
           return;
         }
         state.rooms[rName] = [];
@@ -3431,7 +3448,7 @@
         pushConfigToFirebase();
         fbPutNode("rooms/" + encodeFbKey(rName) + "/name", rName);
         renderAll();
-        showBoxMsg("cpMsg", `Room "${rName}" created.`, "ok");
+        showBanner("cpMsg", `Room "${rName}" created.`, "ok");
       }
 
       function renameChatRoom(oldName) {
@@ -3440,7 +3457,7 @@
         const newName = inp.value.trim();
         if (!newName || newName === oldName) return;
         if (state.rooms[newName]) {
-          showBoxMsg("cpMsg", "Target room name already exists.", "error");
+          showBanner("cpMsg", "Target room name already exists.", "error");
           return;
         }
         const msgs = state.rooms[oldName] || [];
@@ -3455,7 +3472,7 @@
           fetch(`${DB_ROOT}/rooms/${encodeFbKey(oldName)}.json`, { method: "DELETE" }).catch(function () {});
         }
         renderAll();
-        showBoxMsg("cpMsg", `Room renamed from "${oldName}" to "${newName}".`, "ok");
+        showBanner("cpMsg", `Room renamed from "${oldName}" to "${newName}".`, "ok");
       }
 
       function clearChatRoom(roomName) {
@@ -3467,7 +3484,7 @@
           fetch(`${DB_ROOT}/rooms/${encodeFbKey(roomName)}/messages.json`, { method: "DELETE" }).catch(function () {});
         }
         renderAll();
-        showBoxMsg("cpMsg", `Cleared messages in "${roomName}".`, "ok");
+        showBanner("cpMsg", `Cleared messages in "${roomName}".`, "ok");
       }
 
       function deleteChatRoom(roomName) {
@@ -3475,7 +3492,6 @@
         delete state.rooms[roomName];
         if (activeRoomName === roomName) {
           activeRoomName = null;
-          closeSubPanel("chatPanel");
         }
         saveLocalStateOnly();
         pushConfigToFirebase();
@@ -3483,7 +3499,7 @@
           fetch(`${DB_ROOT}/rooms/${encodeFbKey(roomName)}.json`, { method: "DELETE" }).catch(function () {});
         }
         renderAll();
-        showBoxMsg("cpMsg", `Deleted room "${roomName}".`, "ok");
+        showBanner("cpMsg", `Deleted room "${roomName}".`, "ok");
       }
 
       function createUserFromCp() {
@@ -3493,15 +3509,15 @@
         const role = document.getElementById("cpNewRole").value;
 
         if (!uname || !pass || pass.length < 4) {
-          showBoxMsg("cpMsg", "Provide username and password (min 4 chars).", "error");
+          showBanner("cpMsg", "Provide username and password (min 4 chars).", "error");
           return;
         }
         if (uname.toLowerCase() === OWNER_USERNAME.toLowerCase()) {
-          showBoxMsg("cpMsg", "Reserved Owner username.", "error");
+          showBanner("cpMsg", "Reserved Owner username.", "error");
           return;
         }
         if (state.users.some(function (u) { return u.username.toLowerCase() === uname.toLowerCase(); })) {
-          showBoxMsg("cpMsg", "Username already exists.", "error");
+          showBanner("cpMsg", "Username already exists.", "error");
           return;
         }
 
@@ -3514,7 +3530,6 @@
           age: 21,
           chatPost: 0,
           location: "India",
-          mobile: "Mobile Web",
           about: "Created in Control Panel",
           role: role,
           verified: false,
@@ -3536,19 +3551,21 @@
         saveLocalStateOnly();
         pushUserToFirebase(createdUser);
         renderAll();
-        showBoxMsg("cpMsg", `User "${uname}" created with role ${role}.`, "ok");
+        showBanner("cpMsg", `User "${uname}" created with role ${role}.`, "ok");
       }
 
       function kickUser(username) {
         const current = getCurrentUser() || state.users[0];
-        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        const roomToUse = Object.keys(state.rooms)[0] || "General";
         applyModerationAction(roomToUse, current, username, "kick", 20, "Kicked by Control Panel");
+        showBanner("cpMsg", `Kicked Out ${username} for 20 minutes.`, "ok");
       }
 
       function toggleBanUser(username) {
         const current = getCurrentUser() || state.users[0];
-        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        const roomToUse = Object.keys(state.rooms)[0] || "General";
         applyModerationAction(roomToUse, current, username, "ban", 0, "Moderated via Control Panel");
+        showBanner("cpMsg", `Updated ban status for ${username}.`, "ok");
       }
 
       function deleteUserAccount(username) {
@@ -3560,7 +3577,7 @@
           fetch(`${DB_ROOT}/users/${encodeFbKey(username.toLowerCase())}.json`, { method: "DELETE" }).catch(function () {});
         }
         renderAll();
-        showBoxMsg("cpMsg", `Deleted user "${username}".`, "ok");
+        showBanner("cpMsg", `Deleted user "${username}".`, "ok");
       }
 
       function updateCountersAndHome() {
@@ -3608,12 +3625,12 @@
         try {
           updateCountersAndHome();
           renderRoomsList();
+          renderOnlineMembers();
           renderFriendsList();
           renderMessagesList();
-          if (document.getElementById("onlinePanel") && document.getElementById("onlinePanel").style.display === "block") {
-            renderOnlineMembers();
-          }
-          if (activeRoomName && state.rooms[activeRoomName]) {
+          renderTeamRolePage();
+
+          if (activeRoomName && state.rooms[activeRoomName] && document.getElementById("view-room").classList.contains("active")) {
             renderRoomView();
           }
           if (viewedProfileUsername && document.getElementById("view-profile").classList.contains("active")) {
@@ -3627,6 +3644,7 @@
 
       // Expose global handlers
       window.handleBrandClick = handleBrandClick;
+      window.goHome = goHome;
       window.openLogin = openLogin;
       window.openPolicy = openPolicy;
       window.openRegister = openRegister;
@@ -3634,14 +3652,14 @@
       window.handleLogin = handleLogin;
       window.handleLogout = handleLogout;
       window.handleRegister = handleRegister;
-      window.showBoxMsg = showBoxMsg;
-      window.closeSubPanel = closeSubPanel;
-      window.toggleOnlinePanel = toggleOnlinePanel;
-      window.toggleFriendsPanel = toggleFriendsPanel;
-      window.toggleMessagesPanel = toggleMessagesPanel;
+      window.showBanner = showBanner;
+      window.openOnlinePage = openOnlinePage;
+      window.openFriendsPage = openFriendsPage;
+      window.openInboxPage = openInboxPage;
+      window.openTeamRolePage = openTeamRolePage;
       window.sendDirectMessageFromInbox = sendDirectMessageFromInbox;
       window.openRoom = openRoom;
-      window.closeRoom = closeRoom;
+      window.closeRoomAndGoHome = closeRoomAndGoHome;
       window.toggleChatSound = toggleChatSound;
       window.toggleAutoRefresh = toggleAutoRefresh;
       window.manualRefreshRoom = manualRefreshRoom;
@@ -3654,15 +3672,19 @@
       window.applyModFromProfile = applyModFromProfile;
       window.deleteRoomMessage = deleteRoomMessage;
       window.sendRoomMessage = sendRoomMessage;
-      window.openTeamRole = openTeamRole;
       window.openOwnProfile = openOwnProfile;
       window.openProfileDetail = openProfileDetail;
-      window.handlePhotoFileChange = handlePhotoFileChange;
-      window.saveProfilePhoto = saveProfilePhoto;
-      window.updateProfilePassword = updateProfilePassword;
-      window.saveProfileDetails = saveProfileDetails;
-      window.handleProfileAction = handleProfileAction;
+      window.triggerPhotoUpload = triggerPhotoUpload;
+      window.handlePhotoSelected = handlePhotoSelected;
+      window.deleteProfilePhoto = deleteProfilePhoto;
+      window.openEditProfilePage = openEditProfilePage;
+      window.backToViewedProfile = backToViewedProfile;
+      window.saveEditedProfile = saveEditedProfile;
+      window.toggleInlinePmForm = toggleInlinePmForm;
       window.sendPmToViewedUser = sendPmToViewedUser;
+      window.handleProfileFriend = handleProfileFriend;
+      window.handleProfileBlock = handleProfileBlock;
+      window.handleProfileReport = handleProfileReport;
       window.switchCpTab = switchCpTab;
       window.openControlPanel = openControlPanel;
       window.loadRoleEditor = loadRoleEditor;
@@ -3687,7 +3709,10 @@
           loadLocalState();
           drawCaptcha();
           updateRoomClockDisplay();
-          showView(state.activeView || (getCurrentUser() ? "view-home" : "view-login"));
+          const initialScreen = state.activeView && state.activeView !== "view-room"
+            ? state.activeView
+            : (getCurrentUser() ? "view-home" : "view-login");
+          showView(initialScreen);
           syncFromFirebase(false);
           startLivePolling();
         } catch (err) {
