@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,6 +35,12 @@
       border-bottom: 1px solid #cccccc;
       padding: 6px 8px;
       text-align: left;
+      transition: margin-top 0.15s ease;
+    }
+
+    /* Push header bar lower down above Home content when Home view is active */
+    body.home-mode .sq-header {
+      margin-top: 34px;
     }
 
     .sq-header-brand {
@@ -303,6 +309,26 @@
       flex: 0 0 12px;
       display: inline-block;
       vertical-align: middle;
+    }
+
+    /* Small 12px green starburst verified tick placed strictly at the end of verified usernames */
+    .verify-star-tick {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      vertical-align: -1px;
+      margin-left: 3px;
+      flex: 0 0 12px;
+    }
+
+    .verified-banner-note {
+      font-size: 11px;
+      font-weight: bold;
+      color: #1b5e20;
+      background: #f1f8e9;
+      border: 1px solid #a5d6a7;
+      padding: 3px 6px;
+      margin-bottom: 4px;
     }
 
     .cz-update-box {
@@ -727,8 +753,7 @@
       <div class="menu-row" onclick="openOwnProfileEditor()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
         <span>
-          <span id="homeUserBadge">ChatZone</span>
-          <span style="color:#2e7d32; font-weight:bold;">✓</span>
+          <span id="homeUserBadge">Chatzone</span>
           <span id="homeRoleLabel" style="color:#666666;">[Owner]</span>
         </span>
       </div>
@@ -739,6 +764,8 @@
           <strong>Edit &amp; Update Profile</strong>
           <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeOwnProfileEditor()">Close</button>
         </div>
+
+        <div id="editVerifiedMsg" class="verified-banner-note">This profile has Chatzone verified!</div>
 
         <div class="cp-inline">
           <img id="editAvatarPreview" class="avatar-img" src="" alt="Profile Photo" />
@@ -787,6 +814,8 @@
           <strong>Profile Details</strong>
           <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeProfileDetail()">Close</button>
         </div>
+
+        <div id="detailVerifiedMsg" class="verified-banner-note">This profile has Chatzone verified!</div>
 
         <div class="cp-inline" style="margin-bottom:4px;">
           <img id="detailAvatarImg" class="avatar-img" src="" alt="Profile Photo" />
@@ -899,70 +928,14 @@
         <div id="messagesListContent" class="chat-log"></div>
       </div>
 
-      <!-- CZ Update Option Trigger -->
-      <div class="menu-row" onclick="toggleCzUpdateEditor()">
-        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#c62828" stroke-width="1.2"/><line x1="3.5" y1="4.5" x2="8.5" y2="4.5" stroke="#c62828" stroke-width="1.1"/><line x1="3.5" y1="7" x2="7" y2="7" stroke="#c62828" stroke-width="1.1"/></svg>
-        <span>CZ Update</span>
-      </div>
-
-      <!-- CZ Update Editor & Owner Permission Panel -->
-      <div id="czUpdateEditorPanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #dddddd; padding-bottom:3px; margin-bottom:4px;">
-          <strong>CZ Update Manager</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="toggleCzUpdateEditor(false)">Close</button>
-        </div>
-
-        <div id="czUpdateAllowedSection" style="display:none;">
-          <label class="field-label" for="czUpdateTextInput">Home Page CZ Update Message:</label>
-          <textarea id="czUpdateTextInput" class="cz-textarea" placeholder="Enter CZ Update announcement..."></textarea>
-          <div>
-            <button type="button" class="btn-sq" onclick="saveCzUpdateMessage()">Publish CZ Update</button>
-          </div>
-        </div>
-
-        <div id="czUpdateRestrictedNotice" class="msg-box error" style="display:none;">
-          Only Owner (ChatZone) or users explicitly granted CZ Update permission by Owner can edit CZ Update.
-        </div>
-
-        <div id="czOwnerPermissionSection" style="display:none; margin-top:6px; border-top:1px dashed #cccccc; padding-top:5px;">
-          <div class="cp-subhead">Owner Authority: Who Can Update CZ Update</div>
-          <div style="font-size:11px; color:#555555; margin-bottom:3px;">
-            As Owner (ChatZone), grant or revoke CZ Update editing permission for roles or specific users:
-          </div>
-
-          <div class="cp-subhead">Allowed Roles:</div>
-          <div class="cp-grid-2">
-            <label class="cp-check"><input type="checkbox" id="czPermRole-Admin" /> Admin</label>
-            <label class="cp-check"><input type="checkbox" id="czPermRole-Super Moderator" /> Super Moderator</label>
-            <label class="cp-check"><input type="checkbox" id="czPermRole-Moderator" /> Moderator</label>
-            <label class="cp-check"><input type="checkbox" id="czPermRole-Staff" /> Staff</label>
-            <label class="cp-check"><input type="checkbox" id="czPermRole-User" /> User</label>
-          </div>
-
-          <div class="cp-subhead">Grant / Revoke Specific User:</div>
-          <div class="cp-inline">
-            <input type="text" id="czPermUserInput" placeholder="Username..." style="width:145px;" />
-            <button type="button" class="btn-sq" style="margin:0;" onclick="grantCzUpdateToUser()">Grant User</button>
-          </div>
-
-          <div id="czAllowedUsersList" class="cp-list">
-            <div class="cp-list-item"><span>No extra users granted yet.</span></div>
-          </div>
-
-          <div>
-            <button type="button" class="btn-sq" onclick="saveCzUpdatePermissions()">Save CZ Update Permissions</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live CZ Update Box Displayed on Home -->
+      <!-- Live CZ Update Box Displayed on Home (updated via Control Panel) -->
       <div class="cz-update-box">
         <div class="cz-update-header">
           <div class="cz-update-title">
             <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#c62828"/><rect x="5.3" y="3" width="1.4" height="3.8" fill="#ffffff"/><circle cx="6" cy="8.5" r="0.8" fill="#ffffff"/></svg>
             <span>CZ Update :</span>
           </div>
-          <span style="font-size:10px; color:#666666;" id="czUpdateMeta">By ChatZone</span>
+          <span style="font-size:10px; color:#666666;" id="czUpdateMeta">By Chatzone</span>
         </div>
         <div id="homeCzUpdateText" class="cz-update-text">No One share Mobile Number and External web site Links 😊</div>
       </div>
@@ -982,6 +955,7 @@
           <button type="button" class="cp-tab-btn" id="tab-styling" onclick="switchCpCategory('styling')">Name Styling</button>
           <button type="button" class="cp-tab-btn" id="tab-rooms" onclick="switchCpCategory('rooms')">Chat Rooms</button>
           <button type="button" class="cp-tab-btn" id="tab-mod" onclick="switchCpCategory('mod')">Moderation &amp; Users</button>
+          <button type="button" class="cp-tab-btn" id="tab-czupdate" onclick="switchCpCategory('czupdate')">CZ Update</button>
         </div>
 
         <!-- 1. Overview & Registrations -->
@@ -1121,6 +1095,68 @@
             <select id="adminDeleteUserSelect" style="width:160px;"></select>
             <button type="button" class="btn-danger-sq" style="margin:0;" onclick="adminDeleteUser()">Delete User</button>
           </div>
+
+          <!-- Owner-only Verified Tick Grant / Revoke -->
+          <div id="ownerVerifySection" style="margin-top:6px; border-top:1px dashed #cccccc; padding-top:5px;">
+            <div class="cp-subhead">Verified Tick Authority (Owner Only)</div>
+            <div id="ownerVerifyOnlyNotice" class="msg-box error" style="display:none;">
+              Only Owner (Chatzone) can grant or revoke the verified tick for users.
+            </div>
+            <div id="ownerVerifyControls">
+              <div class="cp-inline">
+                <input type="text" id="verifyTargetUsername" placeholder="Username..." style="width:145px;" />
+                <button type="button" class="btn-sq" style="margin:0;" onclick="setUserVerifiedStatus(true)">Grant Tick</button>
+                <button type="button" class="btn-danger-sq" style="margin:0;" onclick="setUserVerifiedStatus(false)">Revoke Tick</button>
+              </div>
+              <div id="verifiedUsersManageList" class="cp-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. CZ Update & Updater Permissions inside Control Panel -->
+        <div id="cat-czupdate" class="cp-category">
+          <div class="cp-subhead">CZ Update Announcement</div>
+          <div id="czUpdateAllowedSection" style="display:none;">
+            <label class="field-label" for="czUpdateTextInput">Home Page CZ Update Message:</label>
+            <textarea id="czUpdateTextInput" class="cz-textarea" placeholder="Enter CZ Update announcement..."></textarea>
+            <div>
+              <button type="button" class="btn-sq" onclick="saveCzUpdateMessage()">Publish CZ Update</button>
+            </div>
+          </div>
+
+          <div id="czUpdateRestrictedNotice" class="msg-box error" style="display:none;">
+            Only Owner (Chatzone) or users explicitly granted CZ Update permission by Owner can edit CZ Update.
+          </div>
+
+          <div id="czOwnerPermissionSection" style="display:none; margin-top:6px; border-top:1px dashed #cccccc; padding-top:5px;">
+            <div class="cp-subhead">Owner Authority: Who Can Update CZ Update</div>
+            <div style="font-size:11px; color:#555555; margin-bottom:3px;">
+              As Owner (Chatzone), grant or revoke CZ Update editing permission for roles or specific users:
+            </div>
+
+            <div class="cp-subhead">Allowed Roles:</div>
+            <div class="cp-grid-2">
+              <label class="cp-check"><input type="checkbox" id="czPermRole-Admin" /> Admin</label>
+              <label class="cp-check"><input type="checkbox" id="czPermRole-Super Moderator" /> Super Moderator</label>
+              <label class="cp-check"><input type="checkbox" id="czPermRole-Moderator" /> Moderator</label>
+              <label class="cp-check"><input type="checkbox" id="czPermRole-Staff" /> Staff</label>
+              <label class="cp-check"><input type="checkbox" id="czPermRole-User" /> User</label>
+            </div>
+
+            <div class="cp-subhead">Grant / Revoke Specific User:</div>
+            <div class="cp-inline">
+              <input type="text" id="czPermUserInput" placeholder="Username..." style="width:145px;" />
+              <button type="button" class="btn-sq" style="margin:0;" onclick="grantCzUpdateToUser()">Grant User</button>
+            </div>
+
+            <div id="czAllowedUsersList" class="cp-list">
+              <div class="cp-list-item"><span>No extra users granted yet.</span></div>
+            </div>
+
+            <div>
+              <button type="button" class="btn-sq" onclick="saveCzUpdatePermissions()">Save CZ Update Permissions</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1149,32 +1185,7 @@
 
       <!-- CHATZONE TEAM -->
       <div class="section-title">
-        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#2563eb"/></svg>
-        <span>ChatZone Team</span>
-      </div>
-
-      <div class="team-box">
-        <div class="menu-row" onclick="showInfo('Members directory active.', 'ok', 'homeMsg')">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#0284c7"/><circle cx="7.7" cy="4.8" r="1.8" fill="#0284c7"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#0284c7"/></svg>
-          <span>Members</span>
-        </div>
-        <div class="menu-row" onclick="showInfo('Staffs directory active.', 'ok', 'homeMsg')">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#0d9488"/><circle cx="7.7" cy="4.8" r="1.8" fill="#0d9488"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#0d9488"/></svg>
-          <span>Staffs</span>
-        </div>
-        <div class="menu-row" onclick="openSelectedProfileDetail('ArunRaj')">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#16a34a"/><circle cx="7.7" cy="4.8" r="1.8" fill="#16a34a"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#16a34a"/></svg>
-          <span>Moderator</span>
-        </div>
-        <div class="menu-row" onclick="showInfo('Super Moderator directory active.', 'ok', 'homeMsg')">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#ca8a04"/><circle cx="7.7" cy="4.8" r="1.8" fill="#ca8a04"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#ca8a04"/></svg>
-          <span>Super Moderator</span>
-        </div>
-        <div class="menu-row" onclick="showInfo('Admin directory active.', 'ok', 'homeMsg')">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#dc2626"/><circle cx="7.7" cy="4.8" r="1.8" fill="#dc2626"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#dc2626"/></svg>
-          <span>Admin</span>
-        </div>
-        <div class="menu-row" style="border-bottom:none;" onclick="openSelectedProfileDetail('ChatZone')">
+        <div class="menu-row" style="border-bottom:none;" onclick="openSelectedProfileDetail('Chatzone')">
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#7c3aed"/><circle cx="7.7" cy="4.8" r="1.8" fill="#7c3aed"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#7c3aed"/></svg>
           <span>Owner</span>
         </div>
@@ -1213,9 +1224,10 @@
     );
 
     const OWNER_ACCOUNT = {
-      username: "ChatZone",
+      username: "Chatzone",
       password: "123456",
       role: "Owner",
+      verified: true,
       gender: "Male",
       age: 26,
       chatPost: 142,
@@ -1232,6 +1244,7 @@
         username: "ArunRaj",
         password: "user1234",
         role: "Moderator",
+        verified: true,
         gender: "Male",
         age: 24,
         chatPost: 58,
@@ -1246,6 +1259,7 @@
         username: "DivyaS",
         password: "user1234",
         role: "User",
+        verified: false,
         gender: "Female",
         age: 22,
         chatPost: 31,
@@ -1260,6 +1274,7 @@
         username: "KarthikM",
         password: "user1234",
         role: "Staff",
+        verified: false,
         gender: "Male",
         age: 25,
         chatPost: 74,
@@ -1282,7 +1297,28 @@
         sampleProfiles: SEED_ONLINE_PROFILES.map(p => ({ ...p })),
         users: [],
         friendsByUser: {
-          "ChatZone": ["ArunRaj", "DivyaS", "KarthikM"]
+          "Chatzone": ["ArunRaj", "DivyaS", "KarthikM"]
+        },
+        blockedByUser: {},
+        pmThreads: {},
+        inboxByUser: {
+          "Chatzone": []
+        },
+        bannedUsers: [],
+        kickedUsers: [],
+        czUpdate: {
+          text: "No One share Mobile Number and External web site Links 😊",
+          updatedBy: "Chatzone",
+          allowedRoles: [],
+          allowedUsers: []
+        },
+        rooms: {
+          "Tamil": [],
+          "Telugu": [],
+          "Kannadam": [],
+          "Malayalam": [],
+          "General": [],
+          "Hidden Room": [{ sender: "Chatzone", role: "Owner", verified: true, text: "Owner room ready." }]
         },
         blockedByUser: {},
         pmThreads: {},
@@ -1356,8 +1392,8 @@
       };
     }
 
-    const STORAGE_KEY = "chatzone_app_state_v6";
-    const SESSION_KEY = "chatzone_app_session_v6";
+    const STORAGE_KEY = "chatzone_app_state_v7";
+    const SESSION_KEY = "chatzone_app_session_v7";
     let captchaText = "";
     let currentRoom = null;
     let currentUser = null;
@@ -1465,8 +1501,25 @@
 
     function isOwnerUser(userObj) {
       if (!userObj) return false;
-      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "ChatZone";
+      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "Chatzone";
       return userObj.role === "Owner" || String(userObj.username).toLowerCase() === String(ownerName).toLowerCase();
+    }
+
+    function isUserVerified(username, explicitFlag) {
+      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "Chatzone";
+      if (String(username || "").toLowerCase() === String(ownerName).toLowerCase()) {
+        return true;
+      }
+      const prof = findProfileByUsername(username);
+      if (prof && typeof prof.verified === "boolean") {
+        return prof.verified;
+      }
+      return Boolean(explicitFlag);
+    }
+
+    function getVerifyStarBadgeHtml(username, explicitFlag) {
+      if (!isUserVerified(username, explicitFlag)) return "";
+      return '<svg class="verify-star-tick" viewBox="0 0 16 16" aria-label="Verified"><polygon points="8,0.5 9.9,2.3 12.4,1.9 12.9,4.4 15.2,5.6 14.1,7.9 15.2,10.2 12.9,11.4 12.4,13.9 9.9,13.5 8,15.3 6.1,13.5 3.6,13.9 3.1,11.4 0.8,10.2 1.9,7.9 0.8,5.6 3.1,4.4 3.6,1.9 6.1,2.3" fill="#16a34a"/><polyline points="5,8.2 7.1,10.3 11.2,6.1" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"/></svg>';
     }
 
     function canUserEditCzUpdate(userObj) {
@@ -1484,21 +1537,24 @@
       return Boolean(cfg && cfg.perms && cfg.perms[permKey]);
     }
 
-    function getFormattedUsernameHtml(username, roleName) {
+    function getFormattedUsernameHtml(username, roleName, explicitVerified) {
       const safeName = escapeHtml(username);
-      if (!state.generalPowers.allowFormatting) {
-        return `<span>${safeName}</span>`;
+      let styledName = `<span>${safeName}</span>`;
+      if (state.generalPowers.allowFormatting) {
+        const cfg = state.roleSettings[roleName] || state.roleSettings["User"] || {};
+        const color = cfg.color || "#222222";
+        const weight = cfg.bold ? "bold" : "normal";
+        const deco = cfg.underline ? "underline" : "none";
+        styledName = `<span style="color:${escapeHtml(color)}; font-weight:${weight}; text-decoration:${deco};">${safeName}</span>`;
       }
-      const cfg = state.roleSettings[roleName] || state.roleSettings["User"] || {};
-      const color = cfg.color || "#222222";
-      const weight = cfg.bold ? "bold" : "normal";
-      const deco = cfg.underline ? "underline" : "none";
-      return `<span style="color:${escapeHtml(color)}; font-weight:${weight}; text-decoration:${deco};">${safeName}</span>`;
+      return `${styledName}${getVerifyStarBadgeHtml(username, explicitVerified)}`;
     }
 
     function showView(viewId) {
       const allowed = currentUser ? ["view-home"] : ["view-login", "view-policy", "view-register"];
       const finalView = allowed.includes(viewId) ? viewId : (currentUser ? "view-home" : "view-login");
+
+      document.body.classList.toggle("home-mode", finalView === "view-home");
 
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       const target = document.getElementById(finalView);
@@ -1582,41 +1638,40 @@
         textEl.textContent = state.czUpdate.text || "No One share Mobile Number and External web site Links 😊";
       }
       if (metaEl) {
-        metaEl.textContent = `By ${state.czUpdate.updatedBy || state.ownerProfile.username || "ChatZone"}`;
+        const updater = state.czUpdate.updatedBy || state.ownerProfile.username || "Chatzone";
+        metaEl.innerHTML = `By ${getFormattedUsernameHtml(updater, "Owner", isUserVerified(updater))}`;
       }
     }
 
-    function toggleCzUpdateEditor(forceOpen) {
+    function syncCzUpdateControlPanel() {
       if (!currentUser) return;
-      const panel = document.getElementById("czUpdateEditorPanel");
-      if (!panel) return;
-      const open = typeof forceOpen === "boolean" ? forceOpen : panel.style.display !== "block";
-      panel.style.display = open ? "block" : "none";
+      const canEdit = canUserEditCzUpdate(currentUser);
+      const ownerMode = isOwnerUser(currentUser);
 
-      if (open) {
-        const canEdit = canUserEditCzUpdate(currentUser);
-        const ownerMode = isOwnerUser(currentUser);
+      const allowedSec = document.getElementById("czUpdateAllowedSection");
+      const noticeSec = document.getElementById("czUpdateRestrictedNotice");
+      const permSec = document.getElementById("czOwnerPermissionSection");
 
-        document.getElementById("czUpdateAllowedSection").style.display = canEdit ? "block" : "none";
-        document.getElementById("czUpdateRestrictedNotice").style.display = canEdit ? "none" : "block";
-        document.getElementById("czOwnerPermissionSection").style.display = ownerMode ? "block" : "none";
+      if (allowedSec) allowedSec.style.display = canEdit ? "block" : "none";
+      if (noticeSec) noticeSec.style.display = canEdit ? "none" : "block";
+      if (permSec) permSec.style.display = ownerMode ? "block" : "none";
 
-        if (canEdit) {
-          document.getElementById("czUpdateTextInput").value = state.czUpdate.text || "";
-        }
-        if (ownerMode) {
-          ["Admin", "Super Moderator", "Moderator", "Staff", "User"].forEach(r => {
-            const cb = document.getElementById("czPermRole-" + r);
-            if (cb) cb.checked = (state.czUpdate.allowedRoles || []).includes(r);
-          });
-          renderCzAllowedUsersList();
-        }
+      if (canEdit) {
+        const txt = document.getElementById("czUpdateTextInput");
+        if (txt) txt.value = state.czUpdate.text || "";
+      }
+      if (ownerMode) {
+        ["Admin", "Super Moderator", "Moderator", "Staff", "User"].forEach(r => {
+          const cb = document.getElementById("czPermRole-" + r);
+          if (cb) cb.checked = (state.czUpdate.allowedRoles || []).includes(r);
+        });
+        renderCzAllowedUsersList();
       }
     }
 
     function saveCzUpdateMessage() {
       if (!currentUser || !canUserEditCzUpdate(currentUser)) {
-        showInfo("Only Owner (ChatZone) or authorized users can update CZ Update.", "error", "homeMsg");
+        showInfo("Only Owner (Chatzone) or authorized users can update CZ Update.", "error", "homeMsg");
         return;
       }
       const input = document.getElementById("czUpdateTextInput");
@@ -1717,8 +1772,12 @@
         const welcomeEl = document.getElementById("homeWelcome");
         const badge = document.getElementById("homeUserBadge");
         const roleLbl = document.getElementById("homeRoleLabel");
-        if (welcomeEl) welcomeEl.textContent = "Hi welcome " + currentUser.username;
-        if (badge) badge.innerHTML = getFormattedUsernameHtml(currentUser.username, currentUser.role || "User");
+        if (welcomeEl) {
+          welcomeEl.innerHTML = `Hi welcome ${getFormattedUsernameHtml(currentUser.username, currentUser.role || "User", currentUser.verified)}`;
+        }
+        if (badge) {
+          badge.innerHTML = getFormattedUsernameHtml(currentUser.username, currentUser.role || "User", currentUser.verified);
+        }
         if (roleLbl) roleLbl.textContent = `[${currentUser.role || "User"}]`;
       }
     }
@@ -1766,7 +1825,7 @@
           <div class="menu-row" onclick="openSelectedProfileDetail('${safeUser}')">
             <img class="avatar-thumb" src="${photoSrc}" alt="${safeUser}" />
             <span>
-              ${getFormattedUsernameHtml(u.username, u.role || "User")}
+              ${getFormattedUsernameHtml(u.username, u.role || "User", u.verified)}
               <span style="color:#666666;">[${escapeHtml(u.role || "User")}]</span>
               <span style="color:#444444;">${statusText}</span>
             </span>
@@ -1783,6 +1842,11 @@
       const panel = document.getElementById("ownProfilePanel");
       if (!panel) return;
       panel.style.display = "block";
+
+      const vMsg = document.getElementById("editVerifiedMsg");
+      if (vMsg) {
+        vMsg.style.display = isUserVerified(prof.username, prof.verified) ? "block" : "none";
+      }
 
       document.getElementById("editAvatarPreview").src = pendingUploadedPhoto;
       document.getElementById("editNameInput").value = prof.username || "";
@@ -1888,8 +1952,13 @@
       const prof = findProfileByUsername(username);
       if (!prof) return;
 
+      const vMsg = document.getElementById("detailVerifiedMsg");
+      if (vMsg) {
+        vMsg.style.display = isUserVerified(prof.username, prof.verified) ? "block" : "none";
+      }
+
       document.getElementById("detailAvatarImg").src = prof.photo || DEFAULT_AVATAR;
-      document.getElementById("detailHeaderName").innerHTML = getFormattedUsernameHtml(prof.username, prof.role || "User");
+      document.getElementById("detailHeaderName").innerHTML = getFormattedUsernameHtml(prof.username, prof.role || "User", prof.verified);
       document.getElementById("detailRoleText").textContent = `[${prof.role || "User"}]`;
 
       document.getElementById("profName").textContent = prof.username || "-";
@@ -2048,7 +2117,7 @@
 
     function handleReportUser() {
       if (!currentUser || !selectedProfileUsername) return;
-      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "ChatZone";
+      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "Chatzone";
       const reportText = `Report from ${currentUser.username} against user ${selectedProfileUsername}.`;
 
       if (!Array.isArray(state.inboxByUser[ownerName])) {
@@ -2163,7 +2232,7 @@
     }
 
     function switchCpCategory(catKey) {
-      ["overview", "roles", "styling", "rooms", "mod"].forEach(k => {
+      ["overview", "roles", "styling", "rooms", "mod", "czupdate"].forEach(k => {
         const tab = document.getElementById("tab-" + k);
         const cat = document.getElementById("cat-" + k);
         if (tab) tab.classList.toggle("active", k === catKey);
@@ -2173,8 +2242,75 @@
         loadRoleEditor();
       } else if (catKey === "styling") {
         syncStyleFromRoleSelect();
+      } else if (catKey === "czupdate") {
+        syncCzUpdateControlPanel();
       }
       renderControlPanel();
+    }
+
+    function setUserVerifiedStatus(shouldVerify) {
+      if (!currentUser || !isOwnerUser(currentUser)) {
+        showInfo("Only Owner (Chatzone) can grant or revoke the verified tick.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("verifyTargetUsername");
+      const target = (input.value || "").trim();
+      if (!target) {
+        showInfo("Enter a username to update verified tick status.", "error", "homeMsg");
+        return;
+      }
+      const prof = findProfileByUsername(target);
+      if (!prof) {
+        showInfo(`User "${target}" was not found.`, "error", "homeMsg");
+        return;
+      }
+      if (isOwnerUser(prof)) {
+        prof.verified = true;
+        state.ownerProfile.verified = true;
+      } else {
+        prof.verified = Boolean(shouldVerify);
+      }
+      input.value = "";
+      saveState();
+      renderAll();
+      showInfo(`${shouldVerify ? "Granted" : "Revoked"} verified tick for ${prof.username}.`, "ok", "homeMsg");
+    }
+
+    function renderVerifiedUsersManageList() {
+      const listEl = document.getElementById("verifiedUsersManageList");
+      if (!listEl) return;
+      const all = getAllProfiles();
+      if (all.length === 0) {
+        listEl.innerHTML = `<div class="cp-list-item"><span>No users available.</span></div>`;
+        return;
+      }
+      listEl.innerHTML = all.map(p => {
+        const verifiedNow = isUserVerified(p.username, p.verified);
+        const safeName = escapeHtml(p.username);
+        const isOwnerRow = isOwnerUser(p);
+        const actionBtn = isOwnerRow
+          ? `<span style="color:#2e7d32; font-weight:bold;">Owner Always Verified</span>`
+          : `<button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="quickToggleVerified('${safeName}')">${verifiedNow ? "Revoke Tick" : "Grant Tick"}</button>`;
+        return `
+          <div class="cp-list-item">
+            <span>${getFormattedUsernameHtml(p.username, p.role || "User", verifiedNow)} [${escapeHtml(p.role || "User")}]</span>
+            ${actionBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function quickToggleVerified(username) {
+      if (!currentUser || !isOwnerUser(currentUser)) {
+        showInfo("Only Owner (Chatzone) can grant or revoke the verified tick.", "error", "homeMsg");
+        return;
+      }
+      const prof = findProfileByUsername(username);
+      if (!prof || isOwnerUser(prof)) return;
+      prof.verified = !isUserVerified(prof.username, prof.verified);
+      saveState();
+      renderAll();
+      showInfo(`Updated verified tick for ${prof.username}.`, "ok", "homeMsg");
     }
 
     function renderControlPanel() {
@@ -2201,89 +2337,22 @@
             const timeLabel = u.regDate ? ` | ${escapeHtml(u.regDate)}` : "";
             return `
               <div class="cp-list-item" onclick="openSelectedProfileDetail('${escapeHtml(u.username)}')" style="cursor:pointer;">
-                <span>${getFormattedUsernameHtml(u.username, u.role || "User")} - ${escapeHtml(u.gender || "Male")} [${escapeHtml(u.role || "User")}]${locLabel}${timeLabel}</span>
+                <span>${getFormattedUsernameHtml(u.username, u.role || "User", u.verified)} - ${escapeHtml(u.gender || "Male")} [${escapeHtml(u.role || "User")}]${locLabel}${timeLabel}</span>
               </div>
             `;
           }).join("");
         }
       }
 
-      document.getElementById("gen-allowRegister").checked = Boolean(state.generalPowers.allowRegister);
-      document.getElementById("gen-allowRoomChat").checked = Boolean(state.generalPowers.allowRoomChat);
-      document.getElementById("gen-allowFormatting").checked = Boolean(state.generalPowers.allowFormatting);
-      document.getElementById("gen-enforceBan").checked = Boolean(state.generalPowers.enforceBan);
-
-      const roomSelect = document.getElementById("manageRoomSelect");
-      if (roomSelect) {
-        const currentSelected = roomSelect.value;
-        const names = Object.keys(state.rooms);
-        roomSelect.innerHTML = names.length
-          ? names.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("")
-          : `<option value="">No rooms</option>`;
-        if (currentSelected && names.includes(currentSelected)) {
-          roomSelect.value = currentSelected;
-        }
+      const isOwner = Boolean(currentUser && isOwnerUser(currentUser));
+      const ownerVerifyNotice = document.getElementById("ownerVerifyOnlyNotice");
+      const ownerVerifyControls = document.getElementById("ownerVerifyControls");
+      if (ownerVerifyNotice) ownerVerifyNotice.style.display = isOwner ? "none" : "block";
+      if (ownerVerifyControls) ownerVerifyControls.style.display = isOwner ? "block" : "none";
+      if (isOwner) {
+        renderVerifiedUsersManageList();
       }
-
-      const kickedList = document.getElementById("kickedUsersList");
-      if (kickedList) {
-        kickedList.innerHTML = state.kickedUsers.length === 0
-          ? `<div class="cp-list-item"><span>No kicked out users.</span></div>`
-          : state.kickedUsers.map(kUser => `
-              <div class="cp-list-item">
-                <span>${escapeHtml(kUser)}</span>
-                <button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="unkickUser('${escapeHtml(kUser)}')">Allow Rejoin</button>
-              </div>
-            `).join("");
-      }
-
-      const bannedList = document.getElementById("bannedUsersList");
-      if (bannedList) {
-        bannedList.innerHTML = state.bannedUsers.length === 0
-          ? `<div class="cp-list-item"><span>No banned users.</span></div>`
-          : state.bannedUsers.map(bUser => `
-              <div class="cp-list-item">
-                <span>${escapeHtml(bUser)}</span>
-                <button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="unbanUser('${escapeHtml(bUser)}')">Unban</button>
-              </div>
-            `).join("");
-      }
-
-      const delUserSelect = document.getElementById("adminDeleteUserSelect");
-      if (delUserSelect) {
-        delUserSelect.innerHTML = state.users.length
-          ? state.users.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role || "User")})</option>`).join("")
-          : `<option value="">No registered users</option>`;
-      }
-    }
-
-    function loadRoleEditor() {
-      const sel = document.getElementById("cpRoleSelect");
-      if (!sel) return;
-      const roleName = sel.value;
-      const cfg = state.roleSettings[roleName] || state.roleSettings["User"];
-
-      document.getElementById("perm-chat").checked = Boolean(cfg.perms.chat);
-      document.getElementById("perm-clearRoom").checked = Boolean(cfg.perms.clearRoom);
-      document.getElementById("perm-manageRooms").checked = Boolean(cfg.perms.manageRooms);
-      document.getElementById("perm-kick").checked = Boolean(cfg.perms.kick);
-      document.getElementById("perm-ban").checked = Boolean(cfg.perms.ban);
-      document.getElementById("perm-manageUsers").checked = Boolean(cfg.perms.manageUsers);
-
-      const styleSel = document.getElementById("cpStyleRoleSelect");
-      if (styleSel) styleSel.value = roleName;
-
-      document.getElementById("roleColorPicker").value = cfg.color || "#222222";
-      document.getElementById("roleBoldCheck").checked = Boolean(cfg.bold);
-      document.getElementById("roleUnderlineCheck").checked = Boolean(cfg.underline);
-      updateRoleStylePreview();
-    }
-
-    function syncStyleFromRoleSelect() {
-      const styleSel = document.getElementById("cpStyleRoleSelect");
-      if (!styleSel) return;
-      const roleName = styleSel.value;
-      const cfg = state.roleSettings[roleName] || state.roleSettings["User"];
+      syncCzUpdateControlPanel();
       document.getElementById("roleColorPicker").value = cfg.color || "#222222";
       document.getElementById("roleBoldCheck").checked = Boolean(cfg.bold);
       document.getElementById("roleUnderlineCheck").checked = Boolean(cfg.underline);
@@ -2726,7 +2795,7 @@
       }
 
       if (username.toLowerCase() === state.ownerProfile.username.toLowerCase()) {
-        showInfo("Username 'ChatZone' is reserved for Owner.", "error", "regMsg");
+        showInfo("Username 'Chatzone' is reserved for Owner.", "error", "regMsg");
         return;
       }
 
@@ -2758,6 +2827,7 @@
         mobile,
         about,
         role: "User",
+        verified: false,
         status: about || "New Member",
         regDate: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
         lastSeen: "Just Registered",
@@ -2808,7 +2878,7 @@
       const list = Array.isArray(state.rooms[currentRoom]) ? state.rooms[currentRoom] : [];
       log.innerHTML = list.length
         ? list.map(m => {
-            const senderHtml = getFormattedUsernameHtml(m.sender, m.role || "User");
+            const senderHtml = getFormattedUsernameHtml(m.sender, m.role || "User", m.verified);
             return `<div class="chat-line"><a href="#" onclick="openSelectedProfileDetail('${escapeHtml(m.sender)}'); return false;">${senderHtml}</a>: ${escapeHtml(m.text)}</div>`;
           }).join("")
         : "<div class='chat-line'>No messages yet.</div>";
@@ -2831,6 +2901,7 @@
       state.rooms[currentRoom].push({
         sender: currentUser.username,
         role: currentUser.role || "User",
+        verified: isUserVerified(currentUser.username, currentUser.verified),
         text
       });
 
