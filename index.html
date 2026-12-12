@@ -1,11 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatZone.Mobi - Not Just Chatting!!!</title>
+  <title>ChatZone - Not Just Chatting!!!</title>
   <style>
-    /* Straight square WAP styling: 0px border-radius, no mobile card look, no shadows, compact spacing */
+    /* Straight square mobile WAP/app styling: 0px border-radius, compact spacing, no shadows */
     * {
       box-sizing: border-box;
       border-radius: 0 !important;
@@ -23,6 +24,7 @@
       font-size: 13px;
       line-height: 1.25;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: rgba(46, 125, 50, 0.12);
     }
 
     /* Identical straight square header across all views with no top green strip */
@@ -31,7 +33,7 @@
       background: #ffffff;
       border-top: 1px solid #dddddd;
       border-bottom: 1px solid #cccccc;
-      padding: 5px 8px;
+      padding: 6px 8px;
       text-align: left;
     }
 
@@ -44,14 +46,14 @@
       cursor: pointer;
     }
 
-    /* Straight square footer across all views */
+    /* Identical straight square footer across all views */
     .sq-footer {
       width: 100%;
       background: #f2f2f2;
       border-top: 1px solid #cccccc;
       border-bottom: 1px solid #cccccc;
       padding: 6px 8px;
-      margin-top: 8px;
+      margin-top: 10px;
       text-align: left;
       font-size: 12px;
       color: #444444;
@@ -62,13 +64,17 @@
       font-weight: bold;
     }
 
+    /* Mobile-friendly content column */
     .page-body {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
       padding: 6px 8px;
     }
 
     #view-login.active {
-      padding-top: 24px;
-      padding-bottom: 16px;
+      padding-top: 18px;
+      padding-bottom: 14px;
     }
 
     .view {
@@ -116,7 +122,7 @@
     .section-title {
       font-size: 13px;
       font-weight: bold;
-      margin: 6px 0 3px 0;
+      margin: 7px 0 3px 0;
       color: #222222;
       display: flex;
       align-items: center;
@@ -125,7 +131,7 @@
 
     .field-label {
       display: block;
-      margin: 3px 0 2px 0;
+      margin: 4px 0 2px 0;
       font-size: 12px;
       color: #222222;
     }
@@ -134,20 +140,28 @@
     input[type="password"],
     input[type="number"],
     input[type="file"],
-    select {
-      width: 220px;
-      max-width: 100%;
-      padding: 3px 5px;
+    select,
+    textarea.cz-textarea {
+      width: 100%;
+      max-width: 320px;
+      padding: 4px 6px;
       border: 1px solid #888888;
       background: #ffffff;
       color: #111111;
       font-size: 12px;
-      line-height: 1.2;
+      line-height: 1.25;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    textarea.cz-textarea {
+      max-width: 100%;
+      min-height: 48px;
+      resize: vertical;
     }
 
     input[type="color"] {
       width: 32px;
-      height: 20px;
+      height: 22px;
       padding: 0;
       border: 1px solid #888888;
       background: #ffffff;
@@ -155,20 +169,26 @@
       vertical-align: middle;
     }
 
+    .dob-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .dob-row input {
-      width: 46px;
+      width: 48px;
       text-align: center;
-      display: inline-block;
     }
 
     .btn-sq {
-      padding: 3px 8px;
+      padding: 4px 9px;
       border: 1px solid #666666;
       background: #e6e6e6;
       color: #111111;
       font-size: 12px;
       cursor: pointer;
       margin-top: 3px;
+      min-height: 26px;
     }
 
     .btn-sq:hover {
@@ -176,24 +196,26 @@
     }
 
     .btn-danger-sq {
-      padding: 3px 8px;
+      padding: 4px 9px;
       border: 1px solid #8e1c1c;
       background: #c62828;
       color: #ffffff;
       font-size: 12px;
       cursor: pointer;
       margin-top: 3px;
+      min-height: 26px;
     }
 
     .btn-logout {
-      padding: 4px 10px;
+      padding: 5px 12px;
       border: 1px solid #8e1c1c;
       background: #c62828;
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
-      margin: 6px 0 2px 0;
+      margin: 7px 0 2px 0;
+      min-height: 28px;
     }
 
     .link-stack a,
@@ -206,7 +228,7 @@
     .link-btn {
       background: none;
       border: none;
-      padding: 0;
+      padding: 2px 0;
       color: #1a4fa3;
       font-size: 12px;
       text-align: left;
@@ -232,8 +254,7 @@
       color: #c62828;
       font-size: 12px;
       margin: 2px 0;
-      white-space: nowrap;
-      overflow-x: auto;
+      word-break: break-word;
     }
 
     .captcha-box {
@@ -252,24 +273,30 @@
       color: #2e7d32;
       font-weight: bold;
       font-size: 13px;
-      margin: 3px 0;
+      margin: 3px 0 4px 0;
     }
 
     .menu-row {
-      padding: 3px 2px;
+      padding: 5px 4px;
       border-bottom: 1px solid #eeeeee;
       font-size: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      min-height: 26px;
     }
 
     .menu-row:hover {
       background: #fafafa;
     }
 
-    /* 12px inline SVG icon rule */
+    .msg-count-red {
+      color: #c62828;
+      font-weight: bold;
+    }
+
+    /* 12px inline SVG icon sizing */
     .mini-ico {
       width: 12px;
       height: 12px;
@@ -281,18 +308,30 @@
     .cz-update-box {
       border: 1px solid #e5b8b8;
       background: #fffafa;
-      padding: 4px 6px;
-      margin: 5px 0;
+      padding: 5px 7px;
+      margin: 6px 0;
       font-size: 12px;
+    }
+
+    .cz-update-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     .cz-update-title {
       color: #c62828;
       font-weight: bold;
-      margin-bottom: 2px;
       display: flex;
       align-items: center;
       gap: 4px;
+    }
+
+    .cz-update-text {
+      color: #222222;
+      word-break: break-word;
     }
 
     .team-box {
@@ -308,6 +347,7 @@
       background: #f9f9f9;
       font-size: 12px;
       display: none;
+      word-break: break-word;
     }
 
     .msg-box.error {
@@ -327,13 +367,13 @@
     .sub-box {
       border: 1px solid #cccccc;
       background: #fafafa;
-      padding: 5px 6px;
+      padding: 6px;
       margin: 5px 0;
       display: none;
     }
 
     .chat-log {
-      max-height: 135px;
+      max-height: 140px;
       overflow-y: auto;
       background: #ffffff;
       border: 1px solid #dddddd;
@@ -346,6 +386,7 @@
       margin: 2px 0;
       border-bottom: 1px dotted #eeeeee;
       padding-bottom: 2px;
+      word-break: break-word;
     }
 
     .chat-send-row {
@@ -356,6 +397,7 @@
 
     .chat-send-row input {
       flex: 1;
+      max-width: none;
       width: auto;
     }
 
@@ -364,11 +406,11 @@
       display: flex;
       flex-wrap: wrap;
       gap: 3px;
-      margin: 4px 0;
+      margin: 5px 0;
     }
 
     .cp-tab-btn {
-      padding: 2px 6px;
+      padding: 3px 6px;
       border: 1px solid #777777;
       background: #e9e9e9;
       color: #222222;
@@ -387,7 +429,7 @@
       display: none;
       border: 1px solid #dddddd;
       background: #ffffff;
-      padding: 5px 6px;
+      padding: 6px;
       margin: 4px 0;
       font-size: 12px;
     }
@@ -399,21 +441,25 @@
     .cp-subhead {
       font-weight: bold;
       color: #1c54b2;
-      margin: 4px 0 2px 0;
+      margin: 5px 0 2px 0;
       font-size: 12px;
+    }
+
+    .cp-subhead:first-child {
+      margin-top: 0;
     }
 
     .cp-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2px 8px;
+      gap: 3px 8px;
       margin: 3px 0;
     }
 
     .cp-check {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       font-size: 11px;
       cursor: pointer;
     }
@@ -427,11 +473,11 @@
     }
 
     .cp-list {
-      max-height: 105px;
+      max-height: 110px;
       overflow-y: auto;
       border: 1px solid #e0e0e0;
       background: #fcfcfc;
-      padding: 3px 4px;
+      padding: 3px 5px;
       margin-top: 3px;
       font-size: 11px;
     }
@@ -451,8 +497,8 @@
 
     /* Profile photos & detail table */
     .avatar-img {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       object-fit: cover;
       border: 1px solid #888888;
       background: #f0f0f0;
@@ -461,47 +507,49 @@
     }
 
     .avatar-thumb {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       object-fit: cover;
       border: 1px solid #888888;
       background: #f0f0f0;
-      flex: 0 0 20px;
+      flex: 0 0 22px;
     }
 
     .profile-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 4px 0 6px 0;
+      margin: 5px 0 6px 0;
       font-size: 12px;
       background: #ffffff;
     }
 
     .profile-table td {
       border: 1px solid #e0e0e0;
-      padding: 3px 5px;
+      padding: 4px 6px;
       vertical-align: middle;
+      word-break: break-word;
     }
 
     .profile-table td.lbl {
-      width: 118px;
+      width: 120px;
       font-weight: bold;
       background: #f8f8f8;
       color: #333333;
     }
 
-    /* Four equal-sized action buttons */
+    /* Four equal-sized action buttons: identical width, height, padding, and alignment */
     .four-btn-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
+      gap: 6px;
       margin: 6px 0;
     }
 
     .eq-action-btn {
       width: 100%;
-      height: 30px;
-      padding: 0 6px;
+      height: 32px;
+      padding: 0 8px;
+      margin: 0;
       border: 1px solid #666666;
       background: #e6e6e6;
       color: #111111;
@@ -532,17 +580,17 @@
 
   <!-- Identical Straight Square Header Across All Views -->
   <header class="sq-header">
-    <a href="#" class="sq-header-brand" onclick="goTopView(); return false;">ChatZone.Mobi</a>
+    <a href="#" class="sq-header-brand" onclick="goTopView(); return false;">ChatZone</a>
   </header>
 
   <main class="page-body">
 
     <!-- 1. LOGIN VIEW -->
     <section id="view-login" class="view">
-      <div class="login-logo">ChatZone.Mobi</div>
+      <div class="login-logo">ChatZone</div>
       <div class="login-tagline">Not Just Chatting!!!</div>
 
-      <p>Welcome to ChatZone.Mobi</p>
+      <p>Welcome to ChatZone</p>
       <p>You can chat &amp; friend with new people here!</p>
       <p>Registration is free!</p>
       <p><a href="#" onclick="openPolicy(); return false;">Click Here to get registered!</a></p>
@@ -563,7 +611,7 @@
       </form>
 
       <div class="link-stack" style="margin-top: 6px;">
-        <button type="button" class="link-btn" onclick="showInfo('Owner ID: Chatzone / Password: 123456 or register a new account.', 'ok', 'loginMsg')">Forgot Password?</button>
+        <button type="button" class="link-btn" onclick="showInfo('Owner ID: ChatZone / Password: 123456 or register a new account.', 'ok', 'loginMsg')">Forgot Password?</button>
         <button type="button" class="link-btn" onclick="verifyAccountNotice()">Verify an account!</button>
       </div>
 
@@ -588,10 +636,10 @@
         <li>No Meaningless Posts</li>
         <li>Obey ChatZone Staffs &amp; Senior Members</li>
       </ul>
-      <div class="warn-red">Nothing will be considered for accounts deleted/banned for violation of our Terms of Service o</div>
-      <div class="warn-red">Users who gets permanently banned will have no more access to our ChatZone</div>
+      <div class="warn-red">Nothing will be considered for accounts deleted/banned for violation of our Terms of Service.</div>
+      <div class="warn-red">Users who get permanently banned will have no more access to our ChatZone.</div>
 
-      <div class="link-stack" style="margin-top: 5px;">
+      <div class="link-stack" style="margin-top: 6px;">
         <a href="#" onclick="showView('view-register'); return false;">I Agree</a>
         <a href="#" onclick="showView('view-login'); return false;">Decline</a>
       </div>
@@ -630,10 +678,10 @@
         </div>
 
         <label class="field-label" for="regLocation">Location:</label>
-        <input type="text" id="regLocation" value="San Francisco, US" />
+        <input type="text" id="regLocation" value="Chennai, IN" />
 
         <label class="field-label" for="regMobile">Mobile:</label>
-        <input type="text" id="regMobile" value="Mozilla" />
+        <input type="text" id="regMobile" value="Mobile Web" />
 
         <label class="field-label" for="regAbout">About Me:</label>
         <input type="text" id="regAbout" />
@@ -658,7 +706,7 @@
 
     <!-- 4. HOME VIEW -->
     <section id="view-home" class="view">
-      <div id="homeWelcome" class="welcome-green">Hi welcome Chatzone</div>
+      <div id="homeWelcome" class="welcome-green">Hi welcome ChatZone</div>
 
       <!-- Online list toggle -->
       <div class="menu-row" onclick="toggleOnlineList()">
@@ -679,7 +727,7 @@
       <div class="menu-row" onclick="openOwnProfileEditor()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
         <span>
-          <span id="homeUserBadge">Chatzone</span>
+          <span id="homeUserBadge">ChatZone</span>
           <span style="color:#2e7d32; font-weight:bold;">✓</span>
           <span id="homeRoleLabel" style="color:#666666;">[Owner]</span>
         </span>
@@ -759,7 +807,7 @@
               <td>
                 <div id="profPasswordDisplay" style="margin-bottom:2px;">••••••</div>
                 <div id="profPasswordUpdateRow" class="cp-inline" style="display:none;">
-                  <input type="password" id="profQuickPasswordInput" placeholder="New password" style="width:120px;" />
+                  <input type="password" id="profQuickPasswordInput" placeholder="New password" style="width:130px; max-width:100%;" />
                   <button type="button" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="quickUpdateProfilePassword()">Update</button>
                 </div>
               </td>
@@ -837,10 +885,10 @@
         <div id="friendsListContent"></div>
       </div>
 
-      <!-- Message Trigger -->
+      <!-- Message Trigger (count in RED) -->
       <div class="menu-row" onclick="toggleMessagesBox()">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2.2" width="9.6" height="7.6" fill="#ffffff" stroke="#e11d48" stroke-width="1.2"/><polyline points="1.6,2.6 6,6.4 10.4,2.6" fill="none" stroke="#e11d48" stroke-width="1.2"/></svg>
-        <span>Message (<span id="myMessagesCount">0</span>)</span>
+        <span>Message (<span id="myMessagesCount" class="msg-count-red">0</span>)</span>
       </div>
 
       <div id="messagesBox" class="sub-box">
@@ -851,13 +899,72 @@
         <div id="messagesListContent" class="chat-log"></div>
       </div>
 
-      <!-- CZ Update Box -->
-      <div class="cz-update-box">
-        <div class="cz-update-title">
-          <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#c62828"/><rect x="5.3" y="3" width="1.4" height="3.8" fill="#ffffff"/><circle cx="6" cy="8.5" r="0.8" fill="#ffffff"/></svg>
-          <span>CZ Update :</span>
+      <!-- CZ Update Option Trigger -->
+      <div class="menu-row" onclick="toggleCzUpdateEditor()">
+        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#c62828" stroke-width="1.2"/><line x1="3.5" y1="4.5" x2="8.5" y2="4.5" stroke="#c62828" stroke-width="1.1"/><line x1="3.5" y1="7" x2="7" y2="7" stroke="#c62828" stroke-width="1.1"/></svg>
+        <span>CZ Update</span>
+      </div>
+
+      <!-- CZ Update Editor & Owner Permission Panel -->
+      <div id="czUpdateEditorPanel" class="sub-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #dddddd; padding-bottom:3px; margin-bottom:4px;">
+          <strong>CZ Update Manager</strong>
+          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="toggleCzUpdateEditor(false)">Close</button>
         </div>
-        <div>No One share Mobile Number and External web site Links 😊</div>
+
+        <div id="czUpdateAllowedSection" style="display:none;">
+          <label class="field-label" for="czUpdateTextInput">Home Page CZ Update Message:</label>
+          <textarea id="czUpdateTextInput" class="cz-textarea" placeholder="Enter CZ Update announcement..."></textarea>
+          <div>
+            <button type="button" class="btn-sq" onclick="saveCzUpdateMessage()">Publish CZ Update</button>
+          </div>
+        </div>
+
+        <div id="czUpdateRestrictedNotice" class="msg-box error" style="display:none;">
+          Only Owner (ChatZone) or users explicitly granted CZ Update permission by Owner can edit CZ Update.
+        </div>
+
+        <div id="czOwnerPermissionSection" style="display:none; margin-top:6px; border-top:1px dashed #cccccc; padding-top:5px;">
+          <div class="cp-subhead">Owner Authority: Who Can Update CZ Update</div>
+          <div style="font-size:11px; color:#555555; margin-bottom:3px;">
+            As Owner (ChatZone), grant or revoke CZ Update editing permission for roles or specific users:
+          </div>
+
+          <div class="cp-subhead">Allowed Roles:</div>
+          <div class="cp-grid-2">
+            <label class="cp-check"><input type="checkbox" id="czPermRole-Admin" /> Admin</label>
+            <label class="cp-check"><input type="checkbox" id="czPermRole-Super Moderator" /> Super Moderator</label>
+            <label class="cp-check"><input type="checkbox" id="czPermRole-Moderator" /> Moderator</label>
+            <label class="cp-check"><input type="checkbox" id="czPermRole-Staff" /> Staff</label>
+            <label class="cp-check"><input type="checkbox" id="czPermRole-User" /> User</label>
+          </div>
+
+          <div class="cp-subhead">Grant / Revoke Specific User:</div>
+          <div class="cp-inline">
+            <input type="text" id="czPermUserInput" placeholder="Username..." style="width:145px;" />
+            <button type="button" class="btn-sq" style="margin:0;" onclick="grantCzUpdateToUser()">Grant User</button>
+          </div>
+
+          <div id="czAllowedUsersList" class="cp-list">
+            <div class="cp-list-item"><span>No extra users granted yet.</span></div>
+          </div>
+
+          <div>
+            <button type="button" class="btn-sq" onclick="saveCzUpdatePermissions()">Save CZ Update Permissions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live CZ Update Box Displayed on Home -->
+      <div class="cz-update-box">
+        <div class="cz-update-header">
+          <div class="cz-update-title">
+            <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#c62828"/><rect x="5.3" y="3" width="1.4" height="3.8" fill="#ffffff"/><circle cx="6" cy="8.5" r="0.8" fill="#ffffff"/></svg>
+            <span>CZ Update :</span>
+          </div>
+          <span style="font-size:10px; color:#666666;" id="czUpdateMeta">By ChatZone</span>
+        </div>
+        <div id="homeCzUpdateText" class="cz-update-text">No One share Mobile Number and External web site Links 😊</div>
       </div>
 
       <div id="homeMsg" class="msg-box"></div>
@@ -954,14 +1061,14 @@
         <div id="cat-rooms" class="cp-category">
           <div class="cp-subhead">Create Chat Room</div>
           <div class="cp-inline">
-            <input type="text" id="newRoomNameInput" placeholder="New room name..." style="width:140px;" />
+            <input type="text" id="newRoomNameInput" placeholder="New room name..." style="width:145px;" />
             <button type="button" class="btn-sq" style="margin:0;" onclick="createChatRoom()">Create Room</button>
           </div>
 
           <div class="cp-subhead">Update or Delete Chat Room</div>
           <div class="cp-inline">
-            <select id="manageRoomSelect" style="width:120px;"></select>
-            <input type="text" id="renameRoomInput" placeholder="Rename to..." style="width:105px;" />
+            <select id="manageRoomSelect" style="width:125px;"></select>
+            <input type="text" id="renameRoomInput" placeholder="Rename to..." style="width:110px;" />
             <button type="button" class="btn-sq" style="margin:0;" onclick="renameChatRoom()">Update</button>
           </div>
 
@@ -975,7 +1082,7 @@
         <div id="cat-mod" class="cp-category">
           <div class="cp-subhead">Kick Out &amp; Ban User</div>
           <div class="cp-inline">
-            <input type="text" id="modTargetUsername" placeholder="Target username..." style="width:135px;" />
+            <input type="text" id="modTargetUsername" placeholder="Target username..." style="width:140px;" />
             <button type="button" class="btn-sq" style="margin:0;" onclick="kickOutUser()">Kick Out</button>
             <button type="button" class="btn-danger-sq" style="margin:0;" onclick="banUser()">Ban User</button>
           </div>
@@ -992,9 +1099,9 @@
 
           <div class="cp-subhead">Create User</div>
           <div class="cp-inline">
-            <input type="text" id="adminCreateUsername" placeholder="Username" style="width:88px;" />
-            <input type="password" id="adminCreatePassword" placeholder="Password" style="width:78px;" />
-            <select id="adminCreateGender" style="width:70px;">
+            <input type="text" id="adminCreateUsername" placeholder="Username" style="width:92px;" />
+            <input type="password" id="adminCreatePassword" placeholder="Password" style="width:82px;" />
+            <select id="adminCreateGender" style="width:74px;">
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
@@ -1011,7 +1118,7 @@
 
           <div class="cp-subhead">Delete User</div>
           <div class="cp-inline">
-            <select id="adminDeleteUserSelect" style="width:155px;"></select>
+            <select id="adminDeleteUserSelect" style="width:160px;"></select>
             <button type="button" class="btn-danger-sq" style="margin:0;" onclick="adminDeleteUser()">Delete User</button>
           </div>
         </div>
@@ -1043,7 +1150,7 @@
       <!-- CHATZONE TEAM -->
       <div class="section-title">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#2563eb"/></svg>
-        <span>Chatzone Team</span>
+        <span>ChatZone Team</span>
       </div>
 
       <div class="team-box">
@@ -1067,7 +1174,7 @@
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#dc2626"/><circle cx="7.7" cy="4.8" r="1.8" fill="#dc2626"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#dc2626"/></svg>
           <span>Admin</span>
         </div>
-        <div class="menu-row" style="border-bottom:none;" onclick="openSelectedProfileDetail('Chatzone')">
+        <div class="menu-row" style="border-bottom:none;" onclick="openSelectedProfileDetail('ChatZone')">
           <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="4.3" cy="4.8" r="1.8" fill="#7c3aed"/><circle cx="7.7" cy="4.8" r="1.8" fill="#7c3aed"/><path d="M1.8 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3M5.2 9.8c0-1.4 1.1-2.3 2.5-2.3s2.5.9 2.5 2.3" fill="#7c3aed"/></svg>
           <span>Owner</span>
         </div>
@@ -1098,22 +1205,22 @@
     };
 
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54">' +
-      '<rect width="54" height="54" fill="#e9eef5"/>' +
-      '<circle cx="27" cy="20" r="9.5" fill="#78909c"/>' +
-      '<path d="M10.5 47c0-8.6 7.4-14.5 16.5-14.5s16.5 5.9 16.5 14.5" fill="#78909c"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">' +
+      '<rect width="56" height="56" fill="#e9eef5"/>' +
+      '<circle cx="28" cy="21" r="9.5" fill="#78909c"/>' +
+      '<path d="M11 49c0-8.8 7.6-14.8 17-14.8s17 6 17 14.8" fill="#78909c"/>' +
       '</svg>'
     );
 
     const OWNER_ACCOUNT = {
-      username: "Chatzone",
+      username: "ChatZone",
       password: "123456",
       role: "Owner",
       gender: "Male",
       age: 26,
       chatPost: 142,
-      location: "San Francisco, US",
-      email: "owner@chatzone.mobi",
+      location: "Chennai, IN",
+      email: "owner@chatzone.app",
       status: "Online - ChatZone Owner",
       regDate: "01-01-2015",
       lastSeen: "Online Now",
@@ -1129,7 +1236,7 @@
         age: 24,
         chatPost: 58,
         location: "Chennai, IN",
-        email: "arun@chatzone.mobi",
+        email: "arun@chatzone.app",
         status: "Chatting in Tamil",
         regDate: "14-05-2022",
         lastSeen: "Online Now",
@@ -1143,7 +1250,7 @@
         age: 22,
         chatPost: 31,
         location: "Coimbatore, IN",
-        email: "divya@chatzone.mobi",
+        email: "divya@chatzone.app",
         status: "Listening to music",
         regDate: "22-09-2023",
         lastSeen: "Online Now",
@@ -1157,7 +1264,7 @@
         age: 25,
         chatPost: 74,
         location: "Madurai, IN",
-        email: "karthik@chatzone.mobi",
+        email: "karthik@chatzone.app",
         status: "Helping members",
         regDate: "08-03-2021",
         lastSeen: "Online Now",
@@ -1175,22 +1282,28 @@
         sampleProfiles: SEED_ONLINE_PROFILES.map(p => ({ ...p })),
         users: [],
         friendsByUser: {
-          "Chatzone": ["ArunRaj", "DivyaS", "KarthikM"]
+          "ChatZone": ["ArunRaj", "DivyaS", "KarthikM"]
         },
         blockedByUser: {},
         pmThreads: {},
         inboxByUser: {
-          "Chatzone": []
+          "ChatZone": []
         },
         bannedUsers: [],
         kickedUsers: [],
+        czUpdate: {
+          text: "No One share Mobile Number and External web site Links 😊",
+          updatedBy: "ChatZone",
+          allowedRoles: [],
+          allowedUsers: []
+        },
         rooms: {
           "Tamil": [],
           "Telugu": [],
           "Kannadam": [],
           "Malayalam": [],
           "General": [],
-          "Hidden Room": [{ sender: "Chatzone", role: "Owner", text: "Owner room ready." }]
+          "Hidden Room": [{ sender: "ChatZone", role: "Owner", text: "Owner room ready." }]
         },
         roleSettings: {
           "Owner": {
@@ -1243,12 +1356,27 @@
       };
     }
 
-    const STORAGE_KEY = "chatzone_mobi_state_v5";
+    const STORAGE_KEY = "chatzone_app_state_v6";
+    const SESSION_KEY = "chatzone_app_session_v6";
     let captchaText = "";
     let currentRoom = null;
     let currentUser = null;
     let selectedProfileUsername = null;
     let pendingUploadedPhoto = null;
+
+    function readSessionStorage() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function writeSessionStorage(sessionObj) {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+      } catch (e) {}
+    }
 
     function loadState() {
       const defaults = getDefaultState();
@@ -1256,10 +1384,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const mergedOwner = { ...defaults.ownerProfile, ...(parsed.ownerProfile || {}) };
+          if (!mergedOwner.username || mergedOwner.username.toLowerCase() === "chatzone.mobi") {
+            mergedOwner.username = "ChatZone";
+          }
+          const sess = readSessionStorage() || parsed.session || defaults.session;
           return {
             ...defaults,
             ...parsed,
-            ownerProfile: { ...defaults.ownerProfile, ...(parsed.ownerProfile || {}) },
+            ownerProfile: mergedOwner,
             sampleProfiles: Array.isArray(parsed.sampleProfiles) && parsed.sampleProfiles.length
               ? parsed.sampleProfiles
               : defaults.sampleProfiles,
@@ -1278,10 +1411,11 @@
               : defaults.inboxByUser,
             bannedUsers: Array.isArray(parsed.bannedUsers) ? parsed.bannedUsers : [],
             kickedUsers: Array.isArray(parsed.kickedUsers) ? parsed.kickedUsers : [],
+            czUpdate: { ...defaults.czUpdate, ...(parsed.czUpdate || {}) },
             rooms: parsed.rooms && typeof parsed.rooms === "object" ? parsed.rooms : defaults.rooms,
             roleSettings: { ...defaults.roleSettings, ...(parsed.roleSettings || {}) },
             generalPowers: { ...defaults.generalPowers, ...(parsed.generalPowers || {}) },
-            session: { ...defaults.session, ...(parsed.session || {}) }
+            session: { ...defaults.session, ...(sess || {}) }
           };
         }
       } catch (e) {}
@@ -1294,6 +1428,9 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      if (state.session) {
+        writeSessionStorage(state.session);
+      }
       syncFirebase("chatzoneState", state);
     }
 
@@ -1324,6 +1461,21 @@
       if (!username) return null;
       const target = String(username).toLowerCase();
       return getAllProfiles().find(p => p.username.toLowerCase() === target) || null;
+    }
+
+    function isOwnerUser(userObj) {
+      if (!userObj) return false;
+      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "ChatZone";
+      return userObj.role === "Owner" || String(userObj.username).toLowerCase() === String(ownerName).toLowerCase();
+    }
+
+    function canUserEditCzUpdate(userObj) {
+      if (!userObj) return false;
+      if (isOwnerUser(userObj)) return true;
+      const allowedRoles = Array.isArray(state.czUpdate.allowedRoles) ? state.czUpdate.allowedRoles : [];
+      if (allowedRoles.includes(userObj.role)) return true;
+      const allowedUsers = Array.isArray(state.czUpdate.allowedUsers) ? state.czUpdate.allowedUsers : [];
+      return allowedUsers.some(u => String(u).toLowerCase() === String(userObj.username).toLowerCase());
     }
 
     function hasRolePermission(roleName, permKey) {
@@ -1409,6 +1561,7 @@
 
     function renderAll() {
       updateStats();
+      renderCzUpdateBanner();
       renderRoomsList();
       renderOnlineList();
       renderFriendsList();
@@ -1420,6 +1573,128 @@
       if (selectedProfileUsername) {
         renderProfileDetail(selectedProfileUsername);
       }
+    }
+
+    function renderCzUpdateBanner() {
+      const textEl = document.getElementById("homeCzUpdateText");
+      const metaEl = document.getElementById("czUpdateMeta");
+      if (textEl) {
+        textEl.textContent = state.czUpdate.text || "No One share Mobile Number and External web site Links 😊";
+      }
+      if (metaEl) {
+        metaEl.textContent = `By ${state.czUpdate.updatedBy || state.ownerProfile.username || "ChatZone"}`;
+      }
+    }
+
+    function toggleCzUpdateEditor(forceOpen) {
+      if (!currentUser) return;
+      const panel = document.getElementById("czUpdateEditorPanel");
+      if (!panel) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : panel.style.display !== "block";
+      panel.style.display = open ? "block" : "none";
+
+      if (open) {
+        const canEdit = canUserEditCzUpdate(currentUser);
+        const ownerMode = isOwnerUser(currentUser);
+
+        document.getElementById("czUpdateAllowedSection").style.display = canEdit ? "block" : "none";
+        document.getElementById("czUpdateRestrictedNotice").style.display = canEdit ? "none" : "block";
+        document.getElementById("czOwnerPermissionSection").style.display = ownerMode ? "block" : "none";
+
+        if (canEdit) {
+          document.getElementById("czUpdateTextInput").value = state.czUpdate.text || "";
+        }
+        if (ownerMode) {
+          ["Admin", "Super Moderator", "Moderator", "Staff", "User"].forEach(r => {
+            const cb = document.getElementById("czPermRole-" + r);
+            if (cb) cb.checked = (state.czUpdate.allowedRoles || []).includes(r);
+          });
+          renderCzAllowedUsersList();
+        }
+      }
+    }
+
+    function saveCzUpdateMessage() {
+      if (!currentUser || !canUserEditCzUpdate(currentUser)) {
+        showInfo("Only Owner (ChatZone) or authorized users can update CZ Update.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("czUpdateTextInput");
+      const val = (input.value || "").trim();
+      if (!val) {
+        showInfo("CZ Update message cannot be empty.", "error", "homeMsg");
+        return;
+      }
+      state.czUpdate.text = val;
+      state.czUpdate.updatedBy = currentUser.username;
+      saveState();
+      renderCzUpdateBanner();
+      showInfo("CZ Update published to Home page.", "ok", "homeMsg");
+    }
+
+    function grantCzUpdateToUser() {
+      if (!currentUser || !isOwnerUser(currentUser)) {
+        showInfo("Only Owner can grant CZ Update permissions.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("czPermUserInput");
+      const uname = (input.value || "").trim();
+      if (!uname) {
+        showInfo("Enter a username to grant CZ Update permission.", "error", "homeMsg");
+        return;
+      }
+      if (!Array.isArray(state.czUpdate.allowedUsers)) state.czUpdate.allowedUsers = [];
+      if (!state.czUpdate.allowedUsers.some(u => u.toLowerCase() === uname.toLowerCase())) {
+        state.czUpdate.allowedUsers.push(uname);
+      }
+      input.value = "";
+      saveState();
+      renderCzAllowedUsersList();
+      showInfo(`Granted CZ Update permission to ${uname}.`, "ok", "homeMsg");
+    }
+
+    function revokeCzUpdateUser(uname) {
+      if (!currentUser || !isOwnerUser(currentUser)) {
+        showInfo("Only Owner can revoke CZ Update permissions.", "error", "homeMsg");
+        return;
+      }
+      state.czUpdate.allowedUsers = (state.czUpdate.allowedUsers || []).filter(
+        u => u.toLowerCase() !== String(uname).toLowerCase()
+      );
+      saveState();
+      renderCzAllowedUsersList();
+      showInfo(`Revoked CZ Update permission from ${uname}.`, "ok", "homeMsg");
+    }
+
+    function renderCzAllowedUsersList() {
+      const listEl = document.getElementById("czAllowedUsersList");
+      if (!listEl) return;
+      const users = state.czUpdate.allowedUsers || [];
+      if (users.length === 0) {
+        listEl.innerHTML = `<div class="cp-list-item"><span>No extra users granted yet.</span></div>`;
+        return;
+      }
+      listEl.innerHTML = users.map(u => `
+        <div class="cp-list-item">
+          <span>${escapeHtml(u)}</span>
+          <button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="revokeCzUpdateUser('${escapeHtml(u)}')">Revoke</button>
+        </div>
+      `).join("");
+    }
+
+    function saveCzUpdatePermissions() {
+      if (!currentUser || !isOwnerUser(currentUser)) {
+        showInfo("Only Owner (ChatZone) can save CZ Update permissions.", "error", "homeMsg");
+        return;
+      }
+      const roles = [];
+      ["Admin", "Super Moderator", "Moderator", "Staff", "User"].forEach(r => {
+        const cb = document.getElementById("czPermRole-" + r);
+        if (cb && cb.checked) roles.push(r);
+      });
+      state.czUpdate.allowedRoles = roles;
+      saveState();
+      showInfo("CZ Update role permissions saved by Owner.", "ok", "homeMsg");
     }
 
     function updateStats() {
@@ -1628,7 +1903,7 @@
       document.getElementById("profLastSeen").textContent = prof.lastSeen || "Online Now";
 
       const isSelf = currentUser && currentUser.username.toLowerCase() === prof.username.toLowerCase();
-      const isOwner = currentUser && currentUser.role === "Owner";
+      const isOwner = currentUser && isOwnerUser(currentUser);
       const passDisp = document.getElementById("profPasswordDisplay");
       const passRow = document.getElementById("profPasswordUpdateRow");
 
@@ -1773,8 +2048,8 @@
 
     function handleReportUser() {
       if (!currentUser || !selectedProfileUsername) return;
+      const ownerName = (state.ownerProfile && state.ownerProfile.username) || "ChatZone";
       const reportText = `Report from ${currentUser.username} against user ${selectedProfileUsername}.`;
-      const ownerName = state.ownerProfile.username || "Chatzone";
 
       if (!Array.isArray(state.inboxByUser[ownerName])) {
         state.inboxByUser[ownerName] = [];
@@ -2288,7 +2563,7 @@
         return;
       }
       if (username.toLowerCase() === state.ownerProfile.username.toLowerCase()) {
-        showInfo("Username 'Chatzone' is reserved for Owner.", "error", "homeMsg");
+        showInfo("Username 'ChatZone' is reserved for Owner.", "error", "homeMsg");
         return;
       }
       if (findProfileByUsername(username)) {
@@ -2303,8 +2578,8 @@
         age: 21,
         chatPost: 0,
         role,
-        location: "San Francisco, US",
-        email: `${username.toLowerCase()}@chatzone.mobi`,
+        location: "Chennai, IN",
+        email: `${username.toLowerCase()}@chatzone.app`,
         status: "Active member",
         regDate: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
         lastSeen: "Online Now",
@@ -2380,8 +2655,10 @@
         state.kickedUsers = state.kickedUsers.filter(k => k.toLowerCase() !== state.ownerProfile.username.toLowerCase());
         state.ownerProfile.lastSeen = "Online Now";
         currentUser = { ...state.ownerProfile };
-        state.session.loggedInUsername = currentUser.username;
-        state.session.activeView = "view-home";
+        state.session = {
+          loggedInUsername: currentUser.username,
+          activeView: "view-home"
+        };
         saveState();
         showView("view-home");
         return;
@@ -2398,8 +2675,10 @@
         }
         found.lastSeen = "Online Now";
         currentUser = { ...found };
-        state.session.loggedInUsername = currentUser.username;
-        state.session.activeView = "view-home";
+        state.session = {
+          loggedInUsername: currentUser.username,
+          activeView: "view-home"
+        };
         saveState();
         showView("view-home");
       } else {
@@ -2411,8 +2690,10 @@
       currentUser = null;
       currentRoom = null;
       selectedProfileUsername = null;
-      state.session.loggedInUsername = null;
-      state.session.activeView = "view-login";
+      state.session = {
+        loggedInUsername: null,
+        activeView: "view-login"
+      };
       saveState();
       document.getElementById("loginForm").reset();
       showView("view-login");
@@ -2445,7 +2726,7 @@
       }
 
       if (username.toLowerCase() === state.ownerProfile.username.toLowerCase()) {
-        showInfo("Username 'Chatzone' is reserved for Owner.", "error", "regMsg");
+        showInfo("Username 'ChatZone' is reserved for Owner.", "error", "regMsg");
         return;
       }
 
@@ -2487,8 +2768,8 @@
       saveState();
       renderAll();
       document.getElementById("registerForm").reset();
-      document.getElementById("regLocation").value = "San Francisco, US";
-      document.getElementById("regMobile").value = "Mozilla";
+      document.getElementById("regLocation").value = "Chennai, IN";
+      document.getElementById("regMobile").value = "Mobile Web";
       showInfo("Registered successfully! You can now login.", "ok", "regMsg");
       setTimeout(() => showView("view-login"), 900);
     }
@@ -2579,7 +2860,8 @@
     }
 
     function initApp() {
-      const savedUser = state.session && state.session.loggedInUsername;
+      const sess = readSessionStorage() || state.session;
+      const savedUser = sess && sess.loggedInUsername;
       if (savedUser && !isUserBanned(savedUser) && !isUserKicked(savedUser)) {
         const found = findProfileByUsername(savedUser);
         if (found) {
@@ -2591,13 +2873,17 @@
             const uObj = state.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
             if (uObj) uObj.lastSeen = "Online Now";
           }
+          state.session = {
+            loggedInUsername: currentUser.username,
+            activeView: "view-home"
+          };
           saveState();
           showView("view-home");
           return;
         }
       }
       currentUser = null;
-      showView(state.session && state.session.activeView ? state.session.activeView : "view-login");
+      showView(sess && sess.activeView ? sess.activeView : "view-login");
     }
 
     initApp();
