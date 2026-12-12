@@ -1432,7 +1432,7 @@ function renderMyFriendsListHtml(me) {
     <div style="font-weight:bold;color:#1b5e20;margin-bottom:6px;font-size:12px;">🤝 My Friends (${friends.length}) — Tap a friend to open profile:</div>
     ${friends.map(fname => {
       const fu = getUser(fname) || { username: formatFirstCap(fname), role: "Member", location: "ChatZone", online: false };
-      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;background:#fff;border:1px solid #d0d7de;border-radius:4px;margin-bottom:5px;cursor:pointer;" onclick="state.selectedProfile='${escapeHtml(fu.username)}';navigate('profile')">
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;background:#fff;border:1px solid #d0d7de;border-radius:4px;margin-bottom:5px;cursor:pointer;" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(fu.username)}';navigate('profile')">
         <div style="display:flex;align-items:center;gap:7px;">
           <img src="${escapeHtml(getUserAvatarSrc(fu))}" alt="" class="avatar-sm" style="margin-right:0;">
           <div>
@@ -1473,7 +1473,7 @@ function renderHome(app, me) {
       <a href="#" onclick="navigate('online');return false;">🔴 Online (${onlineUsers.length})</a>
     </div>
     <div class="nav-row">
-      <a href="#" onclick="state.selectedProfile=state.currentUser;navigate('profile');return false;">
+      <a href="#" onclick="state.profileReturnPage='home';state.selectedProfile=state.currentUser;navigate('profile');return false;">
         👳 ${renderColoredUserName(me)}
       </a>
     </div>
@@ -1495,7 +1495,7 @@ function renderHome(app, me) {
       </div>
     ` : ""}
 
-    <div class="section-green">💬 Chat Rooms</div>
+    <div class="section-green" style="color:#000000;">💬 Chat Rooms</div>
     ${state.rooms.map(r => {
       let roomOnline = 0;
       if (r.name === "Hidden Room") {
@@ -1662,6 +1662,7 @@ function openTeamCategory(cat, pageNum) {
 
 function openTeamProfile(username) {
   state.selectedProfile = username;
+  state.profileReturnPage = "home";
   state.page = "profile";
   render();
 }
@@ -1696,14 +1697,16 @@ function renderOnline(app, me) {
     <div class="section-green">🔴 Online Users (${onlineUsers.length})</div>
     ${onlineUsers.map(u => `
       <div class="card-box">
-        <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">
-        <a href="#" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
+        <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">
+        <a href="#" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
         <span style="font-size:11px;color:#555;"> - ${escapeHtml(u.role)} (${escapeHtml(u.location)})</span>
       </div>
     `).join("")}
     <div class="cz-bottom-nav-row">
-      <button type="button" class="btn" onclick="navigate('home')">Back</button>
-      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
+      ${state.profileReturnPage === "room"
+        ? `<button type="button" class="btn" onclick="state.profileReturnPage='';navigate('room')">Back to Chat Room</button>`
+        : `<button type="button" class="btn" onclick="navigate('home')">Back</button>`}
+      <button type="button" class="btn btn-primary" onclick="state.profileReturnPage='';navigate('home')">Home</button>
     </div>
   `;
 }
@@ -2117,7 +2120,7 @@ function renderControlPanel(app, me) {
               ` : ""}
 
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-                <button type="button" class="btn" style="font-size:11px;" onclick="state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">👤 Profile</button>
+                <button type="button" class="btn" style="font-size:11px;" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">👤 Profile</button>
                 ${isOwner ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openOwnerUserPowerAndColor('${escapeHtml(u.username)}')">⚡ Power &amp; 🎨 Color</button>` : ""}
                 ${isOwner ? `<button type="button" class="btn" style="font-size:11px;background:#e7f3ff;color:#084298;border-color:#9ec5fe;font-weight:bold;" onclick="ownerToggleVerifiedBadge('${escapeHtml(u.username)}')">${isChatZoneVerified(u) ? "✓ Unverify" : "✓ Verify Tick"}</button>` : ""}
                 ${canMod && canKick ? `
@@ -3445,7 +3448,7 @@ function renderMessages(app, me) {
         <div style="display:flex;align-items:center;gap:7px;min-width:0;">
           <button type="button" class="btn" style="background:#ffffff;color:#212529;border:1px solid #ced4da;font-weight:bold;padding:3px 8px;" onclick="backToPmInboxList()">← Chats</button>
           <div style="position:relative;display:inline-block;flex-shrink:0;">
-            <img src="${escapeHtml(getUserAvatarSrc(activePartner))}" alt="${escapeHtml(activePartner.username)}" class="avatar-sm" style="width:30px;height:30px;margin-right:0;border:1.5px solid #ffffff;" onclick="state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">
+            <img src="${escapeHtml(getUserAvatarSrc(activePartner))}" alt="${escapeHtml(activePartner.username)}" class="avatar-sm" style="width:30px;height:30px;margin-right:0;border:1.5px solid #ffffff;" onclick="state.profileReturnPage='messages';state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">
             ${activePartner.online ? `<span style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:#4caf50;border:1.5px solid #545b62;border-radius:50%;"></span>` : ""}
           </div>
           <div style="min-width:0;">
@@ -3456,7 +3459,7 @@ function renderMessages(app, me) {
         <div style="display:flex;gap:5px;flex-shrink:0;">
           <button type="button" class="btn" style="background:#e9ecef;color:#212529;border:1px solid #adb5bd;font-size:11px;padding:3px 7px;" title="Audio Call" onclick="startChatZoneCall('${escapeHtml(activePartner.username)}', 'audio')">📞</button>
           <button type="button" class="btn" style="background:#e9ecef;color:#212529;border:1px solid #adb5bd;font-size:11px;padding:3px 7px;" title="Video Call" onclick="startChatZoneCall('${escapeHtml(activePartner.username)}', 'video')">📹</button>
-          <button type="button" class="btn" style="background:#e9ecef;color:#212529;border:1px solid #adb5bd;font-size:11px;padding:3px 7px;" onclick="state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">Profile</button>
+          <button type="button" class="btn" style="background:#e9ecef;color:#212529;border:1px solid #adb5bd;font-size:11px;padding:3px 7px;" onclick="state.profileReturnPage='messages';state.selectedProfile='${escapeHtml(activePartner.username)}';navigate('profile')">Profile</button>
         </div>
       </div>
 
@@ -3923,6 +3926,7 @@ function renderRoomMessagesListHtml(room, me) {
 
 function openChatUserDetails(username) {
   state.selectedProfile = username;
+  state.profileReturnPage = "room";
   state.page = "profile";
   render();
 }
@@ -4089,7 +4093,6 @@ function renderRoom(app, me) {
     ${chatBlockNotice}
     <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)}</div>
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-      <button type="button" class="btn" onclick="navigate('home')">Back to Chat Room</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
       <button type="button" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
       <span style="font-size:11px;color:#333;">Auto:</span>
