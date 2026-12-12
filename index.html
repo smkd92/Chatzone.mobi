@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChatZone - Community &amp; Chat</title>
   <style>
-    /* Straight square WAP/mobile layout: 0px border-radius, flat bars, no card shadows */
+    /* Straight square WAP/mobile layout: 0px border-radius, flat bars, no mobile card framing */
     * {
       box-sizing: border-box;
       border-radius: 0 !important;
@@ -185,6 +185,27 @@
       background: #d8d8d8;
     }
 
+    .btn-sq.active-toggle {
+      background: #2e7d32;
+      border-color: #1b5e20;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .btn-green-sq {
+      padding: 5px 12px;
+      border: 1px solid #1b5e20;
+      background: #2e7d32;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-green-sq:hover {
+      background: #256628;
+    }
+
     .btn-danger-sq {
       padding: 3px 8px;
       border: 1px solid #8e1c1c;
@@ -345,8 +366,40 @@
       display: block;
     }
 
+    /* Chat Room Screenshot-Inspired Styling */
+    .room-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px;
+      background: #f4f4f4;
+      border: 1px solid #dddddd;
+      margin: 4px 0;
+      font-size: 11px;
+    }
+
+    .room-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      margin: 4px 0;
+      font-size: 11px;
+    }
+
     .chat-log {
-      max-height: 150px;
+      max-height: 360px;
       overflow-y: auto;
       background: #ffffff;
       border: 1px solid #dddddd;
@@ -355,21 +408,201 @@
       font-size: 12px;
     }
 
-    .chat-line {
-      margin: 2px 0;
-      border-bottom: 1px dotted #eeeeee;
-      padding-bottom: 2px;
+    .chat-msg-entry {
+      padding: 4px 5px;
+      border-bottom: 1px solid #eeeeee;
     }
 
-    .chat-send-row {
+    .chat-msg-entry.tagged-for-me {
+      background: #fffbe6;
+      border-left: 3px solid #eab308;
+    }
+
+    .chat-msg-header {
       display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 4px;
-      margin-top: 4px;
     }
 
-    .chat-send-row input {
-      flex: 1;
-      width: auto;
+    .chat-time {
+      color: #666666;
+      font-size: 11px;
+    }
+
+    .chat-avatar-btn {
+      border: 1px solid #bbbbbb;
+      background: #f5f5f5;
+      padding: 0;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .chat-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .chat-sender-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .chat-sender-btn:hover {
+      text-decoration: underline;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      padding: 0 4px;
+      background: #fef08a;
+      color: #111111;
+      border: 1px solid #eab308;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .tag-chip.me-tag {
+      background: #fde047;
+      border-color: #ca8a04;
+      color: #000000;
+    }
+
+    .chat-mod-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+      padding-left: 22px;
+      font-size: 11px;
+    }
+
+    .mod-action-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      cursor: pointer;
+      color: #c62828;
+    }
+
+    .mod-action-link.muted-link {
+      color: #666666;
+    }
+
+    .mod-action-link:hover {
+      text-decoration: underline;
+    }
+
+    .room-alert-box {
+      border: 1px solid #c62828;
+      background: #fff5f5;
+      color: #991b1b;
+      padding: 5px 6px;
+      margin: 4px 0;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .room-alert-time {
+      color: #555555;
+      font-weight: bold;
+    }
+
+    .composer-box {
+      border: 1px solid #cccccc;
+      background: #f7f7f7;
+      padding: 6px;
+      margin: 6px 0;
+    }
+
+    .emoji-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .emoji-btn {
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      padding: 2px 5px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .emoji-btn:hover {
+      background: #eeeeee;
+    }
+
+    .format-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .composer-input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .composer-input-row input[type="text"] {
+      width: 100%;
+      border: 1px solid #c5a843;
+      padding: 5px 6px;
+      font-size: 12px;
+    }
+
+    .room-online-bar {
+      border: 1px solid #c8e6c9;
+      background: #ffffff;
+      padding: 6px;
+      margin-top: 6px;
+    }
+
+    .room-online-title {
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .room-online-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .room-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 1px solid #cccccc;
+      background: #fafafa;
+      font-size: 12px;
+    }
+
+    .mod-modal-panel {
+      border: 1px solid #c62828;
+      background: #fffafa;
+      padding: 6px;
+      margin: 6px 0;
+      display: none;
     }
 
     .avatar-thumb {
@@ -416,7 +649,6 @@
       color: #333333;
     }
 
-    /* Four equal-sized profile action buttons */
     .action-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -656,7 +888,7 @@
         <div id="onlineMembersList"></div>
       </div>
 
-      <!-- Current logged-in user row (opens self profile editor/detail) -->
+      <!-- Current logged-in user row -->
       <div class="menu-row" onclick="openOwnProfile()">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
         <span id="homeCurrentUserDisplay">Chatzone</span>
@@ -720,15 +952,92 @@
 
       <!-- Active Chat Room Panel -->
       <div id="chatPanel" class="sub-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <strong id="activeRoomTitle">Room</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close</button>
+          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close Room</button>
         </div>
+
+        <!-- Room Controls: Sound On/Off, Auto Refresh, Manual Refresh, IST Clock -->
+        <div class="room-toolbar">
+          <div class="room-toolbar-group">
+            <button type="button" id="soundToggleBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleChatSound()">Sound: ON</button>
+            <button type="button" id="autoRefreshBtn" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="toggleAutoRefresh()">Auto Refresh: OFF</button>
+            <button type="button" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="manualRefreshRoom()">Refresh</button>
+          </div>
+          <div id="roomIstClock" style="font-weight:bold; color:#1c54b2;">IST --:--:--</div>
+        </div>
+
+        <div id="roomStatusBanner" class="msg-box" style="margin:4px 0;"></div>
+
+        <!-- Kick / Ban Action Form for Authorized Roles / Owner -->
+        <div id="roomModFormPanel" class="mod-modal-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong id="roomModFormTitle" style="color:#c62828;">Moderation Action</strong>
+            <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoomModForm()">Cancel</button>
+          </div>
+          <label class="field-label" for="roomModTargetSelect">Target User:</label>
+          <select id="roomModTargetSelect"></select>
+
+          <div id="roomKickMinutesGroup">
+            <label class="field-label" for="roomKickMinutesInput">Kick Out Time (1 to 5000 Minutes):</label>
+            <input type="number" id="roomKickMinutesInput" min="1" max="5000" value="20" style="width:90px;" />
+          </div>
+
+          <label class="field-label" for="roomModReasonInput">Reason (Required):</label>
+          <input type="text" id="roomModReasonInput" placeholder="Enter reason..." style="width:100%;" />
+
+          <div style="margin-top:4px;">
+            <button type="button" id="roomModSubmitBtn" class="btn-danger-sq" onclick="submitRoomModAction()">Confirm Action</button>
+          </div>
+        </div>
+
+        <!-- Pagination Bar (20 chats per page) -->
+        <div class="pagination-bar">
+          <button type="button" id="prevPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(-1)">Prev</button>
+          <span id="chatPageIndicator">Page 1 / 1 (0 msgs)</span>
+          <button type="button" id="nextPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(1)">Next</button>
+        </div>
+
+        <!-- Chat Log & Alert Notices -->
         <div id="chatLog" class="chat-log"></div>
-        <form class="chat-send-row" onsubmit="sendRoomMessage(event)">
-          <input type="text" id="chatInput" placeholder="Type message..." required />
-          <button type="submit" class="btn-sq" style="margin:0;">Send</button>
-        </form>
+
+        <!-- Composer: Emoji strip, Bold/Underline, Input, Send -->
+        <div class="composer-box">
+          <div class="emoji-strip">
+            <button type="button" class="emoji-btn" onclick="insertEmoji('😂')">😂</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('😍')">😍</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('👏')">👏</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('❤️')">❤️</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('😎')">😎</button>
+            <button type="button" class="emoji-btn" onclick="insertEmoji('🙏')">🙏</button>
+          </div>
+
+          <div class="format-row">
+            <label class="check-row" style="margin:0;">
+              <input type="checkbox" id="composerBoldCheck" />
+              <span>Bold</span>
+            </label>
+            <label class="check-row" style="margin:0;">
+              <input type="checkbox" id="composerUnderlineCheck" />
+              <span>Underline</span>
+            </label>
+          </div>
+
+          <form class="composer-input-row" onsubmit="sendRoomMessage(event)">
+            <input type="text" id="chatInput" placeholder="Type message here..." autocomplete="off" />
+            <div>
+              <button type="submit" id="chatSendBtn" class="btn-green-sq">Send</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Online in this Room bar -->
+        <div class="room-online-bar">
+          <div class="room-online-title">Online in this Room (<span id="roomOnlineCount">0</span>):</div>
+          <div id="roomOnlineList" class="room-online-pills"></div>
+        </div>
       </div>
 
       <!-- Bold ChatZone Team Section below Hidden Room -->
@@ -772,7 +1081,6 @@
         <div id="teamRoleList"></div>
       </div>
 
-      <!-- Clean Logout button at bottom -->
       <div>
         <button type="button" class="btn-logout" onclick="handleLogout()">Logout</button>
       </div>
@@ -802,6 +1110,21 @@
         <button type="button" class="btn-equal-4" onclick="handleProfileAction('friend')">Add Friend</button>
         <button type="button" class="btn-equal-4" onclick="handleProfileAction('block')">Block</button>
         <button type="button" class="btn-equal-4" onclick="handleProfileAction('report')">Report</button>
+      </div>
+
+      <!-- Profile Kick Out & Ban panel for authorized users -->
+      <div id="profileModControlsBox" class="cp-section" style="display:none; border-color:#c62828;">
+        <div class="cp-section-title" style="color:#c62828;">Room Moderation (Kick Out / Ban)</div>
+        <label class="field-label" for="profileKickMinutes">Kick Out Time (1 - 5000 Minutes):</label>
+        <input type="number" id="profileKickMinutes" min="1" max="5000" value="20" style="width:90px;" />
+
+        <label class="field-label" for="profileModReason">Reason:</label>
+        <input type="text" id="profileModReason" placeholder="Reason for Kick Out or Ban..." style="width:100%;" />
+
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button type="button" class="btn-danger-sq" onclick="applyModFromProfile('kick')">Kick Out</button>
+          <button type="button" id="profileBanToggleBtn" class="btn-danger-sq" onclick="applyModFromProfile('ban')">Ban User</button>
+        </div>
       </div>
 
       <div id="pmComposeBox" class="sub-box">
@@ -1038,8 +1361,9 @@
 
       const OWNER_USERNAME = "Chatzone";
       const OWNER_PASSWORD = "123456";
-      const STORAGE_KEY = "chatzone_full_state_v1";
-      const SESSION_KEY = "chatzone_active_session_v1";
+      const STORAGE_KEY = "chatzone_full_state_v2";
+      const SESSION_KEY = "chatzone_active_session_v2";
+      const MESSAGES_PER_PAGE = 20;
 
       const DEFAULT_AVATAR =
         "data:image/svg+xml;utf8," +
@@ -1051,7 +1375,7 @@
           "</svg>"
         );
 
-      // Small 12px green starburst verified tick SVG
+      // Small 12px green starburst verified tick SVG placed strictly after verified usernames
       const VERIFIED_TICK_SVG =
         '<svg class="mini-ico" viewBox="0 0 12 12" title="ChatZone Verified">' +
         '<polygon points="6,0.5 7.4,2.1 9.5,1.6 9.8,3.7 11.8,4.6 10.6,6.4 11.5,8.4 9.5,9 9.1,11.1 7,10.5 5.4,11.9 4.1,10.1 2,10.3 2.1,8.2 0.3,7.1 1.7,5.4 1.1,3.3 3.2,3.1 4.1,1.1" fill="#2e7d32"/>' +
@@ -1060,8 +1384,75 @@
 
       let captchaCode = "";
       let activeRoomName = null;
+      let currentChatPage = 1;
+      let soundEnabled = true;
+      let autoRefreshEnabled = false;
+      let autoRefreshTimer = null;
+      let clockInterval = null;
       let viewedProfileUsername = null;
       let stagedPhotoDataUrl = null;
+      let activeModMode = "kick"; // "kick" or "ban"
+      let audioCtx = null;
+
+      // Return current Indian Standard Time (Asia/Kolkata) formatted in 12-hour format with AM/PM
+      function formatIndianTime12h(dateInput) {
+        try {
+          const d = dateInput ? new Date(dateInput) : new Date();
+          return d.toLocaleTimeString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          }).toUpperCase();
+        } catch (err) {
+          return "12:00 PM";
+        }
+      }
+
+      function formatIndianClockWithSec() {
+        try {
+          const d = new Date();
+          return "IST " + d.toLocaleTimeString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+          }).toUpperCase();
+        } catch (err) {
+          return "IST 12:00:00 PM";
+        }
+      }
+
+      // Synthesize subtle chat sound via Web Audio API when Sound is ON
+      function playChatTone(kind) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          if (kind === "alert") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(360, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(190, audioCtx.currentTime + 0.18);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(840, audioCtx.currentTime + 0.08);
+          }
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.19);
+        } catch (err) {}
+      }
 
       function createDefaultState() {
         return {
@@ -1130,15 +1521,15 @@
               role: "Owner",
               verified: true,
               online: true,
-              kicked: false,
+              kickedUntil: 0,
+              kickReason: "",
               banned: false,
+              banReason: "",
               regDate: "2024-01-01",
               lastSeen: "Online Now",
               photo: DEFAULT_AVATAR,
               friends: ["Arun", "Kavya"],
-              inbox: [
-                { from: "System", text: "Welcome to ChatZone Control Panel." }
-              ]
+              inbox: [{ from: "System", text: "Welcome to ChatZone." }]
             },
             {
               username: "Arun",
@@ -1154,8 +1545,10 @@
               role: "User",
               verified: false,
               online: true,
-              kicked: false,
+              kickedUntil: 0,
+              kickReason: "",
               banned: false,
+              banReason: "",
               regDate: "2026-11-12",
               lastSeen: "Online Now",
               photo: DEFAULT_AVATAR,
@@ -1176,8 +1569,10 @@
               role: "Staff",
               verified: false,
               online: true,
-              kicked: false,
+              kickedUntil: 0,
+              kickReason: "",
               banned: false,
+              banReason: "",
               regDate: "2026-11-18",
               lastSeen: "Online Now",
               photo: DEFAULT_AVATAR,
@@ -1198,8 +1593,10 @@
               role: "Moderator",
               verified: false,
               online: false,
-              kicked: false,
+              kickedUntil: 0,
+              kickReason: "",
               banned: false,
+              banReason: "",
               regDate: "2026-12-01",
               lastSeen: "15 mins ago",
               photo: DEFAULT_AVATAR,
@@ -1208,14 +1605,23 @@
             }
           ],
           rooms: {
-            "Tamil": [],
+            "Tamil": [
+              {
+                id: "m-init-1",
+                type: "chat",
+                sender: "Chatzone",
+                text: "Welcome to Tamil room. Click any name to tag without @, or click avatar to view profile.",
+                taggedUsers: [],
+                bold: false,
+                underline: false,
+                time: "11:30 AM"
+              }
+            ],
             "Telugu": [],
             "Kannadam": [],
             "Malayalam": [],
             "General": [],
-            "Hidden Room": [
-              { sender: "Chatzone", text: "Private room initialized." }
-            ]
+            "Hidden Room": []
           },
           activeView: "view-login",
           loggedInUsername: null
@@ -1235,9 +1641,7 @@
       function safeSetItem(storage, key, val) {
         try {
           if (storage) storage.setItem(key, val);
-        } catch (err) {
-          // Ignore storage quota or sandbox restrictions
-        }
+        } catch (err) {}
       }
 
       function loadPersistentState() {
@@ -1256,8 +1660,9 @@
             }
           }
 
-          // Ensure Owner account always exists with required credentials
-          const ownerIdx = state.users.findIndex(u => u.username.toLowerCase() === OWNER_USERNAME.toLowerCase());
+          const ownerIdx = state.users.findIndex(function (u) {
+            return u.username.toLowerCase() === OWNER_USERNAME.toLowerCase();
+          });
           if (ownerIdx === -1) {
             state.users.unshift(createDefaultState().users[0]);
           } else {
@@ -1266,13 +1671,14 @@
             state.users[ownerIdx].role = "Owner";
             state.users[ownerIdx].verified = true;
             state.users[ownerIdx].banned = false;
-            state.users[ownerIdx].kicked = false;
+            state.users[ownerIdx].kickedUntil = 0;
           }
 
-          // Restore session from sessionStorage or localStorage
           const sessUser = safeGetItem(window.sessionStorage, SESSION_KEY) || safeGetItem(window.localStorage, SESSION_KEY);
           if (sessUser) {
-            const foundUser = state.users.find(u => u.username.toLowerCase() === sessUser.toLowerCase());
+            const foundUser = state.users.find(function (u) {
+              return u.username.toLowerCase() === sessUser.toLowerCase();
+            });
             if (foundUser) {
               state.loggedInUsername = foundUser.username;
               if (!state.activeView || state.activeView === "view-login" || state.activeView === "view-register" || state.activeView === "view-policy") {
@@ -1302,9 +1708,7 @@
             roleSettings: state.roleSettings,
             rooms: state.rooms
           });
-        } catch (err) {
-          // Never throw to break UI
-        }
+        } catch (err) {}
       }
 
       function syncFirebaseNonBlocking(path, data) {
@@ -1320,7 +1724,9 @@
 
       function getCurrentUser() {
         if (!state.loggedInUsername) return null;
-        return state.users.find(u => u.username.toLowerCase() === state.loggedInUsername.toLowerCase()) || null;
+        return state.users.find(function (u) {
+          return u.username.toLowerCase() === state.loggedInUsername.toLowerCase();
+        }) || null;
       }
 
       function isOwner(userObj) {
@@ -1342,6 +1748,49 @@
         };
       }
 
+      function canUserKick(userObj) {
+        if (!userObj) return false;
+        if (isOwner(userObj)) return true;
+        const cfg = getRoleConfig(getUserRole(userObj));
+        return Boolean(cfg.perms && cfg.perms.kick);
+      }
+
+      function canUserBan(userObj) {
+        if (!userObj) return false;
+        if (isOwner(userObj)) return true;
+        const cfg = getRoleConfig(getUserRole(userObj));
+        return Boolean(cfg.perms && cfg.perms.ban);
+      }
+
+      function getActiveKickRemainingMinutes(userObj) {
+        if (!userObj || !userObj.kickedUntil) return 0;
+        const remMs = Number(userObj.kickedUntil) - Date.now();
+        if (remMs <= 0) {
+          userObj.kickedUntil = 0;
+          userObj.kickReason = "";
+          return 0;
+        }
+        return Math.max(1, Math.ceil(remMs / 60000));
+      }
+
+      function getChatRestrictionStatus(userObj) {
+        if (!userObj || isOwner(userObj)) return { blocked: false, reasonText: "" };
+        const remMins = getActiveKickRemainingMinutes(userObj);
+        if (state.generalPowers.enforceBan && userObj.banned) {
+          return {
+            blocked: true,
+            reasonText: "You are Banned from chatting in this room (you can still read messages). Reason: " + (userObj.banReason || "Rule violation")
+          };
+        }
+        if (remMins > 0) {
+          return {
+            blocked: true,
+            reasonText: "You are Kicked Out for " + remMins + " minute(s) (you can still read messages). Reason: " + (userObj.kickReason || "Rule violation")
+          };
+        }
+        return { blocked: false, reasonText: "" };
+      }
+
       function escapeHtml(value) {
         return String(value == null ? "" : value)
           .replace(/&/g, "&amp;")
@@ -1350,7 +1799,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      // Format username with role color/bold/underline and verified tick strictly at the end
       function formatUsernameHtml(userObj) {
         if (!userObj) return "";
         const role = getUserRole(userObj);
@@ -1374,7 +1822,7 @@
       }
 
       function clearAllBoxMsgs() {
-        ["loginMsg", "regMsg", "homeMsg", "profileMsg", "cpMsg"].forEach(function (id) {
+        ["loginMsg", "regMsg", "homeMsg", "profileMsg", "cpMsg", "roomStatusBanner"].forEach(function (id) {
           const el = document.getElementById(id);
           if (el) {
             el.className = "msg-box";
@@ -1387,7 +1835,6 @@
         try {
           const validViews = ["view-login", "view-policy", "view-register", "view-home", "view-profile", "view-cp"];
           const targetId = validViews.indexOf(viewId) !== -1 ? viewId : "view-login";
-
           const currentUser = getCurrentUser();
           const protectedViews = ["view-home", "view-profile", "view-cp"];
           const finalView = protectedViews.indexOf(targetId) !== -1 && !currentUser ? "view-login" : targetId;
@@ -1402,6 +1849,12 @@
             document.body.classList.add("home-active");
           } else {
             document.body.classList.remove("home-active");
+          }
+
+          if (finalView !== "view-home") {
+            stopAutoRefreshTimer();
+          } else if (autoRefreshEnabled && activeRoomName) {
+            startAutoRefreshTimer();
           }
 
           state.activeView = finalView;
@@ -1489,7 +1942,6 @@
           }
 
           found.online = true;
-          found.kicked = false;
           found.lastSeen = "Online Now";
           state.loggedInUsername = found.username;
           savePersistentState();
@@ -1502,6 +1954,7 @@
 
       function handleLogout() {
         try {
+          stopAutoRefreshTimer();
           const current = getCurrentUser();
           if (current && !isOwner(current)) {
             current.online = false;
@@ -1581,8 +2034,10 @@
             role: "User",
             verified: false,
             online: false,
-            kicked: false,
+            kickedUntil: 0,
+            kickReason: "",
             banned: false,
+            banReason: "",
             regDate: todayStr,
             lastSeen: "Registered today",
             photo: DEFAULT_AVATAR,
@@ -1746,29 +2201,465 @@
       function openRoom(roomName) {
         if (!state.rooms[roomName]) return;
         activeRoomName = roomName;
+        currentChatPage = 1;
+        closeRoomModForm();
         toggleSubPanel("chatPanel", function () {
           document.getElementById("activeRoomTitle").textContent = roomName;
-          renderRoomMessages();
+          updateRoomClockDisplay();
+          if (!clockInterval) {
+            clockInterval = setInterval(updateRoomClockDisplay, 1000);
+          }
+          if (autoRefreshEnabled) {
+            startAutoRefreshTimer();
+          }
+          renderRoomView();
         });
       }
 
       function closeRoom() {
         activeRoomName = null;
+        stopAutoRefreshTimer();
+        closeRoomModForm();
         closeSubPanel("chatPanel");
       }
 
-      function renderRoomMessages() {
-        const logEl = document.getElementById("chatLog");
-        if (!logEl || !activeRoomName) return;
-        const msgs = state.rooms[activeRoomName] || [];
-        if (msgs.length === 0) {
-          logEl.innerHTML = `<div class="chat-line">No messages yet in ${escapeHtml(activeRoomName)}.</div>`;
+      function updateRoomClockDisplay() {
+        const clockEl = document.getElementById("roomIstClock");
+        if (clockEl) {
+          clockEl.textContent = formatIndianClockWithSec();
+        }
+      }
+
+      function toggleChatSound() {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById("soundToggleBtn");
+        if (btn) {
+          btn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+          btn.classList.toggle("active-toggle", soundEnabled);
+        }
+        if (soundEnabled) playChatTone("msg");
+      }
+
+      function toggleAutoRefresh() {
+        autoRefreshEnabled = !autoRefreshEnabled;
+        const btn = document.getElementById("autoRefreshBtn");
+        if (btn) {
+          btn.textContent = autoRefreshEnabled ? "Auto Refresh: ON" : "Auto Refresh: OFF";
+          btn.classList.toggle("active-toggle", autoRefreshEnabled);
+        }
+        if (autoRefreshEnabled && activeRoomName) {
+          startAutoRefreshTimer();
+          showBoxMsg("roomStatusBanner", "Auto refresh enabled (every 4s).", "ok");
+        } else {
+          stopAutoRefreshTimer();
+          showBoxMsg("roomStatusBanner", "Auto refresh stopped.", "ok");
+        }
+      }
+
+      function startAutoRefreshTimer() {
+        stopAutoRefreshTimer();
+        autoRefreshTimer = setInterval(function () {
+          if (activeRoomName && document.getElementById("view-home").classList.contains("active")) {
+            loadPersistentState();
+            renderRoomView();
+          }
+        }, 4000);
+      }
+
+      function stopAutoRefreshTimer() {
+        if (autoRefreshTimer) {
+          clearInterval(autoRefreshTimer);
+          autoRefreshTimer = null;
+        }
+      }
+
+      function manualRefreshRoom() {
+        loadPersistentState();
+        renderRoomView();
+        playChatTone("msg");
+        showBoxMsg("roomStatusBanner", "Room refreshed at " + formatIndianTime12h() + " IST.", "ok");
+      }
+
+      function changeChatPage(delta) {
+        if (!activeRoomName) return;
+        const items = state.rooms[activeRoomName] || [];
+        const totalPages = Math.max(1, Math.ceil(items.length / MESSAGES_PER_PAGE));
+        const nextPage = currentChatPage + delta;
+        if (nextPage >= 1 && nextPage <= totalPages) {
+          currentChatPage = nextPage;
+          renderRoomMessages();
+        }
+      }
+
+      function insertEmoji(emojiChar) {
+        const input = document.getElementById("chatInput");
+        if (!input) return;
+        const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+        const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+        const val = input.value;
+        input.value = val.slice(0, start) + emojiChar + val.slice(end);
+        input.focus();
+      }
+
+      // Tag a user by clicking their name WITHOUT any '@' symbol
+      function tagUserInComposer(targetUsername) {
+        const input = document.getElementById("chatInput");
+        if (!input || !targetUsername) return;
+        const cleanName = String(targetUsername).replace(/^@+/, "").trim();
+        if (!cleanName) return;
+
+        const currentText = input.value.trim();
+        if (!currentText) {
+          input.value = cleanName + ": ";
+        } else if (currentText.indexOf(cleanName) === -1) {
+          input.value = cleanName + " " + currentText;
+        }
+        input.focus();
+      }
+
+      // Highlight tagged usernames cleanly inside message HTML without requiring '@'
+      function renderFormattedMessageBody(msgObj, currentUser) {
+        const rawText = String(msgObj.text || "");
+        const taggedList = Array.isArray(msgObj.taggedUsers) ? msgObj.taggedUsers : [];
+        const myName = currentUser ? currentUser.username.toLowerCase() : "";
+
+        // Build list of known usernames or explicitly tagged names sorted by length desc
+        const candidates = [];
+        taggedList.forEach(function (t) {
+          if (t && candidates.indexOf(t) === -1) candidates.push(t);
+        });
+        state.users.forEach(function (u) {
+          if (u.username && candidates.indexOf(u.username) === -1) {
+            // Only highlight if present in rawText to avoid random noise
+            const regexCheck = new RegExp("(^|[^A-Za-z0-9_])" + escapeRegex(u.username) + "(?=$|[^A-Za-z0-9_])", "i");
+            if (regexCheck.test(rawText)) {
+              candidates.push(u.username);
+            }
+          }
+        });
+
+        candidates.sort(function (a, b) { return b.length - a.length; });
+
+        let htmlOutput = "";
+        if (candidates.length === 0) {
+          htmlOutput = escapeHtml(rawText);
+        } else {
+          const patternStr = "(" + candidates.map(escapeRegex).join("|") + ")";
+          const splitRegex = new RegExp(patternStr, "gi");
+          let lastIndex = 0;
+          let match;
+          while ((match = splitRegex.exec(rawText)) !== null) {
+            if (match.index > lastIndex) {
+              htmlOutput += escapeHtml(rawText.slice(lastIndex, match.index));
+            }
+            const matchedText = match[0];
+            const isForMe = myName && matchedText.toLowerCase() === myName;
+            const chipClass = isForMe ? "tag-chip me-tag" : "tag-chip";
+            htmlOutput += `<span class="${chipClass}">${escapeHtml(matchedText)}</span>`;
+            lastIndex = splitRegex.lastIndex;
+          }
+          if (lastIndex < rawText.length) {
+            htmlOutput += escapeHtml(rawText.slice(lastIndex));
+          }
+        }
+
+        const decoStyles = [];
+        if (msgObj.bold) decoStyles.push("font-weight:bold");
+        if (msgObj.underline) decoStyles.push("text-decoration:underline");
+        const styleAttr = decoStyles.length ? ` style="${escapeHtml(decoStyles.join(";"))}"` : "";
+        return `<span${styleAttr}>${htmlOutput}</span>`;
+      }
+
+      function escapeRegex(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function openRoomModForm(mode, preselectedUser) {
+        const current = getCurrentUser();
+        if (!current) return;
+        if (mode === "kick" && !canUserKick(current)) {
+          showBoxMsg("roomStatusBanner", "You do not have Kick Out permission.", "error");
           return;
         }
-        logEl.innerHTML = msgs.map(function (m) {
-          return `<div class="chat-line"><b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}</div>`;
-        }).join("");
-        logEl.scrollTop = logEl.scrollHeight;
+        if (mode === "ban" && !canUserBan(current)) {
+          showBoxMsg("roomStatusBanner", "You do not have Ban permission.", "error");
+          return;
+        }
+
+        activeModMode = mode;
+        const panel = document.getElementById("roomModFormPanel");
+        const titleEl = document.getElementById("roomModFormTitle");
+        const kickGroup = document.getElementById("roomKickMinutesGroup");
+        const selectEl = document.getElementById("roomModTargetSelect");
+        const reasonInput = document.getElementById("roomModReasonInput");
+        const submitBtn = document.getElementById("roomModSubmitBtn");
+
+        if (titleEl) {
+          titleEl.textContent = mode === "ban" ? "Ban User From Chatting" : "Kick Out User (1 - 5000 Mins)";
+        }
+        if (kickGroup) {
+          kickGroup.style.display = mode === "kick" ? "block" : "none";
+        }
+        if (submitBtn) {
+          submitBtn.textContent = mode === "ban" ? "Confirm Ban" : "Confirm Kick Out";
+        }
+
+        const candidates = state.users.filter(function (u) {
+          return !isOwner(u) && u.username !== current.username;
+        });
+
+        if (selectEl) {
+          selectEl.innerHTML = candidates.map(function (u) {
+            return `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)}</option>`;
+          }).join("");
+          if (preselectedUser && candidates.some(function (u) { return u.username === preselectedUser; })) {
+            selectEl.value = preselectedUser;
+          }
+        }
+        if (reasonInput) reasonInput.value = "";
+        if (panel) panel.style.display = "block";
+      }
+
+      function closeRoomModForm() {
+        const panel = document.getElementById("roomModFormPanel");
+        if (panel) panel.style.display = "none";
+      }
+
+      function submitRoomModAction() {
+        const current = getCurrentUser();
+        if (!current || !activeRoomName) return;
+
+        const targetUsername = document.getElementById("roomModTargetSelect").value;
+        const reasonText = document.getElementById("roomModReasonInput").value.trim();
+        const minutesVal = parseInt(document.getElementById("roomKickMinutesInput").value, 10);
+
+        if (!targetUsername) {
+          showBoxMsg("roomStatusBanner", "Please select a target user.", "error");
+          return;
+        }
+        if (!reasonText) {
+          showBoxMsg("roomStatusBanner", "Please enter a reason.", "error");
+          return;
+        }
+        if (activeModMode === "kick" && (isNaN(minutesVal) || minutesVal < 1 || minutesVal > 5000)) {
+          showBoxMsg("roomStatusBanner", "Kick Out time must be between 1 and 5000 minutes.", "error");
+          return;
+        }
+
+        applyModerationAction(activeRoomName, current, targetUsername, activeModMode, minutesVal, reasonText);
+        closeRoomModForm();
+      }
+
+      function applyModFromProfile(mode) {
+        const current = getCurrentUser();
+        if (!current || !viewedProfileUsername) return;
+        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        const mins = parseInt(document.getElementById("profileKickMinutes").value, 10);
+        const reason = document.getElementById("profileModReason").value.trim();
+
+        if (!reason) {
+          showBoxMsg("profileMsg", "Please type a reason first.", "error");
+          return;
+        }
+        if (mode === "kick" && (isNaN(mins) || mins < 1 || mins > 5000)) {
+          showBoxMsg("profileMsg", "Kick Out time must be between 1 and 5000 minutes.", "error");
+          return;
+        }
+
+        const ok = applyModerationAction(roomToUse, current, viewedProfileUsername, mode, mins, reason);
+        if (ok) {
+          renderProfileDetail();
+          showBoxMsg("profileMsg", "Action applied and announced in " + roomToUse + ".", "ok");
+        }
+      }
+
+      function applyModerationAction(roomName, actorUser, targetUsername, mode, minutesVal, reasonText) {
+        const target = state.users.find(function (u) {
+          return u.username.toLowerCase() === targetUsername.toLowerCase();
+        });
+        if (!target || isOwner(target)) {
+          showBoxMsg("roomStatusBanner", "Owner account cannot be kicked or banned.", "error");
+          return false;
+        }
+
+        const timeLabel = formatIndianTime12h();
+        let noticeText = "";
+
+        if (mode === "kick") {
+          if (!canUserKick(actorUser)) {
+            showBoxMsg("roomStatusBanner", "No permission to Kick Out.", "error");
+            return false;
+          }
+          const mins = Math.min(5000, Math.max(1, minutesVal));
+          target.kickedUntil = Date.now() + mins * 60000;
+          target.kickReason = reasonText;
+          noticeText = `${actorUser.username} Kicked Out (${mins} Minutes) for ${target.username} Reason: ${reasonText}`;
+        } else {
+          if (!canUserBan(actorUser)) {
+            showBoxMsg("roomStatusBanner", "No permission to Ban.", "error");
+            return false;
+          }
+          target.banned = !target.banned;
+          target.banReason = target.banned ? reasonText : "";
+          noticeText = target.banned
+            ? `${actorUser.username} Banned ${target.username} Reason: ${reasonText}`
+            : `${actorUser.username} Unbanned ${target.username} Reason: ${reasonText}`;
+        }
+
+        state.rooms[roomName] = state.rooms[roomName] || [];
+        state.rooms[roomName].push({
+          id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          type: "alert",
+          text: noticeText,
+          time: timeLabel
+        });
+
+        savePersistentState();
+        playChatTone("alert");
+        renderAll();
+        return true;
+      }
+
+      function deleteRoomMessage(msgId) {
+        const current = getCurrentUser();
+        if (!current || !activeRoomName) return;
+        const cfg = getRoleConfig(getUserRole(current));
+        const canMod = isOwner(current) || Boolean(cfg.perms && (cfg.perms.kick || cfg.perms.ban || cfg.perms.clearRoom));
+        if (!canMod) return;
+
+        const list = state.rooms[activeRoomName] || [];
+        const idx = list.findIndex(function (m) { return m.id === msgId; });
+        if (idx !== -1) {
+          list.splice(idx, 1);
+          savePersistentState();
+          renderRoomView();
+        }
+      }
+
+      function renderRoomView() {
+        if (!activeRoomName) return;
+        const current = getCurrentUser();
+        const items = state.rooms[activeRoomName] || [];
+
+        // Clamp page if messages were deleted
+        const totalPages = Math.max(1, Math.ceil(items.length / MESSAGES_PER_PAGE));
+        if (currentChatPage > totalPages) currentChatPage = totalPages;
+        if (currentChatPage < 1) currentChatPage = 1;
+
+        const pageIndicator = document.getElementById("chatPageIndicator");
+        const prevBtn = document.getElementById("prevPageBtn");
+        const nextBtn = document.getElementById("nextPageBtn");
+        if (pageIndicator) {
+          pageIndicator.textContent = `Page ${currentChatPage} / ${totalPages} (${items.length} total)`;
+        }
+        if (prevBtn) prevBtn.disabled = currentChatPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentChatPage >= totalPages;
+
+        const startIdx = (currentChatPage - 1) * MESSAGES_PER_PAGE;
+        const pageItems = items.slice(startIdx, startIdx + MESSAGES_PER_PAGE);
+
+        const logEl = document.getElementById("chatLog");
+        if (logEl) {
+          if (pageItems.length === 0) {
+            logEl.innerHTML = `<div class="chat-msg-entry">No messages on this page yet.</div>`;
+          } else {
+            logEl.innerHTML = pageItems.map(function (m) {
+              if (m.type === "alert") {
+                return `
+                  <div class="room-alert-box">
+                    <span class="room-alert-time">[${escapeHtml(m.time || formatIndianTime12h())}]</span>
+                    <span>${escapeHtml(m.text)}</span>
+                  </div>
+                `;
+              }
+
+              const senderObj = state.users.find(function (u) {
+                return u.username.toLowerCase() === String(m.sender || "").toLowerCase();
+              });
+              const avatarSrc = (senderObj && senderObj.photo) || DEFAULT_AVATAR;
+              const taggedArr = Array.isArray(m.taggedUsers) ? m.taggedUsers : [];
+              const taggedMe = Boolean(
+                current &&
+                (taggedArr.some(function (t) { return String(t).toLowerCase() === current.username.toLowerCase(); }) ||
+                  new RegExp("(^|[^A-Za-z0-9_])" + escapeRegex(current.username) + "(?=$|[^A-Za-z0-9_])", "i").test(String(m.text || "")))
+              );
+
+              const senderDisplayHtml = senderObj ? formatUsernameHtml(senderObj) : escapeHtml(m.sender);
+              const bodyHtml = renderFormattedMessageBody(m, current);
+
+              const showKickLink = current && canUserKick(current) && senderObj && !isOwner(senderObj) && senderObj.username !== current.username;
+              const showBanLink = current && canUserBan(current) && senderObj && !isOwner(senderObj) && senderObj.username !== current.username;
+              const canDelete = current && (isOwner(current) || (senderObj && senderObj.username === current.username) || canUserKick(current));
+
+              const modLinksHtml = (showKickLink || showBanLink || canDelete)
+                ? `<div class="chat-mod-links">
+                    ${showKickLink ? `<button type="button" class="mod-action-link" onclick="openRoomModForm('kick', '${escapeHtml(senderObj.username)}')">Kick</button>` : ""}
+                    ${showBanLink ? `<button type="button" class="mod-action-link" onclick="openRoomModForm('ban', '${escapeHtml(senderObj.username)}')">Ban</button>` : ""}
+                    ${canDelete ? `<button type="button" class="mod-action-link muted-link" onclick="deleteRoomMessage('${escapeHtml(m.id)}')">Delete Msg</button>` : ""}
+                  </div>`
+                : "";
+
+              return `
+                <div class="chat-msg-entry${taggedMe ? " tagged-for-me" : ""}">
+                  <div class="chat-msg-header">
+                    <span class="chat-time">[${escapeHtml(m.time || "12:00 PM")}]</span>
+                    <button type="button" class="chat-avatar-btn" title="View ${escapeHtml(m.sender)} profile" onclick="openProfileDetail('${escapeHtml(m.sender)}')">
+                      <img src="${avatarSrc}" alt="${escapeHtml(m.sender)}" />
+                    </button>
+                    <button type="button" class="chat-sender-btn" title="Tag ${escapeHtml(m.sender)}" onclick="tagUserInComposer('${escapeHtml(m.sender)}')">
+                      ${senderDisplayHtml}:
+                    </button>
+                    <span>${bodyHtml}</span>
+                  </div>
+                  ${modLinksHtml}
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        // Composer restriction state: kicked or banned user can still read messages, cannot send
+        const restriction = getChatRestrictionStatus(current);
+        const chatInput = document.getElementById("chatInput");
+        const chatSendBtn = document.getElementById("chatSendBtn");
+        if (chatInput) {
+          chatInput.disabled = restriction.blocked;
+          chatInput.placeholder = restriction.blocked ? "Chatting restricted (read-only mode)..." : "Type message here...";
+        }
+        if (chatSendBtn) {
+          chatSendBtn.disabled = restriction.blocked;
+        }
+        if (restriction.blocked) {
+          showBoxMsg("roomStatusBanner", restriction.reasonText, "error");
+        } else {
+          const banner = document.getElementById("roomStatusBanner");
+          if (banner && banner.classList.contains("error")) {
+            banner.className = "msg-box";
+            banner.textContent = "";
+          }
+        }
+
+        // Render "Online in this Room (N)" pills
+        const roomOnlineUsers = state.users.filter(function (u) {
+          return Boolean(u.online) && !u.banned;
+        });
+        const rCountEl = document.getElementById("roomOnlineCount");
+        const rListEl = document.getElementById("roomOnlineList");
+        if (rCountEl) rCountEl.textContent = String(roomOnlineUsers.length);
+        if (rListEl) {
+          rListEl.innerHTML = roomOnlineUsers.map(function (u) {
+            return `
+              <div class="room-user-pill">
+                <button type="button" class="chat-avatar-btn" title="View ${escapeHtml(u.username)} profile" onclick="openProfileDetail('${escapeHtml(u.username)}')">
+                  <img src="${u.photo || DEFAULT_AVATAR}" alt="${escapeHtml(u.username)}" />
+                </button>
+                <button type="button" class="chat-sender-btn" title="Tag ${escapeHtml(u.username)}" onclick="tagUserInComposer('${escapeHtml(u.username)}')">
+                  ${formatUsernameHtml(u)}
+                </button>
+              </div>
+            `;
+          }).join("");
+        }
       }
 
       function sendRoomMessage(e) {
@@ -1776,14 +2667,20 @@
         const current = getCurrentUser();
         if (!current || !activeRoomName) return;
 
+        const restriction = getChatRestrictionStatus(current);
+        if (restriction.blocked) {
+          showBoxMsg("roomStatusBanner", restriction.reasonText, "error");
+          return;
+        }
+
         if (!state.generalPowers.allowRoomChat && !isOwner(current)) {
-          showBoxMsg("homeMsg", "Room chat is disabled by Control Panel.", "error");
+          showBoxMsg("roomStatusBanner", "Room chat is disabled by Control Panel.", "error");
           return;
         }
 
         const roleCfg = getRoleConfig(getUserRole(current));
         if (roleCfg.perms && roleCfg.perms.chat === false && !isOwner(current)) {
-          showBoxMsg("homeMsg", "Your role does not have chat permission.", "error");
+          showBoxMsg("roomStatusBanner", "Your role does not have chat permission.", "error");
           return;
         }
 
@@ -1791,14 +2688,40 @@
         const text = input.value.trim();
         if (!text) return;
 
+        // Detect tagged usernames in text (without requiring '@')
+        const matchedTags = [];
+        state.users.forEach(function (u) {
+          if (u.username && new RegExp("(^|[^A-Za-z0-9_])" + escapeRegex(u.username) + "(?=$|[^A-Za-z0-9_])", "i").test(text)) {
+            matchedTags.push(u.username);
+          }
+        });
+
+        const isBold = Boolean(document.getElementById("composerBoldCheck") && document.getElementById("composerBoldCheck").checked);
+        const isUnderline = Boolean(document.getElementById("composerUnderlineCheck") && document.getElementById("composerUnderlineCheck").checked);
+
         state.rooms[activeRoomName] = state.rooms[activeRoomName] || [];
-        state.rooms[activeRoomName].push({ sender: current.username, text: text });
+        state.rooms[activeRoomName].push({
+          id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          type: "chat",
+          sender: current.username,
+          text: text,
+          taggedUsers: matchedTags,
+          bold: isBold,
+          underline: isUnderline,
+          time: formatIndianTime12h()
+        });
+
         current.chatPost = (Number(current.chatPost) || 0) + 1;
         current.lastSeen = "Online Now";
+
+        // Jump to latest page so newest chat is immediately visible
+        currentChatPage = Math.max(1, Math.ceil(state.rooms[activeRoomName].length / MESSAGES_PER_PAGE));
+
         savePersistentState();
+        playChatTone("msg");
         input.value = "";
         renderRoomsList();
-        renderRoomMessages();
+        renderRoomView();
       }
 
       function openTeamRole(roleName) {
@@ -1856,6 +2779,7 @@
 
         const isSelf = Boolean(current && current.username === target.username);
         const canEdit = isSelf || isOwner(current);
+        const canModTarget = Boolean(current && !isSelf && !isOwner(target) && (canUserKick(current) || canUserBan(current)));
 
         document.getElementById("profileHeaderTitle").textContent = target.username;
         document.getElementById("profilePhotoImg").src = stagedPhotoDataUrl || target.photo || DEFAULT_AVATAR;
@@ -1865,13 +2789,23 @@
         document.getElementById("pfPasswordEditArea").style.display = canEdit ? "block" : "none";
         document.getElementById("profileEditFormBox").style.display = canEdit ? "block" : "none";
 
+        const modBox = document.getElementById("profileModControlsBox");
+        if (modBox) modBox.style.display = canModTarget ? "block" : "none";
+        const banBtn = document.getElementById("profileBanToggleBtn");
+        if (banBtn) banBtn.textContent = target.banned ? "Unban User" : "Ban User";
+
+        const remKickMins = getActiveKickRemainingMinutes(target);
+        let statusLabel = target.online ? "Online" : "Offline";
+        if (target.banned) statusLabel = "Banned";
+        else if (remKickMins > 0) statusLabel = `Kicked (${remKickMins}m left)`;
+
         document.getElementById("pfName").innerHTML = `${formatUsernameHtml(target)} (${escapeHtml(target.realName || target.username)})`;
         document.getElementById("pfGender").textContent = target.gender || "Male";
         document.getElementById("pfAge").textContent = String(target.age || 20);
         document.getElementById("pfChatPost").textContent = String(target.chatPost || 0);
         document.getElementById("pfLocation").textContent = target.location || "India";
         document.getElementById("pfEmail").textContent = target.email || "not-set@chatzone.local";
-        document.getElementById("pfStatus").textContent = target.banned ? "Banned" : (target.online ? "Online" : "Offline");
+        document.getElementById("pfStatus").textContent = statusLabel;
         document.getElementById("pfRegDate").textContent = target.regDate || "2026-01-01";
         document.getElementById("pfLastSeen").textContent = target.online ? "Online Now" : (target.lastSeen || "Recently");
 
@@ -2017,7 +2951,6 @@
         const current = getCurrentUser();
         const ownerActive = isOwner(current);
 
-        // 1. Statistics & Newly Registered Users
         const totalReg = state.baseRegisteredOffset + state.users.length;
         const maleCount = state.users.filter(function (u) { return u.gender === "Male"; }).length;
         const femaleCount = state.users.filter(function (u) { return u.gender === "Female"; }).length;
@@ -2032,10 +2965,8 @@
           return `<div class="list-item-row"><span>${formatUsernameHtml(u)} (${escapeHtml(u.gender || "Male")})</span><span>${escapeHtml(u.regDate || "")}</span></div>`;
         }).join("");
 
-        // 2. Role Powers & Styling
         loadRoleEditor();
 
-        // Owner-only Verified Tick list
         document.getElementById("ownerVerifyLockedNote").style.display = ownerActive ? "none" : "block";
         const verifyListEl = document.getElementById("ownerVerifyUserList");
         verifyListEl.innerHTML = state.users.map(function (u) {
@@ -2049,7 +2980,6 @@
           `;
         }).join("");
 
-        // 3. CZ Update Manager
         document.getElementById("czUpdateInput").value = state.czUpdate.text || "";
         const czPermBox = document.getElementById("ownerCzPermissionBox");
         czPermBox.style.display = ownerActive ? "block" : "none";
@@ -2067,7 +2997,6 @@
           }).join("");
         }
 
-        // 4. Chat Rooms Manager
         const roomsCpEl = document.getElementById("cpRoomsList");
         const rNames = Object.keys(state.rooms || {});
         roomsCpEl.innerHTML = rNames.map(function (rName) {
@@ -2083,7 +3012,6 @@
           `;
         }).join("");
 
-        // 5. Moderation & User Management
         const modListEl = document.getElementById("cpUsersModList");
         modListEl.innerHTML = state.users.map(function (u) {
           const isOwnerAcct = isOwner(u);
@@ -2245,6 +3173,7 @@
       function clearChatRoom(roomName) {
         if (!state.rooms[roomName]) return;
         state.rooms[roomName] = [];
+        currentChatPage = 1;
         savePersistentState();
         renderAll();
         showBoxMsg("cpMsg", `Cleared messages in "${roomName}".`, "ok");
@@ -2253,7 +3182,10 @@
       function deleteChatRoom(roomName) {
         if (!state.rooms[roomName]) return;
         delete state.rooms[roomName];
-        if (activeRoomName === roomName) activeRoomName = null;
+        if (activeRoomName === roomName) {
+          activeRoomName = null;
+          closeSubPanel("chatPanel");
+        }
         savePersistentState();
         renderAll();
         showBoxMsg("cpMsg", `Deleted room "${roomName}".`, "ok");
@@ -2292,8 +3224,10 @@
           role: role,
           verified: false,
           online: false,
-          kicked: false,
+          kickedUntil: 0,
+          kickReason: "",
           banned: false,
+          banReason: "",
           regDate: new Date().toISOString().slice(0, 10),
           lastSeen: "Never logged in",
           photo: DEFAULT_AVATAR,
@@ -2309,24 +3243,15 @@
       }
 
       function kickUser(username) {
-        const target = state.users.find(function (u) { return u.username === username && !isOwner(u); });
-        if (!target) return;
-        target.online = false;
-        target.kicked = true;
-        target.lastSeen = "Kicked out";
-        savePersistentState();
-        renderAll();
-        showBoxMsg("cpMsg", `${username} was kicked out.`, "ok");
+        const current = getCurrentUser() || state.users[0];
+        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        applyModerationAction(roomToUse, current, username, "kick", 20, "Kicked by Control Panel");
       }
 
       function toggleBanUser(username) {
-        const target = state.users.find(function (u) { return u.username === username && !isOwner(u); });
-        if (!target) return;
-        target.banned = !target.banned;
-        if (target.banned) target.online = false;
-        savePersistentState();
-        renderAll();
-        showBoxMsg("cpMsg", `${username} is now ${target.banned ? "Banned" : "Unbanned"}.`, "ok");
+        const current = getCurrentUser() || state.users[0];
+        const roomToUse = activeRoomName || Object.keys(state.rooms)[0] || "General";
+        applyModerationAction(roomToUse, current, username, "ban", 0, "Moderated via Control Panel");
       }
 
       function deleteUserAccount(username) {
@@ -2389,7 +3314,7 @@
             renderOnlineMembers();
           }
           if (activeRoomName && state.rooms[activeRoomName]) {
-            renderRoomMessages();
+            renderRoomView();
           }
           if (viewedProfileUsername && document.getElementById("view-profile").classList.contains("active")) {
             renderProfileDetail();
@@ -2400,7 +3325,6 @@
         } catch (err) {}
       }
 
-      // Expose global handlers for inline HTML attributes
       window.handleBrandClick = handleBrandClick;
       window.openLogin = openLogin;
       window.openPolicy = openPolicy;
@@ -2417,6 +3341,17 @@
       window.sendDirectMessageFromInbox = sendDirectMessageFromInbox;
       window.openRoom = openRoom;
       window.closeRoom = closeRoom;
+      window.toggleChatSound = toggleChatSound;
+      window.toggleAutoRefresh = toggleAutoRefresh;
+      window.manualRefreshRoom = manualRefreshRoom;
+      window.changeChatPage = changeChatPage;
+      window.insertEmoji = insertEmoji;
+      window.tagUserInComposer = tagUserInComposer;
+      window.openRoomModForm = openRoomModForm;
+      window.closeRoomModForm = closeRoomModForm;
+      window.submitRoomModAction = submitRoomModAction;
+      window.applyModFromProfile = applyModFromProfile;
+      window.deleteRoomMessage = deleteRoomMessage;
       window.sendRoomMessage = sendRoomMessage;
       window.openTeamRole = openTeamRole;
       window.openOwnProfile = openOwnProfile;
@@ -2448,6 +3383,7 @@
         try {
           loadPersistentState();
           drawCaptcha();
+          updateRoomClockDisplay();
           showView(state.activeView || (getCurrentUser() ? "view-home" : "view-login"));
         } catch (err) {
           showView("view-login");
