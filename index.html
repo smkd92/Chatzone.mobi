@@ -2434,7 +2434,6 @@ function renderControlPanel(app, me) {
     ${renderNoticeHtml()}
     <div class="section-green" style="display:flex;justify-content:space-between;align-items:center;">
       <span>🖥️ Control Panel (${escapeHtml(me.role)})</span>
-      <button type="button" class="btn" style="font-size:11px;" onclick="navigate('home')">Home</button>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:4px;margin-bottom:8px;">
@@ -2449,10 +2448,19 @@ function renderControlPanel(app, me) {
     ${bodyHtml}
 
     <div class="cz-bottom-nav-row">
-      <button type="button" class="btn" onclick="navigate('home')">Back</button>
+      <button type="button" class="btn" onclick="backToControlMenu()">Back to Control Menu</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
   `;
+}
+
+function backToControlMenu() {
+  expandedCpUserActions.clear();
+  cpUserSearchQuery = "";
+  powerTargetUserSearch = "";
+  state.cpPage = 1;
+  state.cpTab = "users";
+  render();
 }
 
 function openOwnerUserPowerAndColor(username) {
