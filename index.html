@@ -1225,15 +1225,10 @@ function handleLogin(e) {
     return;
   }
   if (isBanned(u)) {
-    setNotice("err", "Your account is banned.");
-    render();
-    return;
-  }
-  if (isKicked(u)) {
-    const rem = Math.ceil((u.kickedUntil - Date.now()) / 1000);
-    setNotice("err", `You are kicked out for ${rem} more seconds.`);
-    render();
-    return;
+    setNotice("err", `Your account is banned${u.banReason ? " (" + u.banReason + ")" : ""}. You can browse the site, but chatting is disabled.`);
+  } else if (isKicked(u)) {
+    const rem = Math.max(1, Math.ceil((u.kickedUntil - Date.now()) / 1000));
+    setNotice("err", `You are kicked out from chatting for ${rem}s${u.kickReason ? " (" + u.kickReason + ")" : ""}. You can browse all menus.`);
   }
   u.username = formatFirstCap(u.username);
   u.online = true;
@@ -1835,6 +1830,22 @@ function renderProfile(app, me) {
   const blocked = isUserBlocked(me, target.username);
   const friended = isFriendUser(me, target.username);
 
+  let statusText = "Active Member";
+  if (isBanned(target)) {
+    statusText = `Banned${target.banReason ? " (" + target.banReason + ")" : ""}`;
+  } else if (isKicked(target)) {
+    const remSec = Math.max(1, Math.ceil((target.kickedUntil - Date.now()) / 1000));
+    statusText = `Kicked Out (${remSec}s left${target.kickReason ? " - " + target.kickReason : ""})`;
+  } else if (target.online || isBotUsername(target.username)) {
+    statusText = target.currentRoom ? `Online in ${target.currentRoom}` : "Online";
+  } else {
+    statusText = "Offline";
+  }
+
+  const regDateText = target.regDate || "01-01-2024";
+  const lastSeenText = (target.online || isBotUsername(target.username)) ? "Online Now" : (target.lastSeen || "Recently");
+  const ipText = target.ip || getClientIp();
+
   app.innerHTML = `
     ${renderNoticeHtml()}
     <div class="section-green">User Profile Details</div>
@@ -1861,6 +1872,10 @@ function renderProfile(app, me) {
         <div><b>Role :</b> ${escapeHtml(target.role)}</div>
         <div><b>Location :</b> ${escapeHtml(target.location)}</div>
         <div><b>Chat post :</b> ${getUserTotalChatsCount(target)}</div>
+        <div><b>Status :</b> ${escapeHtml(statusText)}</div>
+        <div><b>Registration Date :</b> ${escapeHtml(regDateText)}</div>
+        <div><b>Last Seen :</b> ${escapeHtml(lastSeenText)}</div>
+        <div><b>IP Address :</b> ${escapeHtml(ipText)}</div>
         <div><b>About :</b> ${escapeHtml(target.about)}</div>
         ${isOwner ? `<div><b>Password :</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
@@ -2107,9 +2122,13 @@ function renderControlPanel(app, me) {
                 ${isOwner ? `<button type="button" class="btn" style="font-size:11px;background:#e7f3ff;color:#084298;border-color:#9ec5fe;font-weight:bold;" onclick="ownerToggleVerifiedBadge('${escapeHtml(u.username)}')">${isChatZoneVerified(u) ? "✓ Unverify" : "✓ Verify Tick"}</button>` : ""}
                 ${canMod && canKick ? `
                   <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
-                    <option value="1000">1000s</option>
-                    <option value="10000">10000s</option>
-                    <option value="87000">87000s</option>
+                    <option value="100">100 sec</option>
+                    <option value="300">300 sec</option>
+                    <option value="900">900 sec</option>
+                    <option value="5000">5000 sec</option>
+                    <option value="12000">12000 sec</option>
+                    <option value="30000">30000 sec</option>
+                    <option value="85000">85000 sec</option>
                   </select>
                   <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick</button>
                 ` : ""}
@@ -3706,11 +3725,98 @@ function getActiveRoomObj() {
   return found;
 }
 
+let roomChatPage = 1;
+let modActionModalState = {
+  open: false,
+  type: "kick", // "kick" or "ban"
+  targetUsername: ""
+};
+
+function openRoomModAction(type, targetUsername) {
+  const me = getUser(state.currentUser);
+  const target = getUser(targetUsername);
+  if (!me || !target) return;
+  if (type === "kick" && (!hasPower(me, "canKick") || !canModerateTarget(me, target))) {
+    setNotice("err", "Permission denied to kick this user.");
+    render();
+    return;
+  }
+  if (type === "ban" && (!hasPower(me, "canBan") || !canModerateTarget(me, target))) {
+    setNotice("err", "Permission denied to ban this user.");
+    render();
+    return;
+  }
+  modActionModalState = {
+    open: true,
+    type: type === "ban" ? "ban" : "kick",
+    targetUsername: target.username
+  };
+  render();
+}
+
+function closeRoomModAction() {
+  modActionModalState = { open: false, type: "kick", targetUsername: "" };
+  render();
+}
+
+function confirmRoomModAction(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const me = getUser(state.currentUser);
+  const target = getUser(modActionModalState.targetUsername);
+  if (!me || !target) {
+    closeRoomModAction();
+    return;
+  }
+  const reason = (document.getElementById("modActionReasonInput")?.value || "").trim() || "Rule violation in chat room";
+  if (modActionModalState.type === "kick") {
+    if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) return;
+    const sec = parseInt(document.getElementById("modKickDurationSelect")?.value || "300", 10);
+    target.kickedUntil = Date.now() + sec * 1000;
+    target.kickReason = reason;
+    setNotice("ok", `${target.username} kicked out from chatting for ${sec}s. Reason: ${reason}`);
+  } else {
+    if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
+    target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
+    target.banReason = reason;
+    setNotice("ok", `${target.username} banned from chatting. Reason: ${reason}`);
+  }
+  modActionModalState = { open: false, type: "kick", targetUsername: "" };
+  saveState();
+  render();
+}
+
+function renderRoomModActionBoxHtml() {
+  if (!modActionModalState.open || !modActionModalState.targetUsername) return "";
+  const isKick = modActionModalState.type === "kick";
+  const durations = [100, 300, 900, 5000, 12000, 30000, 85000];
+  return `
+    <div class="card-box" style="background:#fff5f5;border:2px solid #c62828;margin-bottom:8px;">
+      <div style="font-weight:bold;color:#c62828;margin-bottom:6px;">
+        ${isKick ? "⏳ Kick Out User from Chatting" : "🚫 Ban User from Chatting"} · <span>${escapeHtml(modActionModalState.targetUsername)}</span>
+      </div>
+      <form onsubmit="confirmRoomModAction(event)">
+        ${isKick ? `
+          <label class="field-lbl" style="margin-top:0;">Kick Duration (Seconds):</label>
+          <select id="modKickDurationSelect" style="margin-bottom:6px;">
+            ${durations.map(d => `<option value="${d}">${d} sec</option>`).join("")}
+          </select>
+        ` : ""}
+        <label class="field-lbl" style="margin-top:0;">Reason:</label>
+        <input type="text" id="modActionReasonInput" placeholder="Enter reason for ${isKick ? "kick out" : "ban"}..." required style="margin-bottom:6px;">
+        <div style="display:flex;gap:6px;">
+          <button type="submit" class="btn btn-danger">${isKick ? "Confirm Kick Out" : "Confirm Ban"}</button>
+          <button type="button" class="btn" onclick="closeRoomModAction()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
 function getRoomActiveChatters(roomObj, me) {
   const list = [];
   const seen = new Set();
   const addChatter = (u) => {
-    if (!u || isBanned(u)) return;
+    if (!u) return;
     const low = u.username.toLowerCase();
     if (seen.has(low)) return;
     seen.add(low);
@@ -3745,15 +3851,54 @@ function renderRoomChattersBelowHtml(roomObj, me) {
   `;
 }
 
+function getPagedRoomMessages(room) {
+  const allMsgs = (room && Array.isArray(room.messages)) ? room.messages : [];
+  const perPage = 25;
+  const totalPages = Math.max(1, Math.ceil(allMsgs.length / perPage));
+  if (!roomChatPage || roomChatPage < 1) roomChatPage = totalPages;
+  if (roomChatPage > totalPages) roomChatPage = totalPages;
+  const startIdx = (roomChatPage - 1) * perPage;
+  const endIdx = Math.min(allMsgs.length, startIdx + perPage);
+  return {
+    allMsgs,
+    pagedMsgs: allMsgs.slice(startIdx, endIdx),
+    page: roomChatPage,
+    totalPages,
+    startIdx,
+    endIdx
+  };
+}
+
+function changeRoomChatPage(nextPage) {
+  const room = getActiveRoomObj();
+  if (!room) return;
+  const allMsgs = Array.isArray(room.messages) ? room.messages : [];
+  const totalPages = Math.max(1, Math.ceil(allMsgs.length / 25));
+  roomChatPage = Math.max(1, Math.min(totalPages, nextPage));
+  renderRoomMessagesOnly(true);
+}
+
 function renderRoomMessagesListHtml(room, me) {
-  if (!room || !Array.isArray(room.messages) || !room.messages.length) {
-    return `<div style="color:#666;">No messages in this room yet.</div>`;
-  }
+  const pager = getPagedRoomMessages(room);
   const canKick = hasPower(me, "canKick");
   const canBan = hasPower(me, "canBan");
   const canDelMsg = hasPower(me, "canDeleteMsg");
 
-  return room.messages.map(m => {
+  const pagerBar = `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #e0e0e0;font-size:11px;">
+      <span>Page <b>${pager.page}</b> / <b>${pager.totalPages}</b> (${pager.allMsgs.length} chats)</span>
+      <span style="display:flex;gap:4px;">
+        <button type="button" class="btn" style="padding:2px 7px;font-size:10px;" ${pager.page <= 1 ? "disabled" : ""} onclick="changeRoomChatPage(${pager.page - 1})">Prev</button>
+        <button type="button" class="btn" style="padding:2px 7px;font-size:10px;" ${pager.page >= pager.totalPages ? "disabled" : ""} onclick="changeRoomChatPage(${pager.page + 1})">Next</button>
+      </span>
+    </div>
+  `;
+
+  if (!pager.pagedMsgs.length) {
+    return `${pagerBar}<div style="color:#666;">No messages in this room yet.</div>`;
+  }
+
+  return pagerBar + pager.pagedMsgs.map(m => {
     const senderUser = getUser(m.sender);
     const sRole = senderUser ? senderUser.role : (m.role || "Member");
     const canMod = senderUser && !isBotUsername(senderUser.username) && canModerateTarget(me, senderUser);
@@ -3767,8 +3912,8 @@ function renderRoomMessagesListHtml(room, me) {
       <span style="${textStyle}">${formatAnimatedEmojis(m.text)}</span>
       ${hasExtraActions ? `
         <div style="margin-top:2px;font-size:11px;display:flex;gap:8px;">
-          ${canMod && canKick ? `<a href="#" onclick="roomQuickKick('${escapeHtml(m.sender)}');return false;" style="color:#d84315;">Kick</a>` : ""}
-          ${canMod && canBan ? `<a href="#" onclick="roomQuickBan('${escapeHtml(m.sender)}');return false;" style="color:#b71c1c;">Ban</a>` : ""}
+          ${canMod && canKick ? `<a href="#" onclick="openRoomModAction('kick', '${escapeHtml(m.sender)}');return false;" style="color:#d84315;">Kick</a>` : ""}
+          ${canMod && canBan ? `<a href="#" onclick="openRoomModAction('ban', '${escapeHtml(m.sender)}');return false;" style="color:#b71c1c;">Ban</a>` : ""}
           ${canDelMsg ? `<a href="#" onclick="deleteRoomMsg(${m.id});return false;" style="color:#555;">Delete Msg</a>` : ""}
         </div>
       ` : ""}
@@ -3791,7 +3936,11 @@ function setRoomRefreshInterval(sec) {
 
 function refreshCurrentPage() {
   state = loadState();
-  
+  restorePageStateFromHash();
+  setupRoomAutoRefresh();
+  render();
+}
+
 (function initSwipeDownPullToRefresh() {
   let startY = 0;
   let pulling = false;
@@ -3833,11 +3982,6 @@ function refreshCurrentPage() {
     pulling = false;
   }, { passive: true });
 })();
-
-restorePageStateFromHash();
-  setupRoomAutoRefresh();
-  render();
-}
 
 function triggerSecurityShield() {
   const shield = document.getElementById("czSecurityShield");
@@ -3919,19 +4063,34 @@ function renderRoom(app, me) {
     return;
   }
   const room = getActiveRoomObj();
-  lastRenderedMsgSignature = getRoomMessagesSignature(room);
   if (!room) { navigate("home"); return; }
+  const totalMsgs = Array.isArray(room.messages) ? room.messages.length : 0;
+  roomChatPage = Math.max(1, Math.ceil(totalMsgs / 25));
+  lastRenderedMsgSignature = getRoomMessagesSignature(room);
 
   const canClear = hasPower(me, "canClearRoom");
   const canStyle = hasPower(me, "canBoldUnderline");
   const emojis = ["😂", "😍", "🔥", "🎉", "👏", "❤️", "😎", "🙏"];
   const refreshSec = (state.roomRefreshSec === 1 || state.roomRefreshSec === 3 || state.roomRefreshSec === 0) ? state.roomRefreshSec : 3;
 
+  const userBanned = isBanned(me);
+  const userKicked = isKicked(me);
+  const chatBlocked = userBanned || userKicked;
+  let chatBlockNotice = "";
+  if (userBanned) {
+    chatBlockNotice = `<div class="notice-err">🚫 You are Banned from chatting${me.banReason ? " — Reason: " + escapeHtml(me.banReason) : ""}.</div>`;
+  } else if (userKicked) {
+    const remSec = Math.max(1, Math.ceil((me.kickedUntil - Date.now()) / 1000));
+    chatBlockNotice = `<div class="notice-err">⏳ You are Kicked Out from chatting for <b>${remSec}s</b>${me.kickReason ? " — Reason: " + escapeHtml(me.kickReason) : ""}. You can still visit all menus.</div>`;
+  }
+
   app.innerHTML = `
     ${renderNoticeHtml()}
+    ${chatBlockNotice}
     <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)}</div>
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-      <button type="button" class="btn" onclick="navigate('home')">Home</button>
+      <button type="button" class="btn" onclick="navigate('home')">Back to Chat Room</button>
+      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
       <button type="button" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
       <span style="font-size:11px;color:#333;">Auto:</span>
       <button type="button" class="btn ${refreshSec === 1 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(1)">1s</button>
@@ -3944,25 +4103,33 @@ function renderRoom(app, me) {
       ${canClear ? `<button type="button" class="btn btn-danger" style="font-size:11px;" onclick="clearRoomMsgs()">Clear Room</button>` : ""}
     </div>
 
+    ${renderRoomModActionBoxHtml()}
+
     <div id="roomMessagesContainer" class="card-box">
       ${renderRoomMessagesListHtml(room, me)}
     </div>
 
-    <form onsubmit="sendRoomMsg(event)" class="card-box">
-      <div style="margin-bottom:5px;">
-        ${emojis.map(em => `<button type="button" class="btn" style="padding:2px 6px;margin:1px;" onclick="insertEmoji('${em}')"><span class="anim-emoji">${em}</span></button>`).join("")}
+    ${chatBlocked ? `
+      <div class="card-box" style="background:#fff5f5;border-color:#f5c6cb;color:#b71c1c;font-weight:bold;">
+        Chatting is disabled for your account (${userBanned ? "Banned" : "Kicked Out"}). Use "Back to Chat Room" or "Home" to navigate.
       </div>
-      ${canStyle ? `
-        <div style="margin-bottom:5px;font-size:11px;">
-          <label><input type="checkbox" id="chatBold"> <b>Bold</b></label>
-          <label style="margin-left:8px;"><input type="checkbox" id="chatUnderline"> <u>Underline</u></label>
+    ` : `
+      <form onsubmit="sendRoomMsg(event)" class="card-box">
+        <div style="margin-bottom:5px;">
+          ${emojis.map(em => `<button type="button" class="btn" style="padding:2px 6px;margin:1px;" onclick="insertEmoji('${em}')"><span class="anim-emoji">${em}</span></button>`).join("")}
         </div>
-      ` : ""}
-      <input type="text" id="roomMsgInput" placeholder="Type message here..." required>
-      <div style="margin-top:6px;">
-        <button type="submit" class="btn btn-primary">Send</button>
-      </div>
-    </form>
+        ${canStyle ? `
+          <div style="margin-bottom:5px;font-size:11px;">
+            <label><input type="checkbox" id="chatBold"> <b>Bold</b></label>
+            <label style="margin-left:8px;"><input type="checkbox" id="chatUnderline"> <u>Underline</u></label>
+          </div>
+        ` : ""}
+        <input type="text" id="roomMsgInput" placeholder="Type message here..." required>
+        <div style="margin-top:6px;">
+          <button type="submit" class="btn btn-primary">Send</button>
+        </div>
+      </form>
+    `}
 
     <div id="roomChattersWrapper">
       ${renderRoomChattersBelowHtml(room, me)}
@@ -4001,16 +4168,25 @@ function sendRoomMsg(e) {
   const room = getActiveRoomObj();
   const inp = document.getElementById("roomMsgInput");
   if (!me || !room || !inp) return;
+  if (isBanned(me)) {
+    setNotice("err", "You are banned from chatting.");
+    render();
+    return;
+  }
+  if (isKicked(me)) {
+    const remSec = Math.max(1, Math.ceil((me.kickedUntil - Date.now()) / 1000));
+    setNotice("err", `You are kicked out from chatting for ${remSec} more seconds.`);
+    render();
+    return;
+  }
   const text = inp.value.trim();
   if (!text) return;
 
   const violationReason = detectRestrictedContactOrWebsite(text);
   if (violationReason) {
     me.kickedUntil = Date.now() + 300 * 1000;
-    me.online = false;
-    state.currentUser = null;
-    state.page = "login";
-    setNotice("err", `You were Kicked Out for 300 seconds. Reason: ${violationReason}`);
+    me.kickReason = violationReason;
+    setNotice("err", `You were Kicked Out from chatting for 300 seconds. Reason: ${violationReason}`);
     saveState();
     render();
     return;
@@ -4036,6 +4212,8 @@ function sendRoomMsg(e) {
     const targetRoom = state.rooms.find(r => r.name === room.name);
     if (targetRoom) targetRoom.messages.push(msgObj);
   }
+  const updatedCount = Array.isArray(room.messages) ? room.messages.length : 1;
+  roomChatPage = Math.max(1, Math.ceil(updatedCount / 25));
   me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
   playChatNotificationSound();
   saveState();
@@ -4052,6 +4230,7 @@ function clearRoomMsgs() {
     const targetRoom = state.rooms.find(r => r.name === room.name);
     if (targetRoom) targetRoom.messages = [];
   }
+  roomChatPage = 1;
   setNotice("ok", `${room.name} cleared.`);
   saveState();
   render();
@@ -4074,25 +4253,11 @@ function deleteRoomMsg(msgId) {
 }
 
 function roomQuickKick(username) {
-  const me = getUser(state.currentUser);
-  const target = getUser(username);
-  if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) return;
-  target.kickedUntil = Date.now() + 1000 * 1000;
-  target.online = false;
-  setNotice("ok", `${username} kicked out.`);
-  saveState();
-  render();
+  openRoomModAction("kick", username);
 }
 
 function roomQuickBan(username) {
-  const me = getUser(state.currentUser);
-  const target = getUser(username);
-  if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
-  target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
-  target.online = false;
-  setNotice("ok", `${username} banned.`);
-  saveState();
-  render();
+  openRoomModAction("ban", username);
 }
 
 function toggleCpUserActions(username) {
