@@ -1904,6 +1904,7 @@ function renderProfile(app, me) {
         <div><b>Registration Date :</b> ${escapeHtml(regDateText)}</div>
         <div><b>Last Seen :</b> ${escapeHtml(lastSeenText)}</div>
         <div><b>IP Address :</b> ${escapeHtml(ipText)}</div>
+        ${(isSelf || isOwner) ? `<div><b>Email :</b> <span style="color:#0d47a1;font-weight:bold;">${escapeHtml(target.email || "Not set")}</span></div>` : ""}
         <div><b>About :</b> ${escapeHtml(target.about)}</div>
         ${isOwner ? `<div><b>Password :</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
@@ -1944,6 +1945,10 @@ function renderProfile(app, me) {
       <form onsubmit="saveProfileEdit(event, '${escapeHtml(target.username)}')" class="card-box">
         <label class="field-lbl">Real Name:</label>
         <input type="text" id="edRealName" value="${escapeHtml(target.realName)}">
+        ${(isSelf || isOwner) ? `
+          <label class="field-lbl">Email:</label>
+          <input type="email" id="edEmail" value="${escapeHtml(target.email || "")}" placeholder="Enter email address">
+        ` : ""}
         <label class="field-lbl">Location:</label>
         <input type="text" id="edLocation" value="${escapeHtml(target.location)}">
         <label class="field-lbl">About:</label>
@@ -1961,9 +1966,16 @@ function renderProfile(app, me) {
 
 function saveProfileEdit(e, targetUsername) {
   e.preventDefault();
+  const me = getUser(state.currentUser);
   const target = getUser(targetUsername);
   if (!target) return;
+  const isSelfSave = Boolean(me && target.username.toLowerCase() === me.username.toLowerCase());
+  const isOwnerSave = Boolean(me && me.role === "Owner");
   target.realName = document.getElementById("edRealName").value.trim() || target.realName;
+  if (isSelfSave || isOwnerSave) {
+    const emailInp = document.getElementById("edEmail");
+    if (emailInp) target.email = emailInp.value.trim();
+  }
   target.location = document.getElementById("edLocation").value.trim() || target.location;
   target.about = document.getElementById("edAbout").value.trim();
   setNotice("ok", `Profile updated for ${target.username}.`);
