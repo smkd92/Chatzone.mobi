@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatZone - Community &amp; Chat</title>
+  <title>ChatZone - Not Just Chatting!!!</title>
   <style>
     /* Straight square WAP/mobile layout: 0px border-radius, flat bars, no mobile card framing */
     * {
@@ -25,13 +25,16 @@
       overflow-x: hidden;
     }
 
-    /* Straight square header bar */
+    /* Straight square header bar without top green line */
     .sq-header {
       width: 100%;
       background: #ffffff;
       border-bottom: 1px solid #cccccc;
       padding: 6px 8px;
       text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     /* Pushed-down header bar when inside Home view */
@@ -46,6 +49,20 @@
       font-weight: bold;
       text-decoration: none;
       display: inline-block;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+      background: #f1f8e9;
+      padding: 1px 5px;
+    }
+
+    .sync-badge.offline {
+      color: #b71c1c;
+      border-color: #ffcdd2;
+      background: #ffebee;
     }
 
     /* Straight square footer bar */
@@ -366,7 +383,7 @@
       display: block;
     }
 
-    /* Chat Room Screenshot-Inspired Styling */
+    /* Chat Room Layout */
     .room-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -676,6 +693,31 @@
       background: #d8d8d8;
     }
 
+    .cp-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin: 4px 0 6px 0;
+      border-bottom: 1px solid #cccccc;
+      padding-bottom: 4px;
+    }
+
+    .cp-tab-btn {
+      padding: 3px 7px;
+      border: 1px solid #888888;
+      background: #f0f0f0;
+      color: #111111;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .cp-tab-btn.active {
+      background: #1c54b2;
+      color: #ffffff;
+      border-color: #133c82;
+      font-weight: bold;
+    }
+
     .cp-section {
       border: 1px solid #cccccc;
       background: #ffffff;
@@ -739,13 +781,31 @@
       margin-bottom: 6px;
       font-size: 12px;
     }
+
+    .chat-send-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .chat-send-row input {
+      flex: 1;
+      width: auto;
+    }
+
+    .chat-line {
+      padding: 3px 0;
+      border-bottom: 1px dotted #dddddd;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Straight Square Header -->
+  <!-- Straight Square Header (no top green border line) -->
   <header class="sq-header">
     <a href="#" class="sq-header-brand" onclick="handleBrandClick(event)">ChatZone</a>
+    <span id="liveSyncStatus" class="sync-badge">Live Sync: Ready</span>
   </header>
 
   <main class="page-body">
@@ -777,7 +837,7 @@
 
       <div class="link-stack" style="margin-top: 6px;">
         <button type="button" class="link-btn" onclick="showBoxMsg('loginMsg', 'Owner login: Chatzone / 123456 or register a new account.', 'ok')">Forgot Password?</button>
-        <button type="button" class="link-btn" onclick="showBoxMsg('loginMsg', 'Accounts sync with local storage and ChatZone database.', 'ok')">Verify an account!</button>
+        <button type="button" class="link-btn" onclick="syncFromFirebase(true)">Sync Live Server Now</button>
       </div>
 
       <div style="margin-top: 8px; font-size: 12px;">
@@ -957,11 +1017,11 @@
           <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close Room</button>
         </div>
 
-        <!-- Room Controls: Sound On/Off, Auto Refresh, Manual Refresh, IST Clock -->
+        <!-- Room Controls: Sound On/Off, Auto Refresh (Live 2s), Manual Refresh, IST Clock -->
         <div class="room-toolbar">
           <div class="room-toolbar-group">
             <button type="button" id="soundToggleBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleChatSound()">Sound: ON</button>
-            <button type="button" id="autoRefreshBtn" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="toggleAutoRefresh()">Auto Refresh: OFF</button>
+            <button type="button" id="autoRefreshBtn" class="btn-sq active-toggle" style="margin:0; padding:2px 6px;" onclick="toggleAutoRefresh()">Auto Refresh: ON</button>
             <button type="button" class="btn-sq" style="margin:0; padding:2px 6px;" onclick="manualRefreshRoom()">Refresh</button>
           </div>
           <div id="roomIstClock" style="font-weight:bold; color:#1c54b2;">IST --:--:--</div>
@@ -969,7 +1029,7 @@
 
         <div id="roomStatusBanner" class="msg-box" style="margin:4px 0;"></div>
 
-        <!-- Kick / Ban Action Form for Authorized Roles / Owner -->
+        <!-- Kick / Ban Action Form -->
         <div id="roomModFormPanel" class="mod-modal-panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <strong id="roomModFormTitle" style="color:#c62828;">Moderation Action</strong>
@@ -994,7 +1054,7 @@
         <!-- Pagination Bar (20 chats per page) -->
         <div class="pagination-bar">
           <button type="button" id="prevPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(-1)">Prev</button>
-          <span id="chatPageIndicator">Page 1 / 1 (0 msgs)</span>
+          <span id="chatPageIndicator">Page 1 / 1 (0 total)</span>
           <button type="button" id="nextPageBtn" class="btn-sq" style="margin:0; padding:2px 8px;" onclick="changeChatPage(1)">Next</button>
         </div>
 
@@ -1112,7 +1172,7 @@
         <button type="button" class="btn-equal-4" onclick="handleProfileAction('report')">Report</button>
       </div>
 
-      <!-- Profile Kick Out & Ban panel for authorized users -->
+      <!-- Profile Kick Out & Ban panel -->
       <div id="profileModControlsBox" class="cp-section" style="display:none; border-color:#c62828;">
         <div class="cp-section-title" style="color:#c62828;">Room Moderation (Kick Out / Ban)</div>
         <label class="field-label" for="profileKickMinutes">Kick Out Time (1 - 5000 Minutes):</label>
@@ -1224,8 +1284,17 @@
 
       <div id="cpMsg" class="msg-box"></div>
 
+      <!-- Categorized Tabs -->
+      <div class="cp-tabs-bar">
+        <button type="button" class="cp-tab-btn active" id="cpTabBtn-stats" onclick="switchCpTab('stats')">1. Stats</button>
+        <button type="button" class="cp-tab-btn" id="cpTabBtn-roles" onclick="switchCpTab('roles')">2. Roles &amp; Style</button>
+        <button type="button" class="cp-tab-btn" id="cpTabBtn-czupdate" onclick="switchCpTab('czupdate')">3. CZ Update</button>
+        <button type="button" class="cp-tab-btn" id="cpTabBtn-rooms" onclick="switchCpTab('rooms')">4. Chat Rooms</button>
+        <button type="button" class="cp-tab-btn" id="cpTabBtn-users" onclick="switchCpTab('users')">5. Users &amp; Ban</button>
+      </div>
+
       <!-- Category 1: Statistics & Registrations -->
-      <div class="cp-section">
+      <div id="cpTab-stats" class="cp-section">
         <div class="cp-section-title">1. Statistics &amp; Registrations</div>
         <div class="stats-grid">
           <div class="stat-cell">Total Registered: <strong id="cpTotalReg">0</strong></div>
@@ -1237,8 +1306,8 @@
       </div>
 
       <!-- Category 2: Role Powers & Styling -->
-      <div class="cp-section">
-        <div class="cp-section-title">2. Role Powers &amp; Styling</div>
+      <div id="cpTab-roles" class="cp-section" style="display:none;">
+        <div class="cp-section-title">2. Role Powers &amp; Name Styling</div>
         <label class="field-label" for="cpRoleSelect">Select Role:</label>
         <select id="cpRoleSelect" onchange="loadRoleEditor()">
           <option value="User">User</option>
@@ -1284,7 +1353,7 @@
       </div>
 
       <!-- Category 3: CZ Update Manager -->
-      <div class="cp-section">
+      <div id="cpTab-czupdate" class="cp-section" style="display:none;">
         <div class="cp-section-title">3. CZ Update Manager</div>
         <label class="field-label" for="czUpdateInput">CZ Update Announcement Text:</label>
         <textarea id="czUpdateInput"></textarea>
@@ -1297,7 +1366,7 @@
       </div>
 
       <!-- Category 4: Chat Rooms Manager -->
-      <div class="cp-section">
+      <div id="cpTab-rooms" class="cp-section" style="display:none;">
         <div class="cp-section-title">4. Chat Rooms Manager</div>
         <label class="field-label" for="newRoomNameInput">Create New Room:</label>
         <div style="display:flex; gap:4px; flex-wrap:wrap;">
@@ -1310,7 +1379,7 @@
       </div>
 
       <!-- Category 5: Moderation & User Management -->
-      <div class="cp-section">
+      <div id="cpTab-users" class="cp-section" style="display:none;">
         <div class="cp-section-title">5. Moderation &amp; User Management</div>
 
         <div class="field-label" style="font-weight:bold;">Create User:</div>
@@ -1355,14 +1424,14 @@
         projectId: "chatzone-ba8c2",
         storageBucket: "chatzone-ba8c2.firebasestorage.app",
         messagingSenderId: "273699233945",
-        appId: "1:273699233945:web:93eef80a224ce074c4d808",
-        measurementId: "G-52F01787Q8"
+        appId: "1:273699233945:web:93eef80a224ce074c4d808"
       };
 
+      const DB_ROOT = FIREBASE_CONFIG.databaseURL + "/chatzoneLiveV3";
       const OWNER_USERNAME = "Chatzone";
       const OWNER_PASSWORD = "123456";
-      const STORAGE_KEY = "chatzone_full_state_v2";
-      const SESSION_KEY = "chatzone_active_session_v2";
+      const STORAGE_KEY = "chatzone_live_state_v3";
+      const SESSION_KEY = "chatzone_live_session_v3";
       const MESSAGES_PER_PAGE = 20;
 
       const DEFAULT_AVATAR =
@@ -1375,7 +1444,7 @@
           "</svg>"
         );
 
-      // Small 12px green starburst verified tick SVG placed strictly after verified usernames
+      // Small 12px green starburst verified tick SVG placed strictly at the end of verified usernames
       const VERIFIED_TICK_SVG =
         '<svg class="mini-ico" viewBox="0 0 12 12" title="ChatZone Verified">' +
         '<polygon points="6,0.5 7.4,2.1 9.5,1.6 9.8,3.7 11.8,4.6 10.6,6.4 11.5,8.4 9.5,9 9.1,11.1 7,10.5 5.4,11.9 4.1,10.1 2,10.3 2.1,8.2 0.3,7.1 1.7,5.4 1.1,3.3 3.2,3.1 4.1,1.1" fill="#2e7d32"/>' +
@@ -1386,15 +1455,23 @@
       let activeRoomName = null;
       let currentChatPage = 1;
       let soundEnabled = true;
-      let autoRefreshEnabled = false;
-      let autoRefreshTimer = null;
+      let autoRefreshEnabled = true;
+      let livePollTimer = null;
       let clockInterval = null;
       let viewedProfileUsername = null;
       let stagedPhotoDataUrl = null;
-      let activeModMode = "kick"; // "kick" or "ban"
+      let activeModMode = "kick";
+      let activeCpTab = "stats";
       let audioCtx = null;
+      let isSyncing = false;
+      let lastKnownMsgCountMap = {};
 
-      // Return current Indian Standard Time (Asia/Kolkata) formatted in 12-hour format with AM/PM
+      // Encode/decode safe Firebase RTDB keys
+      function encodeFbKey(raw) {
+        return encodeURIComponent(String(raw)).replace(/\./g, "%2E");
+      }
+
+      // 12-hour Indian Standard Time (Asia/Kolkata)
       function formatIndianTime12h(dateInput) {
         try {
           const d = dateInput ? new Date(dateInput) : new Date();
@@ -1424,7 +1501,6 @@
         }
       }
 
-      // Synthesize subtle chat sound via Web Audio API when Sound is ON
       function playChatTone(kind) {
         if (!soundEnabled) return;
         try {
@@ -1610,11 +1686,12 @@
                 id: "m-init-1",
                 type: "chat",
                 sender: "Chatzone",
-                text: "Welcome to Tamil room. Click any name to tag without @, or click avatar to view profile.",
+                text: "Welcome to Tamil room. Click any name to tag without @, or click photo to view profile.",
                 taggedUsers: [],
                 bold: false,
                 underline: false,
-                time: "11:30 AM"
+                time: "11:30 AM",
+                ts: 1700000000000
               }
             ],
             "Telugu": [],
@@ -1644,7 +1721,30 @@
         } catch (err) {}
       }
 
-      function loadPersistentState() {
+      function updateSyncIndicator(statusText, isError) {
+        const badge = document.getElementById("liveSyncStatus");
+        if (!badge) return;
+        badge.textContent = statusText;
+        badge.classList.toggle("offline", Boolean(isError));
+      }
+
+      function ensureOwnerAccountIntegrity() {
+        const ownerIdx = state.users.findIndex(function (u) {
+          return u.username && u.username.toLowerCase() === OWNER_USERNAME.toLowerCase();
+        });
+        if (ownerIdx === -1) {
+          state.users.unshift(createDefaultState().users[0]);
+        } else {
+          state.users[ownerIdx].username = OWNER_USERNAME;
+          state.users[ownerIdx].password = OWNER_PASSWORD;
+          state.users[ownerIdx].role = "Owner";
+          state.users[ownerIdx].verified = true;
+          state.users[ownerIdx].banned = false;
+          state.users[ownerIdx].kickedUntil = 0;
+        }
+      }
+
+      function loadLocalState() {
         const base = createDefaultState();
         try {
           const rawLocal = safeGetItem(window.localStorage, STORAGE_KEY);
@@ -1659,20 +1759,7 @@
               state.users = Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : base.users;
             }
           }
-
-          const ownerIdx = state.users.findIndex(function (u) {
-            return u.username.toLowerCase() === OWNER_USERNAME.toLowerCase();
-          });
-          if (ownerIdx === -1) {
-            state.users.unshift(createDefaultState().users[0]);
-          } else {
-            state.users[ownerIdx].username = OWNER_USERNAME;
-            state.users[ownerIdx].password = OWNER_PASSWORD;
-            state.users[ownerIdx].role = "Owner";
-            state.users[ownerIdx].verified = true;
-            state.users[ownerIdx].banned = false;
-            state.users[ownerIdx].kickedUntil = 0;
-          }
+          ensureOwnerAccountIntegrity();
 
           const sessUser = safeGetItem(window.sessionStorage, SESSION_KEY) || safeGetItem(window.localStorage, SESSION_KEY);
           if (sessUser) {
@@ -1691,10 +1778,9 @@
         }
       }
 
-      function savePersistentState() {
+      function saveLocalStateOnly() {
         try {
-          const serialized = JSON.stringify(state);
-          safeSetItem(window.localStorage, STORAGE_KEY, serialized);
+          safeSetItem(window.localStorage, STORAGE_KEY, JSON.stringify(state));
           if (state.loggedInUsername) {
             safeSetItem(window.sessionStorage, SESSION_KEY, state.loggedInUsername);
             safeSetItem(window.localStorage, SESSION_KEY, state.loggedInUsername);
@@ -1702,24 +1788,191 @@
             try { window.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
             try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
           }
-          syncFirebaseNonBlocking("chatzoneApp", {
-            czUpdate: state.czUpdate,
-            generalPowers: state.generalPowers,
-            roleSettings: state.roleSettings,
-            rooms: state.rooms
-          });
         } catch (err) {}
       }
 
-      function syncFirebaseNonBlocking(path, data) {
-        try {
-          if (!FIREBASE_CONFIG.databaseURL || typeof fetch !== "function") return;
-          fetch(`${FIREBASE_CONFIG.databaseURL}/${path}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data)
-          }).catch(function () {});
-        } catch (err) {}
+      // Atomic push of specific nodes to Firebase RTDB so concurrent users never overwrite each other's messages
+      function fbPutNode(subPath, payload) {
+        if (!FIREBASE_CONFIG.databaseURL || typeof fetch !== "function") return Promise.resolve();
+        return fetch(`${DB_ROOT}/${subPath}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function pushUserToFirebase(userObj) {
+        if (!userObj || !userObj.username) return;
+        fbPutNode("users/" + encodeFbKey(userObj.username.toLowerCase()), userObj);
+      }
+
+      function pushRoomMessageToFirebase(roomName, msgObj) {
+        if (!roomName || !msgObj || !msgObj.id) return;
+        fbPutNode(
+          "rooms/" + encodeFbKey(roomName) + "/messages/" + encodeFbKey(msgObj.id),
+          msgObj
+        );
+        fbPutNode("rooms/" + encodeFbKey(roomName) + "/name", roomName);
+      }
+
+      function pushConfigToFirebase() {
+        fbPutNode("meta", {
+          czUpdate: state.czUpdate,
+          generalPowers: state.generalPowers,
+          roleSettings: state.roleSettings,
+          roomList: Object.keys(state.rooms || {})
+        });
+      }
+
+      // Pull live state from Firebase RTDB and merge atomically with local state
+      function syncFromFirebase(showBannerFeedback) {
+        if (isSyncing || !FIREBASE_CONFIG.databaseURL || typeof fetch !== "function") return;
+        isSyncing = true;
+
+        fetch(`${DB_ROOT}.json`)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (remoteData) {
+            isSyncing = false;
+            updateSyncIndicator("Live Sync: Connected", false);
+
+            // First-time bootstrap if Firebase node is empty
+            if (!remoteData || typeof remoteData !== "object") {
+              pushConfigToFirebase();
+              state.users.forEach(pushUserToFirebase);
+              Object.keys(state.rooms).forEach(function (rName) {
+                fbPutNode("rooms/" + encodeFbKey(rName) + "/name", rName);
+                (state.rooms[rName] || []).forEach(function (m) {
+                  pushRoomMessageToFirebase(rName, m);
+                });
+              });
+              return;
+            }
+
+            // 1. Merge Meta (czUpdate, generalPowers, roleSettings, roomList)
+            if (remoteData.meta && typeof remoteData.meta === "object") {
+              if (remoteData.meta.czUpdate) {
+                state.czUpdate = Object.assign(state.czUpdate, remoteData.meta.czUpdate);
+              }
+              if (remoteData.meta.generalPowers) {
+                state.generalPowers = Object.assign(state.generalPowers, remoteData.meta.generalPowers);
+              }
+              if (remoteData.meta.roleSettings) {
+                state.roleSettings = Object.assign(state.roleSettings, remoteData.meta.roleSettings);
+              }
+              if (Array.isArray(remoteData.meta.roomList)) {
+                const remoteRoomSet = {};
+                remoteData.meta.roomList.forEach(function (rn) {
+                  if (rn) {
+                    remoteRoomSet[rn] = true;
+                    if (!state.rooms[rn]) state.rooms[rn] = [];
+                  }
+                });
+                Object.keys(state.rooms).forEach(function (localRn) {
+                  if (!remoteRoomSet[localRn]) {
+                    delete state.rooms[localRn];
+                  }
+                });
+              }
+            }
+
+            // 2. Merge Users map
+            if (remoteData.users && typeof remoteData.users === "object") {
+              const current = getCurrentUser();
+              const currentLower = current ? current.username.toLowerCase() : "";
+              const mergedUsersMap = {};
+
+              state.users.forEach(function (u) {
+                mergedUsersMap[u.username.toLowerCase()] = u;
+              });
+
+              Object.keys(remoteData.users).forEach(function (k) {
+                const ru = remoteData.users[k];
+                if (!ru || !ru.username) return;
+                const uLower = ru.username.toLowerCase();
+                const localU = mergedUsersMap[uLower];
+
+                if (!localU) {
+                  mergedUsersMap[uLower] = ru;
+                } else {
+                  // Keep local online status for self, but pull remote moderation (banned/kickedUntil/verified/role/inbox)
+                  const preserveOnline = uLower === currentLower ? localU.online : Boolean(ru.online);
+                  const mergedInbox = mergeInboxArrays(localU.inbox || [], ru.inbox || []);
+                  mergedUsersMap[uLower] = Object.assign({}, localU, ru, {
+                    online: preserveOnline,
+                    inbox: mergedInbox
+                  });
+                }
+              });
+
+              state.users = Object.values(mergedUsersMap);
+              ensureOwnerAccountIntegrity();
+            }
+
+            // 3. Merge Rooms & Messages by unique message ID
+            let incomingNewMessageInActiveRoom = false;
+            if (remoteData.rooms && typeof remoteData.rooms === "object") {
+              Object.keys(remoteData.rooms).forEach(function (encodedKey) {
+                const roomObj = remoteData.rooms[encodedKey];
+                if (!roomObj || typeof roomObj !== "object") return;
+                const rName = roomObj.name || decodeURIComponent(encodedKey);
+                if (!state.rooms[rName]) state.rooms[rName] = [];
+
+                const remoteMsgsObj = roomObj.messages && typeof roomObj.messages === "object" ? roomObj.messages : {};
+                const byId = {};
+                state.rooms[rName].forEach(function (m) {
+                  if (m && m.id) byId[m.id] = m;
+                });
+
+                const prevCount = Object.keys(byId).length;
+                Object.keys(remoteMsgsObj).forEach(function (mKey) {
+                  const rm = remoteMsgsObj[mKey];
+                  if (rm && rm.id && !byId[rm.id]) {
+                    byId[rm.id] = rm;
+                  }
+                });
+
+                const sortedMsgs = Object.values(byId).sort(function (a, b) {
+                  return (Number(a.ts) || 0) - (Number(b.ts) || 0);
+                });
+
+                if (rName === activeRoomName && sortedMsgs.length > prevCount) {
+                  incomingNewMessageInActiveRoom = true;
+                }
+                state.rooms[rName] = sortedMsgs;
+              });
+            }
+
+            saveLocalStateOnly();
+            renderAll();
+
+            if (incomingNewMessageInActiveRoom) {
+              playChatTone("msg");
+            }
+            if (showBannerFeedback) {
+              showBoxMsg("loginMsg", "Synced with ChatZone live server.", "ok");
+            }
+          })
+          .catch(function () {
+            isSyncing = false;
+            updateSyncIndicator("Offline / Local Mode", true);
+          });
+      }
+
+      function mergeInboxArrays(arrA, arrB) {
+        const seen = {};
+        const out = [];
+        arrA.concat(arrB).forEach(function (item) {
+          if (!item) return;
+          const sig = String(item.from || "") + "::" + String(item.text || "");
+          if (!seen[sig]) {
+            seen[sig] = true;
+            out.push(item);
+          }
+        });
+        return out;
       }
 
       function getCurrentUser() {
@@ -1799,6 +2052,10 @@
           .replace(/"/g, "&quot;");
       }
 
+      function escapeRegex(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
       function formatUsernameHtml(userObj) {
         if (!userObj) return "";
         const role = getUserRole(userObj);
@@ -1851,14 +2108,8 @@
             document.body.classList.remove("home-active");
           }
 
-          if (finalView !== "view-home") {
-            stopAutoRefreshTimer();
-          } else if (autoRefreshEnabled && activeRoomName) {
-            startAutoRefreshTimer();
-          }
-
           state.activeView = finalView;
-          savePersistentState();
+          saveLocalStateOnly();
 
           if (finalView === "view-register") {
             drawCaptcha();
@@ -1932,7 +2183,7 @@
           });
 
           if (!found) {
-            showBoxMsg("loginMsg", "Invalid username or password.", "error");
+            showBoxMsg("loginMsg", "Invalid username or password. Click 'Sync Live Server Now' if recently registered.", "error");
             return;
           }
 
@@ -1944,7 +2195,8 @@
           found.online = true;
           found.lastSeen = "Online Now";
           state.loggedInUsername = found.username;
-          savePersistentState();
+          saveLocalStateOnly();
+          pushUserToFirebase(found);
           clearAllBoxMsgs();
           showView("view-home");
         } catch (err) {
@@ -1954,16 +2206,16 @@
 
       function handleLogout() {
         try {
-          stopAutoRefreshTimer();
           const current = getCurrentUser();
           if (current && !isOwner(current)) {
             current.online = false;
             current.lastSeen = "Just now";
+            pushUserToFirebase(current);
           }
           state.loggedInUsername = null;
           activeRoomName = null;
           viewedProfileUsername = null;
-          savePersistentState();
+          saveLocalStateOnly();
           const form = document.getElementById("loginForm");
           if (form) form.reset();
           showView("view-login");
@@ -2046,11 +2298,12 @@
           };
 
           state.users.push(newUser);
-          savePersistentState();
+          saveLocalStateOnly();
+          pushUserToFirebase(newUser);
           document.getElementById("registerForm").reset();
           document.getElementById("regLocation").value = "Chennai, India";
           document.getElementById("regMobile").value = "Mobile Web";
-          showBoxMsg("regMsg", "Registration completed! Please log in.", "ok");
+          showBoxMsg("regMsg", "Registration completed & synced! Please log in.", "ok");
           setTimeout(function () {
             showView("view-login");
           }, 700);
@@ -2146,10 +2399,12 @@
         if (countSpan) countSpan.textContent = String(inbox.length);
 
         if (selectEl) {
+          const prevSel = selectEl.value;
           selectEl.innerHTML = state.users
             .filter(function (u) { return !current || u.username !== current.username; })
             .map(function (u) { return `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)}</option>`; })
             .join("");
+          if (prevSel) selectEl.value = prevSel;
         }
 
         if (!container) return;
@@ -2176,7 +2431,8 @@
         if (!target) return;
         target.inbox = target.inbox || [];
         target.inbox.push({ from: current.username, text: text });
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
         input.value = "";
         showBoxMsg("homeMsg", `PM sent to ${recipientName}.`, "ok");
         renderMessagesList();
@@ -2201,7 +2457,8 @@
       function openRoom(roomName) {
         if (!state.rooms[roomName]) return;
         activeRoomName = roomName;
-        currentChatPage = 1;
+        const totalPages = Math.max(1, Math.ceil((state.rooms[roomName] || []).length / MESSAGES_PER_PAGE));
+        currentChatPage = totalPages;
         closeRoomModForm();
         toggleSubPanel("chatPanel", function () {
           document.getElementById("activeRoomTitle").textContent = roomName;
@@ -2209,16 +2466,13 @@
           if (!clockInterval) {
             clockInterval = setInterval(updateRoomClockDisplay, 1000);
           }
-          if (autoRefreshEnabled) {
-            startAutoRefreshTimer();
-          }
+          syncFromFirebase(false);
           renderRoomView();
         });
       }
 
       function closeRoom() {
         activeRoomName = null;
-        stopAutoRefreshTimer();
         closeRoomModForm();
         closeSubPanel("chatPanel");
       }
@@ -2247,37 +2501,36 @@
           btn.textContent = autoRefreshEnabled ? "Auto Refresh: ON" : "Auto Refresh: OFF";
           btn.classList.toggle("active-toggle", autoRefreshEnabled);
         }
-        if (autoRefreshEnabled && activeRoomName) {
-          startAutoRefreshTimer();
-          showBoxMsg("roomStatusBanner", "Auto refresh enabled (every 4s).", "ok");
+        if (autoRefreshEnabled) {
+          startLivePolling();
+          showBoxMsg("roomStatusBanner", "Live Auto Refresh ON (2s sync).", "ok");
         } else {
-          stopAutoRefreshTimer();
-          showBoxMsg("roomStatusBanner", "Auto refresh stopped.", "ok");
+          stopLivePolling();
+          showBoxMsg("roomStatusBanner", "Auto Refresh OFF.", "ok");
         }
       }
 
-      function startAutoRefreshTimer() {
-        stopAutoRefreshTimer();
-        autoRefreshTimer = setInterval(function () {
-          if (activeRoomName && document.getElementById("view-home").classList.contains("active")) {
-            loadPersistentState();
-            renderRoomView();
+      function startLivePolling() {
+        stopLivePolling();
+        livePollTimer = setInterval(function () {
+          if (autoRefreshEnabled) {
+            syncFromFirebase(false);
           }
-        }, 4000);
+        }, 2000);
       }
 
-      function stopAutoRefreshTimer() {
-        if (autoRefreshTimer) {
-          clearInterval(autoRefreshTimer);
-          autoRefreshTimer = null;
+      function stopLivePolling() {
+        if (livePollTimer) {
+          clearInterval(livePollTimer);
+          livePollTimer = null;
         }
       }
 
       function manualRefreshRoom() {
-        loadPersistentState();
+        syncFromFirebase(false);
         renderRoomView();
         playChatTone("msg");
-        showBoxMsg("roomStatusBanner", "Room refreshed at " + formatIndianTime12h() + " IST.", "ok");
+        showBoxMsg("roomStatusBanner", "Synced at " + formatIndianTime12h() + " IST.", "ok");
       }
 
       function changeChatPage(delta) {
@@ -2287,7 +2540,7 @@
         const nextPage = currentChatPage + delta;
         if (nextPage >= 1 && nextPage <= totalPages) {
           currentChatPage = nextPage;
-          renderRoomMessages();
+          renderRoomView();
         }
       }
 
@@ -2301,7 +2554,7 @@
         input.focus();
       }
 
-      // Tag a user by clicking their name WITHOUT any '@' symbol
+      // Tag user by clicking their name WITHOUT any '@' symbol
       function tagUserInComposer(targetUsername) {
         const input = document.getElementById("chatInput");
         if (!input || !targetUsername) return;
@@ -2317,20 +2570,17 @@
         input.focus();
       }
 
-      // Highlight tagged usernames cleanly inside message HTML without requiring '@'
       function renderFormattedMessageBody(msgObj, currentUser) {
         const rawText = String(msgObj.text || "");
         const taggedList = Array.isArray(msgObj.taggedUsers) ? msgObj.taggedUsers : [];
         const myName = currentUser ? currentUser.username.toLowerCase() : "";
 
-        // Build list of known usernames or explicitly tagged names sorted by length desc
         const candidates = [];
         taggedList.forEach(function (t) {
           if (t && candidates.indexOf(t) === -1) candidates.push(t);
         });
         state.users.forEach(function (u) {
           if (u.username && candidates.indexOf(u.username) === -1) {
-            // Only highlight if present in rawText to avoid random noise
             const regexCheck = new RegExp("(^|[^A-Za-z0-9_])" + escapeRegex(u.username) + "(?=$|[^A-Za-z0-9_])", "i");
             if (regexCheck.test(rawText)) {
               candidates.push(u.username);
@@ -2368,10 +2618,6 @@
         if (msgObj.underline) decoStyles.push("text-decoration:underline");
         const styleAttr = decoStyles.length ? ` style="${escapeHtml(decoStyles.join(";"))}"` : "";
         return `<span${styleAttr}>${htmlOutput}</span>`;
-      }
-
-      function escapeRegex(str) {
-        return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       }
 
       function openRoomModForm(mode, preselectedUser) {
@@ -2506,15 +2752,20 @@
             : `${actorUser.username} Unbanned ${target.username} Reason: ${reasonText}`;
         }
 
-        state.rooms[roomName] = state.rooms[roomName] || [];
-        state.rooms[roomName].push({
+        const alertMsgObj = {
           id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           type: "alert",
           text: noticeText,
-          time: timeLabel
-        });
+          time: timeLabel,
+          ts: Date.now()
+        };
 
-        savePersistentState();
+        state.rooms[roomName] = state.rooms[roomName] || [];
+        state.rooms[roomName].push(alertMsgObj);
+
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
+        pushRoomMessageToFirebase(roomName, alertMsgObj);
         playChatTone("alert");
         renderAll();
         return true;
@@ -2531,7 +2782,12 @@
         const idx = list.findIndex(function (m) { return m.id === msgId; });
         if (idx !== -1) {
           list.splice(idx, 1);
-          savePersistentState();
+          saveLocalStateOnly();
+          if (FIREBASE_CONFIG.databaseURL && typeof fetch === "function") {
+            fetch(`${DB_ROOT}/rooms/${encodeFbKey(activeRoomName)}/messages/${encodeFbKey(msgId)}.json`, {
+              method: "DELETE"
+            }).catch(function () {});
+          }
           renderRoomView();
         }
       }
@@ -2541,7 +2797,6 @@
         const current = getCurrentUser();
         const items = state.rooms[activeRoomName] || [];
 
-        // Clamp page if messages were deleted
         const totalPages = Math.max(1, Math.ceil(items.length / MESSAGES_PER_PAGE));
         if (currentChatPage > totalPages) currentChatPage = totalPages;
         if (currentChatPage < 1) currentChatPage = 1;
@@ -2618,7 +2873,6 @@
           }
         }
 
-        // Composer restriction state: kicked or banned user can still read messages, cannot send
         const restriction = getChatRestrictionStatus(current);
         const chatInput = document.getElementById("chatInput");
         const chatSendBtn = document.getElementById("chatSendBtn");
@@ -2639,7 +2893,6 @@
           }
         }
 
-        // Render "Online in this Room (N)" pills
         const roomOnlineUsers = state.users.filter(function (u) {
           return Boolean(u.online) && !u.banned;
         });
@@ -2688,7 +2941,6 @@
         const text = input.value.trim();
         if (!text) return;
 
-        // Detect tagged usernames in text (without requiring '@')
         const matchedTags = [];
         state.users.forEach(function (u) {
           if (u.username && new RegExp("(^|[^A-Za-z0-9_])" + escapeRegex(u.username) + "(?=$|[^A-Za-z0-9_])", "i").test(text)) {
@@ -2699,25 +2951,30 @@
         const isBold = Boolean(document.getElementById("composerBoldCheck") && document.getElementById("composerBoldCheck").checked);
         const isUnderline = Boolean(document.getElementById("composerUnderlineCheck") && document.getElementById("composerUnderlineCheck").checked);
 
-        state.rooms[activeRoomName] = state.rooms[activeRoomName] || [];
-        state.rooms[activeRoomName].push({
-          id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        const newMsgObj = {
+          id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
           type: "chat",
           sender: current.username,
           text: text,
           taggedUsers: matchedTags,
           bold: isBold,
           underline: isUnderline,
-          time: formatIndianTime12h()
-        });
+          time: formatIndianTime12h(),
+          ts: Date.now()
+        };
+
+        state.rooms[activeRoomName] = state.rooms[activeRoomName] || [];
+        state.rooms[activeRoomName].push(newMsgObj);
 
         current.chatPost = (Number(current.chatPost) || 0) + 1;
+        current.online = true;
         current.lastSeen = "Online Now";
 
-        // Jump to latest page so newest chat is immediately visible
         currentChatPage = Math.max(1, Math.ceil(state.rooms[activeRoomName].length / MESSAGES_PER_PAGE));
 
-        savePersistentState();
+        saveLocalStateOnly();
+        pushRoomMessageToFirebase(activeRoomName, newMsgObj);
+        pushUserToFirebase(current);
         playChatTone("msg");
         input.value = "";
         renderRoomsList();
@@ -2841,7 +3098,8 @@
 
         if (stagedPhotoDataUrl) {
           target.photo = stagedPhotoDataUrl;
-          savePersistentState();
+          saveLocalStateOnly();
+          pushUserToFirebase(target);
           renderAll();
           showBoxMsg("profileMsg", "Profile photo updated.", "ok");
         } else {
@@ -2860,7 +3118,8 @@
           return;
         }
         target.password = newPass;
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
         showBoxMsg("profileMsg", "Password updated successfully.", "ok");
       }
 
@@ -2875,7 +3134,8 @@
         target.location = document.getElementById("editLocation").value.trim();
         target.email = document.getElementById("editEmail").value.trim();
         target.about = document.getElementById("editStatus").value.trim();
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
         renderAll();
         showBoxMsg("profileMsg", "Profile details updated.", "ok");
       }
@@ -2896,7 +3156,8 @@
           if (target.username !== current.username && current.friends.indexOf(target.username) === -1) {
             current.friends.push(target.username);
           }
-          savePersistentState();
+          saveLocalStateOnly();
+          pushUserToFirebase(current);
           renderFriendsList();
           showBoxMsg("profileMsg", `${target.username} added to friends.`, "ok");
           return;
@@ -2907,7 +3168,8 @@
           if (current.blocked.indexOf(target.username) === -1) {
             current.blocked.push(target.username);
           }
-          savePersistentState();
+          saveLocalStateOnly();
+          pushUserToFirebase(current);
           showBoxMsg("profileMsg", `${target.username} has been blocked.`, "ok");
           return;
         }
@@ -2920,8 +3182,9 @@
               from: "Report System",
               text: `${current.username} reported user ${target.username}.`
             });
+            pushUserToFirebase(ownerObj);
           }
-          savePersistentState();
+          saveLocalStateOnly();
           renderMessagesList();
           showBoxMsg("profileMsg", `Report sent directly to Owner (${OWNER_USERNAME}).`, "ok");
         }
@@ -2936,14 +3199,26 @@
         if (!text) return;
         target.inbox = target.inbox || [];
         target.inbox.push({ from: current.username, text: text });
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
         input.value = "";
         closeSubPanel("pmComposeBox");
         showBoxMsg("profileMsg", `Private message sent to ${target.username}.`, "ok");
       }
 
+      function switchCpTab(tabKey) {
+        activeCpTab = tabKey;
+        ["stats", "roles", "czupdate", "rooms", "users"].forEach(function (k) {
+          const sec = document.getElementById("cpTab-" + k);
+          const btn = document.getElementById("cpTabBtn-" + k);
+          if (sec) sec.style.display = k === tabKey ? "block" : "none";
+          if (btn) btn.classList.toggle("active", k === tabKey);
+        });
+      }
+
       function openControlPanel() {
         showView("view-cp");
+        switchCpTab(activeCpTab);
         renderControlPanel();
       }
 
@@ -2960,7 +3235,7 @@
         document.getElementById("cpFemaleCount").textContent = String(femaleCount);
 
         const newRegEl = document.getElementById("cpNewRegistrationsList");
-        const recentUsers = state.users.slice(-5).reverse();
+        const recentUsers = state.users.slice(-6).reverse();
         newRegEl.innerHTML = recentUsers.map(function (u) {
           return `<div class="list-item-row"><span>${formatUsernameHtml(u)} (${escapeHtml(u.gender || "Male")})</span><span>${escapeHtml(u.regDate || "")}</span></div>`;
         }).join("");
@@ -2974,7 +3249,7 @@
           const checkedAttr = u.verified ? " checked" : "";
           return `
             <label class="check-row">
-              <input type="checkbox" data-verify-user="${escapeHtml(u.username)}"${checkedAttr}${disabledAttr} onchange="toggleUserVerifiedByOwner('${escapeHtml(u.username)}', this.checked)" />
+              <input type="checkbox" ${checkedAttr}${disabledAttr} onchange="toggleUserVerifiedByOwner('${escapeHtml(u.username)}', this.checked)" />
               <span>${escapeHtml(u.username)} [${escapeHtml(getUserRole(u))}]</span>
             </label>
           `;
@@ -3086,7 +3361,8 @@
           enforceBan: document.getElementById("gen-enforceBan").checked
         };
 
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
         renderAll();
         showBoxMsg("cpMsg", `Saved powers and styling for ${roleName}.`, "ok");
       }
@@ -3101,7 +3377,8 @@
         const target = state.users.find(function (u) { return u.username === username; });
         if (!target) return;
         target.verified = Boolean(checked);
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(target);
         renderAll();
         showBoxMsg("cpMsg", `Verified tick ${checked ? "granted to" : "removed from"} ${username}.`, "ok");
       }
@@ -3121,7 +3398,8 @@
         }
         state.czUpdate.text = textVal;
         state.czUpdate.updatedBy = current.username;
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
         renderAll();
         showBoxMsg("cpMsg", "CZ Update published to Home.", "ok");
       }
@@ -3134,7 +3412,8 @@
         if (allowedFlag && idx === -1) list.push(username);
         if (!allowedFlag && idx !== -1 && username !== OWNER_USERNAME) list.splice(idx, 1);
         state.czUpdate.allowedUpdaters = list;
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
         showBoxMsg("cpMsg", `Updated CZ Update permission for ${username}.`, "ok");
       }
 
@@ -3148,7 +3427,9 @@
         }
         state.rooms[rName] = [];
         input.value = "";
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
+        fbPutNode("rooms/" + encodeFbKey(rName) + "/name", rName);
         renderAll();
         showBoxMsg("cpMsg", `Room "${rName}" created.`, "ok");
       }
@@ -3162,10 +3443,17 @@
           showBoxMsg("cpMsg", "Target room name already exists.", "error");
           return;
         }
-        state.rooms[newName] = state.rooms[oldName] || [];
+        const msgs = state.rooms[oldName] || [];
+        state.rooms[newName] = msgs;
         delete state.rooms[oldName];
         if (activeRoomName === oldName) activeRoomName = newName;
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
+        fbPutNode("rooms/" + encodeFbKey(newName) + "/name", newName);
+        msgs.forEach(function (m) { pushRoomMessageToFirebase(newName, m); });
+        if (FIREBASE_CONFIG.databaseURL && typeof fetch === "function") {
+          fetch(`${DB_ROOT}/rooms/${encodeFbKey(oldName)}.json`, { method: "DELETE" }).catch(function () {});
+        }
         renderAll();
         showBoxMsg("cpMsg", `Room renamed from "${oldName}" to "${newName}".`, "ok");
       }
@@ -3174,7 +3462,10 @@
         if (!state.rooms[roomName]) return;
         state.rooms[roomName] = [];
         currentChatPage = 1;
-        savePersistentState();
+        saveLocalStateOnly();
+        if (FIREBASE_CONFIG.databaseURL && typeof fetch === "function") {
+          fetch(`${DB_ROOT}/rooms/${encodeFbKey(roomName)}/messages.json`, { method: "DELETE" }).catch(function () {});
+        }
         renderAll();
         showBoxMsg("cpMsg", `Cleared messages in "${roomName}".`, "ok");
       }
@@ -3186,7 +3477,11 @@
           activeRoomName = null;
           closeSubPanel("chatPanel");
         }
-        savePersistentState();
+        saveLocalStateOnly();
+        pushConfigToFirebase();
+        if (FIREBASE_CONFIG.databaseURL && typeof fetch === "function") {
+          fetch(`${DB_ROOT}/rooms/${encodeFbKey(roomName)}.json`, { method: "DELETE" }).catch(function () {});
+        }
         renderAll();
         showBoxMsg("cpMsg", `Deleted room "${roomName}".`, "ok");
       }
@@ -3210,7 +3505,7 @@
           return;
         }
 
-        state.users.push({
+        const createdUser = {
           username: uname,
           password: pass,
           realName: uname,
@@ -3233,11 +3528,13 @@
           photo: DEFAULT_AVATAR,
           friends: [],
           inbox: []
-        });
+        };
 
+        state.users.push(createdUser);
         document.getElementById("cpNewUsername").value = "";
         document.getElementById("cpNewPassword").value = "";
-        savePersistentState();
+        saveLocalStateOnly();
+        pushUserToFirebase(createdUser);
         renderAll();
         showBoxMsg("cpMsg", `User "${uname}" created with role ${role}.`, "ok");
       }
@@ -3258,7 +3555,10 @@
         const idx = state.users.findIndex(function (u) { return u.username === username && !isOwner(u); });
         if (idx === -1) return;
         state.users.splice(idx, 1);
-        savePersistentState();
+        saveLocalStateOnly();
+        if (FIREBASE_CONFIG.databaseURL && typeof fetch === "function") {
+          fetch(`${DB_ROOT}/users/${encodeFbKey(username.toLowerCase())}.json`, { method: "DELETE" }).catch(function () {});
+        }
         renderAll();
         showBoxMsg("cpMsg", `Deleted user "${username}".`, "ok");
       }
@@ -3325,6 +3625,7 @@
         } catch (err) {}
       }
 
+      // Expose global handlers
       window.handleBrandClick = handleBrandClick;
       window.openLogin = openLogin;
       window.openPolicy = openPolicy;
@@ -3362,6 +3663,7 @@
       window.saveProfileDetails = saveProfileDetails;
       window.handleProfileAction = handleProfileAction;
       window.sendPmToViewedUser = sendPmToViewedUser;
+      window.switchCpTab = switchCpTab;
       window.openControlPanel = openControlPanel;
       window.loadRoleEditor = loadRoleEditor;
       window.updateRoleStylePreview = updateRoleStylePreview;
@@ -3377,14 +3679,17 @@
       window.kickUser = kickUser;
       window.toggleBanUser = toggleBanUser;
       window.deleteUserAccount = deleteUserAccount;
+      window.syncFromFirebase = syncFromFirebase;
       window.showView = showView;
 
       document.addEventListener("DOMContentLoaded", function () {
         try {
-          loadPersistentState();
+          loadLocalState();
           drawCaptcha();
           updateRoomClockDisplay();
           showView(state.activeView || (getCurrentUser() ? "view-home" : "view-login"));
+          syncFromFirebase(false);
+          startLivePolling();
         } catch (err) {
           showView("view-login");
         }
@@ -3393,4 +3698,3 @@
   </script>
 </body>
 </html>
-```
