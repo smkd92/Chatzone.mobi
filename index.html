@@ -3770,6 +3770,34 @@ function closeRoomModAction() {
   render();
 }
 
+function appendRoomModAnnouncement(roomObj, actorName, targetName, actionLabel, reasonText) {
+  if (!roomObj) return;
+  const noticeMsg = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    time: formatIndianTime12h(new Date()),
+    sender: actorName,
+    target: targetName,
+    actionLabel: actionLabel,
+    reason: reasonText,
+    type: "mod_notice",
+    text: `${actorName} ${actionLabel} ${targetName} — Reason: ${reasonText}`
+  };
+  if (roomObj.isHidden) {
+    if (!state.hiddenRooms) state.hiddenRooms = {};
+    if (!state.hiddenRooms[roomObj.hiddenKey]) state.hiddenRooms[roomObj.hiddenKey] = { key: roomObj.hiddenKey, messages: [] };
+    if (!Array.isArray(state.hiddenRooms[roomObj.hiddenKey].messages)) state.hiddenRooms[roomObj.hiddenKey].messages = [];
+    state.hiddenRooms[roomObj.hiddenKey].messages.push(noticeMsg);
+    roomChatPage = Math.max(1, Math.ceil(state.hiddenRooms[roomObj.hiddenKey].messages.length / 25));
+  } else {
+    const targetRoom = (state.rooms || []).find(r => r && r.name === roomObj.name);
+    if (targetRoom) {
+      if (!Array.isArray(targetRoom.messages)) targetRoom.messages = [];
+      targetRoom.messages.push(noticeMsg);
+      roomChatPage = Math.max(1, Math.ceil(targetRoom.messages.length / 25));
+    }
+  }
+}
+
 function confirmRoomModAction(e) {
   if (e && e.preventDefault) e.preventDefault();
   const me = getUser(state.currentUser);
@@ -3778,18 +3806,21 @@ function confirmRoomModAction(e) {
     closeRoomModAction();
     return;
   }
+  const activeRoom = getActiveRoomObj();
   const reason = (document.getElementById("modActionReasonInput")?.value || "").trim() || "Rule violation in chat room";
   if (modActionModalState.type === "kick") {
     if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) return;
     const sec = parseInt(document.getElementById("modKickDurationSelect")?.value || "300", 10);
     target.kickedUntil = Date.now() + sec * 1000;
     target.kickReason = reason;
-    setNotice("ok", `${target.username} kicked out from chatting for ${sec}s. Reason: ${reason}`);
+    appendRoomModAnnouncement(activeRoom, me.username, target.username, `kicked out (${sec}s)`, reason);
+    setNotice("ok", `${target.username} kicked out by ${me.username} for ${sec}s. Reason: ${reason}`);
   } else {
     if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
     target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
     target.banReason = reason;
-    setNotice("ok", `${target.username} banned from chatting. Reason: ${reason}`);
+    appendRoomModAnnouncement(activeRoom, me.username, target.username, "banned", reason);
+    setNotice("ok", `${target.username} banned by ${me.username}. Reason: ${reason}`);
   }
   modActionModalState = { open: false, type: "kick", targetUsername: "" };
   saveState();
@@ -3910,6 +3941,19 @@ function renderRoomMessagesListHtml(room, me) {
   }
 
   return pagerBar + pager.pagedMsgs.map(m => {
+    if (m && m.type === "mod_notice") {
+      const actorUser = getUser(m.sender);
+      const targetUser = getUser(m.target);
+      const actionTxt = m.actionLabel || "moderated";
+      const reasonTxt = m.reason || "Rule violation";
+      return `<div class="msg-item" style="background:#fff5f5;border:1px solid #f5c6cb;border-left:3px solid #c62828;border-radius:4px;padding:6px 8px;margin:4px 0;">
+        <span style="font-size:11px;color:#666;">[${escapeHtml(m.time)}]</span>
+        <span>🛡️ <b>Action by:</b> <a href="#" onclick="openChatUserDetails('${escapeHtml(m.sender)}');return false;" style="text-decoration:none;">${renderColoredUserName(actorUser || m.sender)}</a></span>
+        <span> → <b>${escapeHtml(actionTxt)}</b> </span>
+        <a href="#" onclick="openChatUserDetails('${escapeHtml(m.target || "")}');return false;" style="text-decoration:none;">${renderColoredUserName(targetUser || m.target || "")}</a>
+        <div style="font-size:11px;color:#b71c1c;margin-top:2px;"><b>Reason:</b> ${escapeHtml(reasonTxt)}</div>
+      </div>`;
+    }
     const senderUser = getUser(m.sender);
     const sRole = senderUser ? senderUser.role : (m.role || "Member");
     const canMod = senderUser && !isBotUsername(senderUser.username) && canModerateTarget(me, senderUser);
@@ -4026,7 +4070,41 @@ function clearSecurityShield() {
 })();
 
 function manualRefreshRoom() {
-  renderRoomMessagesOnly(true);
+  const applyRefreshUi = () => {
+    const room = getActiveRoomObj();
+    if (room && Array.isArray(room.messages)) {
+      roomChatPage = Math.max(1, Math.ceil(room.messages.length / 25));
+    }
+    renderRoomMessagesOnly(true);
+    const btn = document.getElementById("czRoomRefreshBtn");
+    if (btn) {
+      const prevTxt = btn.textContent;
+      btn.textContent = "✓ Refreshed";
+      setTimeout(() => {
+        if (btn) btn.textContent = prevTxt || "🔄 Refresh";
+      }, 900);
+    }
+  };
+
+  if (czDatabase) {
+    czDatabase.ref("chatzone_data").get().then((snap) => {
+      const val = snap && snap.val ? snap.val() : null;
+      if (val) {
+        suppressCloudPush = true;
+        if (Array.isArray(val.users) && val.users.length) state.users = val.users;
+        normalizeAllNamesInState();
+        if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
+        if (val.hiddenRooms && typeof val.hiddenRooms === "object") state.hiddenRooms = val.hiddenRooms;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        suppressCloudPush = false;
+      }
+      applyRefreshUi();
+    }).catch(() => {
+      applyRefreshUi();
+    });
+  } else {
+    applyRefreshUi();
+  }
 }
 
 let lastRenderedMsgSignature = "";
@@ -4102,7 +4180,7 @@ function renderRoom(app, me) {
     <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)}</div>
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
-      <button type="button" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
+      <button type="button" id="czRoomRefreshBtn" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
       <span style="font-size:11px;color:#333;">Auto:</span>
       <button type="button" class="btn ${refreshSec === 1 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(1)">1s</button>
       <button type="button" class="btn ${refreshSec === 3 ? "btn-primary" : ""}" style="font-size:11px;" onclick="setRoomRefreshInterval(3)">3s</button>
