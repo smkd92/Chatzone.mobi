@@ -5,9 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChatZone.Mobi - Not Just Chatting!!!</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Square, plain, compact WAP styling - no rounded corners, no shadows, no mobile card look */
+    /* Square, plain, compact WAP styling - no rounded corners, no shadows, no mobile card framing */
     * {
       box-sizing: border-box;
       border-radius: 0 !important;
@@ -26,11 +25,11 @@
       overflow-x: hidden;
     }
 
-    /* Straight square header bar */
+    /* Clean straight square header bar without top green border bar */
     .sq-header {
       width: 100%;
       background: #ffffff;
-      border-top: 4px solid #2e7d32;
+      border-top: 1px solid #dddddd;
       border-bottom: 1px solid #cccccc;
       padding: 5px 8px;
       text-align: left;
@@ -45,7 +44,7 @@
       cursor: pointer;
     }
 
-    /* Straight square footer bar */
+    /* Clean straight square footer bar */
     .sq-footer {
       width: 100%;
       background: #f2f2f2;
@@ -67,9 +66,9 @@
       padding: 6px 8px;
     }
 
-    /* Push login view slightly downward to reduce empty bottom space */
+    /* Push login view slightly downward so bottom spacing feels balanced */
     #view-login.active {
-      padding-top: 28px;
+      padding-top: 26px;
       padding-bottom: 18px;
     }
 
@@ -145,6 +144,16 @@
       line-height: 1.2;
     }
 
+    input[type="color"] {
+      width: 34px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid #888888;
+      background: #ffffff;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
     .dob-row input {
       width: 46px;
       text-align: center;
@@ -152,17 +161,27 @@
     }
 
     .btn-sq {
-      padding: 3px 9px;
+      padding: 3px 8px;
       border: 1px solid #666666;
       background: #e6e6e6;
       color: #111111;
       font-size: 12px;
       cursor: pointer;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .btn-sq:hover {
       background: #d8d8d8;
+    }
+
+    .btn-danger-sq {
+      padding: 3px 8px;
+      border: 1px solid #8e1c1c;
+      background: #c62828;
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 3px;
     }
 
     .btn-logout {
@@ -249,7 +268,7 @@
       background: #fafafa;
     }
 
-    /* Small crisp 12px inline SVG icon styling */
+    /* Small 12px inline SVG icon styling */
     .mini-ico {
       width: 12px;
       height: 12px;
@@ -304,7 +323,8 @@
       display: block;
     }
 
-    .chat-panel {
+    .chat-panel,
+    .cp-panel {
       border: 1px solid #cccccc;
       background: #fafafa;
       padding: 6px;
@@ -338,11 +358,72 @@
       flex: 1;
       width: auto;
     }
+
+    .cp-section {
+      border: 1px solid #dddddd;
+      background: #ffffff;
+      padding: 5px 6px;
+      margin: 5px 0;
+      font-size: 12px;
+    }
+
+    .cp-subhead {
+      font-weight: bold;
+      color: #1c54b2;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
+    .cp-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 8px;
+      margin: 3px 0;
+    }
+
+    .cp-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .cp-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin: 3px 0;
+    }
+
+    .cp-list {
+      max-height: 110px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      background: #fcfcfc;
+      padding: 3px 4px;
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    .cp-list-item {
+      padding: 2px 0;
+      border-bottom: 1px dotted #e5e5e5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cp-list-item:last-child {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Straight Square Header (identical across all views) -->
+  <!-- Clean Square Header (no top green strip, identical across all views) -->
   <header class="sq-header">
     <a href="#" class="sq-header-brand" onclick="goTopView(); return false;">ChatZone.Mobi</a>
   </header>
@@ -375,7 +456,7 @@
       </form>
 
       <div class="link-stack" style="margin-top: 6px;">
-        <button type="button" class="link-btn" onclick="showInfo('Use Owner ID: Chatzone / Password: 123456 or register a new account.', 'ok', 'loginMsg')">Forgot Password?</button>
+        <button type="button" class="link-btn" onclick="showInfo('Owner ID: Chatzone / Password: 123456 or register a new account.', 'ok', 'loginMsg')">Forgot Password?</button>
         <button type="button" class="link-btn" onclick="verifyAccountNotice()">Verify an account!</button>
       </div>
 
@@ -387,7 +468,7 @@
       </div>
     </section>
 
-    <!-- 2. POLICY VIEW (Two-Step Registration Step 1) -->
+    <!-- 2. POLICY VIEW (Registration Step 1) -->
     <section id="view-policy" class="view">
       <div class="section-title">Acceptable Use Policy:</div>
       <ul class="policy-list">
@@ -409,7 +490,7 @@
       </div>
     </section>
 
-    <!-- 3. REGISTER VIEW (Two-Step Registration Step 2) -->
+    <!-- 3. REGISTER VIEW (Registration Step 2) -->
     <section id="view-register" class="view">
       <p>Fields marked with * must be filled</p>
       <div id="regMsg" class="msg-box"></div>
@@ -472,17 +553,21 @@
     <section id="view-home" class="view">
       <div id="homeWelcome" class="welcome-green">Hi welcome Chatzone</div>
 
-      <div class="menu-row" onclick="showInfo('Current active users count synced with Firebase/local state.', 'ok', 'homeMsg')">
+      <div class="menu-row" onclick="showInfo('Online members count active.', 'ok', 'homeMsg')">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#d32f2f"/></svg>
         <span>Online (<span id="homeOnlineCount">1</span>)</span>
       </div>
 
-      <div class="menu-row" onclick="showInfo('Active account details & role displayed.', 'ok', 'homeMsg')">
+      <div class="menu-row" onclick="showInfo('Account status and role active.', 'ok', 'homeMsg')">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#f59e0b"/><path d="M2 10.5c0-2 1.8-3.2 4-3.2s4 1.2 4 3.2" fill="#f59e0b"/></svg>
-        <span><span id="homeUserBadge">Chatzone</span> <span style="color:#2e7d32; font-weight:bold;">✓</span> <span id="homeRoleLabel" style="color:#666666;">[Owner]</span></span>
+        <span>
+          <span id="homeUserBadge">Chatzone</span>
+          <span style="color:#2e7d32; font-weight:bold;">✓</span>
+          <span id="homeRoleLabel" style="color:#666666;">[Owner]</span>
+        </span>
       </div>
 
-      <div class="menu-row" onclick="showInfo('Control Panel: Owner & user settings ready.', 'ok', 'homeMsg')">
+      <div class="menu-row" onclick="toggleControlPanel()">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2" width="9" height="6.5" fill="none" stroke="#374151" stroke-width="1.3"/><line x1="4" y1="10.2" x2="8" y2="10.2" stroke="#374151" stroke-width="1.3"/></svg>
         <span>Control Panel</span>
       </div>
@@ -507,45 +592,157 @@
 
       <div id="homeMsg" class="msg-box"></div>
 
+      <!-- CONTROL PANEL -->
+      <div id="controlPanel" class="cp-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #dddddd; padding-bottom:3px; margin-bottom:4px;">
+          <strong>Control Panel</strong>
+          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="toggleControlPanel(false)">Close</button>
+        </div>
+
+        <!-- 1. Registration Statistics & Newly Registered Users -->
+        <div class="cp-section">
+          <div class="cp-subhead">Registration Statistics</div>
+          <div>Total Registered Users: <strong id="cpTotalRegistered">37739</strong></div>
+          <div>Male Users: <strong id="cpMaleCount">21450</strong> | Female Users: <strong id="cpFemaleCount">16289</strong></div>
+          <div class="cp-subhead" style="margin-top:4px;">Newly Registered Users</div>
+          <div id="cpRecentUsersList" class="cp-list">
+            <div class="cp-list-item"><span>No newly registered users yet.</span></div>
+          </div>
+        </div>
+
+        <!-- 2. Role Powers, General Powers, Name Color, Bold Text & Underline -->
+        <div class="cp-section">
+          <div class="cp-subhead">Role Powers &amp; Name Styling</div>
+
+          <label class="field-label" for="cpRoleSelect">Select Role:</label>
+          <select id="cpRoleSelect" onchange="loadRoleEditor()">
+            <option value="User">User</option>
+            <option value="Staff">Staff</option>
+            <option value="Moderator">Moderator</option>
+            <option value="Super Moderator">Super Moderator</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          <div class="cp-grid-2" style="margin-top:4px;">
+            <label class="cp-check"><input type="checkbox" id="perm-chat" /> Send Chat Messages</label>
+            <label class="cp-check"><input type="checkbox" id="perm-clearRoom" /> Clear Chat Room</label>
+            <label class="cp-check"><input type="checkbox" id="perm-manageRooms" /> Create/Update/Delete Rooms</label>
+            <label class="cp-check"><input type="checkbox" id="perm-kick" /> Kick Out Users</label>
+            <label class="cp-check"><input type="checkbox" id="perm-ban" /> Ban Users</label>
+            <label class="cp-check"><input type="checkbox" id="perm-manageUsers" /> Create/Delete Users</label>
+          </div>
+
+          <div class="cp-inline" style="margin-top:4px;">
+            <label class="cp-check" for="roleColorPicker">
+              <span>Name Color:</span>
+              <input type="color" id="roleColorPicker" value="#222222" />
+            </label>
+            <label class="cp-check"><input type="checkbox" id="roleBoldCheck" /> <b>Bold Text</b></label>
+            <label class="cp-check"><input type="checkbox" id="roleUnderlineCheck" /> <u>Underline</u></label>
+          </div>
+
+          <div style="margin-top:4px;">
+            <span style="font-size:11px;">Preview: </span>
+            <span id="roleStylePreview">UserSample</span>
+          </div>
+
+          <div class="cp-subhead" style="margin-top:6px;">General Powers</div>
+          <div class="cp-grid-2">
+            <label class="cp-check"><input type="checkbox" id="gen-allowRegister" /> Allow New Registration</label>
+            <label class="cp-check"><input type="checkbox" id="gen-allowRoomChat" /> Enable Chat Room Messages</label>
+            <label class="cp-check"><input type="checkbox" id="gen-allowFormatting" /> Apply Role Name Styles</label>
+            <label class="cp-check"><input type="checkbox" id="gen-enforceBan" /> Enforce Kick &amp; Ban Rules</label>
+          </div>
+
+          <button type="button" class="btn-sq" onclick="saveRoleAndGeneralSettings()">Save Role &amp; General Powers</button>
+        </div>
+
+        <!-- 3. Chat Room Manager (Create, Update/Rename, Delete, Clear) -->
+        <div class="cp-section">
+          <div class="cp-subhead">Chat Room Manager</div>
+
+          <div class="cp-inline">
+            <input type="text" id="newRoomNameInput" placeholder="New room name..." style="width:145px;" />
+            <button type="button" class="btn-sq" style="margin:0;" onclick="createChatRoom()">Create Room</button>
+          </div>
+
+          <div class="cp-inline" style="margin-top:4px;">
+            <select id="manageRoomSelect" style="width:130px;"></select>
+            <input type="text" id="renameRoomInput" placeholder="New room name..." style="width:110px;" />
+            <button type="button" class="btn-sq" style="margin:0;" onclick="renameChatRoom()">Update</button>
+          </div>
+
+          <div class="cp-inline" style="margin-top:4px;">
+            <button type="button" class="btn-sq" style="margin:0;" onclick="clearChatRoomMessages()">Clear Room</button>
+            <button type="button" class="btn-danger-sq" style="margin:0;" onclick="deleteChatRoom()">Delete Room</button>
+          </div>
+        </div>
+
+        <!-- 4. Kick Out & Ban Management -->
+        <div class="cp-section">
+          <div class="cp-subhead">Kick Out &amp; Ban Users</div>
+
+          <div class="cp-inline">
+            <input type="text" id="modTargetUsername" placeholder="Target username..." style="width:145px;" />
+            <button type="button" class="btn-sq" style="margin:0;" onclick="kickOutUser()">Kick Out</button>
+            <button type="button" class="btn-danger-sq" style="margin:0;" onclick="banUser()">Ban User</button>
+          </div>
+
+          <div class="cp-subhead" style="margin-top:4px;">Kicked Out Users</div>
+          <div id="kickedUsersList" class="cp-list">
+            <div class="cp-list-item"><span>No kicked out users.</span></div>
+          </div>
+
+          <div class="cp-subhead" style="margin-top:4px;">Banned Users</div>
+          <div id="bannedUsersList" class="cp-list">
+            <div class="cp-list-item"><span>No banned users.</span></div>
+          </div>
+        </div>
+
+        <!-- 5. User Management (Create & Delete User) -->
+        <div class="cp-section">
+          <div class="cp-subhead">User Management</div>
+
+          <div class="cp-inline">
+            <input type="text" id="adminCreateUsername" placeholder="Username" style="width:95px;" />
+            <input type="password" id="adminCreatePassword" placeholder="Password" style="width:85px;" />
+            <select id="adminCreateGender" style="width:75px;">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="adminCreateRole" style="width:110px;">
+              <option value="User">User</option>
+              <option value="Staff">Staff</option>
+              <option value="Moderator">Moderator</option>
+              <option value="Super Moderator">Super Moderator</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <button type="button" class="btn-sq" style="margin:0;" onclick="adminCreateUser()">Create User</button>
+          </div>
+
+          <div class="cp-inline" style="margin-top:4px;">
+            <select id="adminDeleteUserSelect" style="width:155px;"></select>
+            <button type="button" class="btn-danger-sq" style="margin:0;" onclick="adminDeleteUser()">Delete User</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT ROOMS -->
       <div class="section-title">
         <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.2" y="2" width="7.2" height="5.5" fill="none" stroke="#1c54b2" stroke-width="1.2"/><rect x="3.6" y="4.5" width="7.2" height="5.3" fill="#ffffff" stroke="#1c54b2" stroke-width="1.2"/></svg>
         <span>Chat Rooms</span>
       </div>
+      <div id="roomListContainer"></div>
 
-      <div class="menu-row" onclick="openRoom('Tamil')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#1565c0"/></svg>
-        <span>Tamil (<span id="roomCount-Tamil">0</span>)</span>
-      </div>
-
-      <div class="menu-row" onclick="openRoom('Telugu')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2.2" width="9" height="6.5" fill="none" stroke="#374151" stroke-width="1.2"/><circle cx="4.5" cy="5.5" r="0.8" fill="#374151"/><circle cx="7.5" cy="5.5" r="0.8" fill="#374151"/></svg>
-        <span>Telugu (<span id="roomCount-Telugu">0</span>)</span>
-      </div>
-
-      <div class="menu-row" onclick="openRoom('Kannadam')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#374151" stroke-width="1.2"/><path d="M4.2 5.2c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8c0 .9-.7 1.4-1.4 1.7-.3.1-.4.3-.4.6" fill="none" stroke="#374151" stroke-width="1.1"/><circle cx="6" cy="8.8" r="0.7" fill="#374151"/></svg>
-        <span>Kannadam (<span id="roomCount-Kannadam">0</span>)</span>
-      </div>
-
-      <div class="menu-row" onclick="openRoom('Malayalam')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><ellipse cx="6" cy="6" rx="4.6" ry="3.6" fill="none" stroke="#374151" stroke-width="1.2"/><line x1="3.6" y1="5.2" x2="8.4" y2="5.2" stroke="#374151" stroke-width="1.1"/><line x1="3.6" y1="7" x2="7" y2="7" stroke="#374151" stroke-width="1.1"/></svg>
-        <span>Malayalam (<span id="roomCount-Malayalam">0</span>)</span>
-      </div>
-
-      <div class="menu-row" onclick="openRoom('General')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#0284c7" stroke-width="1.2"/><line x1="1.5" y1="6" x2="10.5" y2="6" stroke="#0284c7" stroke-width="1"/><ellipse cx="6" cy="6" rx="2.2" ry="4.5" fill="none" stroke="#0284c7" stroke-width="1"/></svg>
-        <span>General (<span id="roomCount-General">0</span>)</span>
-      </div>
-
-      <div class="menu-row" onclick="openRoom('Hidden Room')">
-        <svg class="mini-ico" viewBox="0 0 12 12"><rect x="2.5" y="5.5" width="7" height="4.8" fill="#eab308" stroke="#854d0e" stroke-width="0.9"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7" fill="none" stroke="#854d0e" stroke-width="1.2"/></svg>
-        <span>Hidden Room (<span id="roomCount-Hidden Room">1</span>)</span>
-      </div>
-
+      <!-- LIVE CHAT ROOM PANEL -->
       <div id="chatPanel" class="chat-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
           <strong id="activeRoomTitle">Room</strong>
-          <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close</button>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="clearCurrentRoomChat()">Clear</button>
+            <button type="button" class="btn-sq" style="margin:0; padding:1px 6px;" onclick="closeRoom()">Close</button>
+          </div>
         </div>
         <div id="chatLog" class="chat-log"></div>
         <form class="chat-send-row" onsubmit="sendRoomMessage(event)">
@@ -554,6 +751,7 @@
         </form>
       </div>
 
+      <!-- CHATZONE TEAM -->
       <div class="section-title">
         <svg class="mini-ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="#2563eb"/></svg>
         <span>Chatzone Team</span>
@@ -593,7 +791,7 @@
 
   </main>
 
-  <!-- Straight Square Footer (identical across all views) -->
+  <!-- Clean Square Footer (identical across all views) -->
   <footer class="sq-footer">
     Powered by <span class="cz-green">ChatZone</span>
   </footer>
@@ -611,39 +809,111 @@
       measurementId: "G-52F01787Q8"
     };
 
-    // Pre-configured Owner account
     const OWNER_USER = {
       username: "Chatzone",
       password: "123456",
       role: "Owner",
+      gender: "Male",
+      location: "San Francisco, US",
       verified: true
     };
 
-    const STORAGE_KEY = "chatzone_mobi_state_v1";
-    let captchaText = "";
-    let currentRoom = null;
-    let currentUser = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        // Fallback if localStorage is restricted
-      }
+    function getDefaultState() {
       return {
         baseOnline: 36,
         baseRegistered: 37739,
+        baseMale: 21450,
+        baseFemale: 16289,
         users: [],
+        bannedUsers: [],
+        kickedUsers: [],
         rooms: {
           "Tamil": [],
           "Telugu": [],
           "Kannadam": [],
           "Malayalam": [],
           "General": [],
-          "Hidden Room": [{ sender: "Chatzone", text: "Owner room ready." }]
+          "Hidden Room": [{ sender: "Chatzone", role: "Owner", text: "Owner room ready." }]
+        },
+        roleSettings: {
+          "Owner": {
+            color: "#7c3aed",
+            bold: true,
+            underline: false,
+            perms: { chat: true, clearRoom: true, manageRooms: true, kick: true, ban: true, manageUsers: true }
+          },
+          "Admin": {
+            color: "#c62828",
+            bold: true,
+            underline: false,
+            perms: { chat: true, clearRoom: true, manageRooms: true, kick: true, ban: true, manageUsers: true }
+          },
+          "Super Moderator": {
+            color: "#ca8a04",
+            bold: true,
+            underline: false,
+            perms: { chat: true, clearRoom: true, manageRooms: false, kick: true, ban: true, manageUsers: false }
+          },
+          "Moderator": {
+            color: "#16a34a",
+            bold: true,
+            underline: false,
+            perms: { chat: true, clearRoom: true, manageRooms: false, kick: true, ban: false, manageUsers: false }
+          },
+          "Staff": {
+            color: "#0d9488",
+            bold: false,
+            underline: false,
+            perms: { chat: true, clearRoom: false, manageRooms: false, kick: true, ban: false, manageUsers: false }
+          },
+          "User": {
+            color: "#222222",
+            bold: false,
+            underline: false,
+            perms: { chat: true, clearRoom: false, manageRooms: false, kick: false, ban: false, manageUsers: false }
+          }
+        },
+        generalPowers: {
+          allowRegister: true,
+          allowRoomChat: true,
+          allowFormatting: true,
+          enforceBan: true
         }
       };
+    }
+
+    const STORAGE_KEY = "chatzone_mobi_state_v3";
+    let captchaText = "";
+    let currentRoom = null;
+    let currentUser = null;
+
+    function loadState() {
+      const defaults = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaults,
+            ...parsed,
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            bannedUsers: Array.isArray(parsed.bannedUsers) ? parsed.bannedUsers : [],
+            kickedUsers: Array.isArray(parsed.kickedUsers) ? parsed.kickedUsers : [],
+            rooms: parsed.rooms && typeof parsed.rooms === "object" ? parsed.rooms : defaults.rooms,
+            roleSettings: {
+              ...defaults.roleSettings,
+              ...(parsed.roleSettings || {})
+            },
+            generalPowers: {
+              ...defaults.generalPowers,
+              ...(parsed.generalPowers || {})
+            }
+          };
+        }
+      } catch (e) {
+        // Fallback if storage access is restricted
+      }
+      return defaults;
     }
 
     let state = loadState();
@@ -652,7 +922,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        // Ignore storage quota or sandbox restrictions
+        // Ignore storage quota or sandbox errors
       }
       syncFirebase("chatzoneState", state);
     }
@@ -670,6 +940,24 @@
       }
     }
 
+    function hasRolePermission(roleName, permKey) {
+      if (roleName === "Owner") return true;
+      const cfg = state.roleSettings[roleName] || state.roleSettings["User"];
+      return Boolean(cfg && cfg.perms && cfg.perms[permKey]);
+    }
+
+    function getFormattedUsernameHtml(username, roleName) {
+      const safeName = escapeHtml(username);
+      if (!state.generalPowers.allowFormatting) {
+        return `<span>${safeName}</span>`;
+      }
+      const cfg = state.roleSettings[roleName] || state.roleSettings["User"] || {};
+      const color = cfg.color || "#222222";
+      const weight = cfg.bold ? "bold" : "normal";
+      const deco = cfg.underline ? "underline" : "none";
+      return `<span style="color:${escapeHtml(color)}; font-weight:${weight}; text-decoration:${deco};">${safeName}</span>`;
+    }
+
     function showView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       const target = document.getElementById(viewId);
@@ -678,7 +966,7 @@
       if (viewId === "view-register") {
         drawCaptcha();
       }
-      updateStats();
+      renderAll();
     }
 
     function goTopView() {
@@ -690,6 +978,10 @@
     }
 
     function openPolicy() {
+      if (!state.generalPowers.allowRegister) {
+        showInfo("New registrations are currently disabled.", "error", "loginMsg");
+        return;
+      }
       showView("view-policy");
     }
 
@@ -710,6 +1002,27 @@
       el.textContent = text;
     }
 
+    function isUserBanned(username) {
+      if (!state.generalPowers.enforceBan) return false;
+      const uLow = String(username || "").toLowerCase();
+      return state.bannedUsers.some(b => String(b).toLowerCase() === uLow);
+    }
+
+    function isUserKicked(username) {
+      if (!state.generalPowers.enforceBan) return false;
+      const uLow = String(username || "").toLowerCase();
+      return state.kickedUsers.some(k => String(k).toLowerCase() === uLow);
+    }
+
+    function renderAll() {
+      updateStats();
+      renderRoomsList();
+      renderControlPanel();
+      if (currentRoom) {
+        renderRoomMessages();
+      }
+    }
+
     function updateStats() {
       const extraUsers = state.users.length;
       const onlineVal = state.baseOnline + (currentUser ? 1 : 0);
@@ -723,12 +1036,458 @@
       if (statReg) statReg.textContent = regVal;
       if (homeOnline) homeOnline.textContent = currentUser ? 1 : 0;
 
-      Object.keys(state.rooms).forEach(roomName => {
-        const span = document.getElementById("roomCount-" + roomName);
-        if (span) {
-          span.textContent = state.rooms[roomName].length;
+      if (currentUser) {
+        const badge = document.getElementById("homeUserBadge");
+        const roleLbl = document.getElementById("homeRoleLabel");
+        if (badge) badge.innerHTML = getFormattedUsernameHtml(currentUser.username, currentUser.role);
+        if (roleLbl) roleLbl.textContent = `[${currentUser.role}]`;
+      }
+    }
+
+    function renderRoomsList() {
+      const container = document.getElementById("roomListContainer");
+      if (!container) return;
+      const roomNames = Object.keys(state.rooms);
+      if (roomNames.length === 0) {
+        container.innerHTML = `<div class="menu-row">No chat rooms available.</div>`;
+        return;
+      }
+      container.innerHTML = roomNames.map(roomName => {
+        const count = Array.isArray(state.rooms[roomName]) ? state.rooms[roomName].length : 0;
+        const safeAttr = escapeHtml(roomName);
+        return `
+          <div class="menu-row" onclick="openRoom('${safeAttr}')">
+            <svg class="mini-ico" viewBox="0 0 12 12"><rect x="1.5" y="2.2" width="9" height="6.5" fill="none" stroke="#1c54b2" stroke-width="1.2"/></svg>
+            <span>${escapeHtml(roomName)} (${count})</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleControlPanel(forceState) {
+      const panel = document.getElementById("controlPanel");
+      if (!panel) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : panel.style.display !== "block";
+      panel.style.display = shouldOpen ? "block" : "none";
+      if (shouldOpen) {
+        loadRoleEditor();
+        renderControlPanel();
+      }
+    }
+
+    function renderControlPanel() {
+      const regMaleAdded = state.users.filter(u => (u.gender || "Male") === "Male").length;
+      const regFemaleAdded = state.users.filter(u => u.gender === "Female").length;
+      const totalRegistered = state.baseRegistered + state.users.length;
+      const totalMale = state.baseMale + regMaleAdded;
+      const totalFemale = state.baseFemale + regFemaleAdded;
+
+      const totalEl = document.getElementById("cpTotalRegistered");
+      const maleEl = document.getElementById("cpMaleCount");
+      const femaleEl = document.getElementById("cpFemaleCount");
+      if (totalEl) totalEl.textContent = totalRegistered;
+      if (maleEl) maleEl.textContent = totalMale;
+      if (femaleEl) femaleEl.textContent = totalFemale;
+
+      // Newly registered users list
+      const recentList = document.getElementById("cpRecentUsersList");
+      if (recentList) {
+        if (state.users.length === 0) {
+          recentList.innerHTML = `<div class="cp-list-item"><span>No newly registered users yet.</span></div>`;
+        } else {
+          recentList.innerHTML = [...state.users].reverse().map(u => {
+            const locLabel = u.location ? ` | ${escapeHtml(u.location)}` : "";
+            const timeLabel = u.registeredAt ? ` | ${escapeHtml(u.registeredAt)}` : "";
+            return `
+              <div class="cp-list-item">
+                <span>${getFormattedUsernameHtml(u.username, u.role || "User")} - ${escapeHtml(u.gender || "Male")} [${escapeHtml(u.role || "User")}]${locLabel}${timeLabel}</span>
+              </div>
+            `;
+          }).join("");
         }
+      }
+
+      // General powers checkboxes
+      const genReg = document.getElementById("gen-allowRegister");
+      const genChat = document.getElementById("gen-allowRoomChat");
+      const genFmt = document.getElementById("gen-allowFormatting");
+      const genBan = document.getElementById("gen-enforceBan");
+      if (genReg) genReg.checked = Boolean(state.generalPowers.allowRegister);
+      if (genChat) genChat.checked = Boolean(state.generalPowers.allowRoomChat);
+      if (genFmt) genFmt.checked = Boolean(state.generalPowers.allowFormatting);
+      if (genBan) genBan.checked = Boolean(state.generalPowers.enforceBan);
+
+      // Room management dropdown
+      const roomSelect = document.getElementById("manageRoomSelect");
+      if (roomSelect) {
+        const currentSelected = roomSelect.value;
+        const names = Object.keys(state.rooms);
+        roomSelect.innerHTML = names.length
+          ? names.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("")
+          : `<option value="">No rooms</option>`;
+        if (currentSelected && names.includes(currentSelected)) {
+          roomSelect.value = currentSelected;
+        }
+      }
+
+      // Kicked out users list
+      const kickedList = document.getElementById("kickedUsersList");
+      if (kickedList) {
+        if (state.kickedUsers.length === 0) {
+          kickedList.innerHTML = `<div class="cp-list-item"><span>No kicked out users.</span></div>`;
+        } else {
+          kickedList.innerHTML = state.kickedUsers.map(kUser => `
+            <div class="cp-list-item">
+              <span>${escapeHtml(kUser)}</span>
+              <button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="unkickUser('${escapeHtml(kUser)}')">Allow Rejoin</button>
+            </div>
+          `).join("");
+        }
+      }
+
+      // Banned users list
+      const bannedList = document.getElementById("bannedUsersList");
+      if (bannedList) {
+        if (state.bannedUsers.length === 0) {
+          bannedList.innerHTML = `<div class="cp-list-item"><span>No banned users.</span></div>`;
+        } else {
+          bannedList.innerHTML = state.bannedUsers.map(bUser => `
+            <div class="cp-list-item">
+              <span>${escapeHtml(bUser)}</span>
+              <button type="button" class="btn-sq" style="margin:0; padding:1px 5px;" onclick="unbanUser('${escapeHtml(bUser)}')">Unban</button>
+            </div>
+          `).join("");
+        }
+      }
+
+      // Delete user dropdown
+      const delUserSelect = document.getElementById("adminDeleteUserSelect");
+      if (delUserSelect) {
+        delUserSelect.innerHTML = state.users.length
+          ? state.users.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role || "User")})</option>`).join("")
+          : `<option value="">No registered users</option>`;
+      }
+    }
+
+    function loadRoleEditor() {
+      const sel = document.getElementById("cpRoleSelect");
+      if (!sel) return;
+      const roleName = sel.value;
+      const cfg = state.roleSettings[roleName] || state.roleSettings["User"];
+
+      document.getElementById("perm-chat").checked = Boolean(cfg.perms.chat);
+      document.getElementById("perm-clearRoom").checked = Boolean(cfg.perms.clearRoom);
+      document.getElementById("perm-manageRooms").checked = Boolean(cfg.perms.manageRooms);
+      document.getElementById("perm-kick").checked = Boolean(cfg.perms.kick);
+      document.getElementById("perm-ban").checked = Boolean(cfg.perms.ban);
+      document.getElementById("perm-manageUsers").checked = Boolean(cfg.perms.manageUsers);
+
+      document.getElementById("roleColorPicker").value = cfg.color || "#222222";
+      document.getElementById("roleBoldCheck").checked = Boolean(cfg.bold);
+      document.getElementById("roleUnderlineCheck").checked = Boolean(cfg.underline);
+
+      updateRoleStylePreview();
+    }
+
+    function updateRoleStylePreview() {
+      const sel = document.getElementById("cpRoleSelect");
+      const roleName = sel ? sel.value : "User";
+      const color = document.getElementById("roleColorPicker").value;
+      const bold = document.getElementById("roleBoldCheck").checked;
+      const underline = document.getElementById("roleUnderlineCheck").checked;
+      const preview = document.getElementById("roleStylePreview");
+      if (!preview) return;
+      preview.textContent = `${roleName}Sample`;
+      preview.style.color = color;
+      preview.style.fontWeight = bold ? "bold" : "normal";
+      preview.style.textDecoration = underline ? "underline" : "none";
+    }
+
+    ["roleColorPicker", "roleBoldCheck", "roleUnderlineCheck"].forEach(id => {
+      document.addEventListener("input", ev => {
+        if (ev.target && ev.target.id === id) updateRoleStylePreview();
       });
+      document.addEventListener("change", ev => {
+        if (ev.target && ev.target.id === id) updateRoleStylePreview();
+      });
+    });
+
+    function saveRoleAndGeneralSettings() {
+      const roleName = document.getElementById("cpRoleSelect").value;
+      state.roleSettings[roleName] = {
+        color: document.getElementById("roleColorPicker").value,
+        bold: document.getElementById("roleBoldCheck").checked,
+        underline: document.getElementById("roleUnderlineCheck").checked,
+        perms: {
+          chat: document.getElementById("perm-chat").checked,
+          clearRoom: document.getElementById("perm-clearRoom").checked,
+          manageRooms: document.getElementById("perm-manageRooms").checked,
+          kick: document.getElementById("perm-kick").checked,
+          ban: document.getElementById("perm-ban").checked,
+          manageUsers: document.getElementById("perm-manageUsers").checked
+        }
+      };
+
+      state.generalPowers = {
+        allowRegister: document.getElementById("gen-allowRegister").checked,
+        allowRoomChat: document.getElementById("gen-allowRoomChat").checked,
+        allowFormatting: document.getElementById("gen-allowFormatting").checked,
+        enforceBan: document.getElementById("gen-enforceBan").checked
+      };
+
+      saveState();
+      renderAll();
+      showInfo(`Saved powers & name styling for ${roleName} and General Powers.`, "ok", "homeMsg");
+    }
+
+    function createChatRoom() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "manageRooms")) {
+        showInfo("You do not have permission to create chat rooms.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("newRoomNameInput");
+      const name = (input.value || "").trim();
+      if (!name) {
+        showInfo("Please enter a chat room name.", "error", "homeMsg");
+        return;
+      }
+      if (state.rooms[name]) {
+        showInfo("Chat room already exists.", "error", "homeMsg");
+        return;
+      }
+      state.rooms[name] = [];
+      input.value = "";
+      saveState();
+      renderAll();
+      showInfo(`Chat room "${name}" created.`, "ok", "homeMsg");
+    }
+
+    function renameChatRoom() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "manageRooms")) {
+        showInfo("You do not have permission to update chat rooms.", "error", "homeMsg");
+        return;
+      }
+      const select = document.getElementById("manageRoomSelect");
+      const renameInput = document.getElementById("renameRoomInput");
+      const oldName = select.value;
+      const newName = (renameInput.value || "").trim();
+      if (!oldName || !state.rooms[oldName]) {
+        showInfo("Select a room to update.", "error", "homeMsg");
+        return;
+      }
+      if (!newName) {
+        showInfo("Enter a new room name.", "error", "homeMsg");
+        return;
+      }
+      if (newName !== oldName && state.rooms[newName]) {
+        showInfo("Another room already uses that name.", "error", "homeMsg");
+        return;
+      }
+      state.rooms[newName] = state.rooms[oldName];
+      if (newName !== oldName) {
+        delete state.rooms[oldName];
+      }
+      if (currentRoom === oldName) {
+        currentRoom = newName;
+        document.getElementById("activeRoomTitle").textContent = newName;
+      }
+      renameInput.value = "";
+      saveState();
+      renderAll();
+      showInfo(`Chat room updated to "${newName}".`, "ok", "homeMsg");
+    }
+
+    function deleteChatRoom() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "manageRooms")) {
+        showInfo("You do not have permission to delete chat rooms.", "error", "homeMsg");
+        return;
+      }
+      const select = document.getElementById("manageRoomSelect");
+      const roomName = select.value;
+      if (!roomName || !state.rooms[roomName]) {
+        showInfo("Select a room to delete.", "error", "homeMsg");
+        return;
+      }
+      delete state.rooms[roomName];
+      if (currentRoom === roomName) {
+        closeRoom();
+      }
+      saveState();
+      renderAll();
+      showInfo(`Chat room "${roomName}" deleted.`, "ok", "homeMsg");
+    }
+
+    function clearChatRoomMessages() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "clearRoom")) {
+        showInfo("You do not have permission to clear chat rooms.", "error", "homeMsg");
+        return;
+      }
+      const select = document.getElementById("manageRoomSelect");
+      const roomName = select.value;
+      if (!roomName || !state.rooms[roomName]) {
+        showInfo("Select a room to clear.", "error", "homeMsg");
+        return;
+      }
+      state.rooms[roomName] = [];
+      saveState();
+      renderAll();
+      showInfo(`Cleared all messages in "${roomName}".`, "ok", "homeMsg");
+    }
+
+    function clearCurrentRoomChat() {
+      if (!currentRoom) return;
+      if (!currentUser || !hasRolePermission(currentUser.role, "clearRoom")) {
+        showInfo("You do not have permission to clear this chat room.", "error", "homeMsg");
+        return;
+      }
+      state.rooms[currentRoom] = [];
+      saveState();
+      renderAll();
+      showInfo(`Cleared messages in "${currentRoom}".`, "ok", "homeMsg");
+    }
+
+    function kickOutUser() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "kick")) {
+        showInfo("You do not have permission to kick out users.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("modTargetUsername");
+      const target = (input.value || "").trim();
+      if (!target) {
+        showInfo("Enter a username to kick out.", "error", "homeMsg");
+        return;
+      }
+      if (target.toLowerCase() === OWNER_USER.username.toLowerCase()) {
+        showInfo("Owner account cannot be kicked out.", "error", "homeMsg");
+        return;
+      }
+      if (!state.kickedUsers.some(k => k.toLowerCase() === target.toLowerCase())) {
+        state.kickedUsers.push(target);
+      }
+      if (currentUser.username.toLowerCase() === target.toLowerCase()) {
+        handleLogout();
+        showInfo("You have been kicked out by moderation.", "error", "loginMsg");
+        return;
+      }
+      input.value = "";
+      saveState();
+      renderAll();
+      showInfo(`User "${target}" has been kicked out.`, "ok", "homeMsg");
+    }
+
+    function unkickUser(username) {
+      if (!currentUser || !hasRolePermission(currentUser.role, "kick")) {
+        showInfo("You do not have permission to clear kicked status.", "error", "homeMsg");
+        return;
+      }
+      state.kickedUsers = state.kickedUsers.filter(k => k.toLowerCase() !== String(username).toLowerCase());
+      saveState();
+      renderAll();
+      showInfo(`Kicked status removed for "${username}".`, "ok", "homeMsg");
+    }
+
+    function banUser() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "ban")) {
+        showInfo("You do not have permission to ban users.", "error", "homeMsg");
+        return;
+      }
+      const input = document.getElementById("modTargetUsername");
+      const target = (input.value || "").trim();
+      if (!target) {
+        showInfo("Enter a username to ban.", "error", "homeMsg");
+        return;
+      }
+      if (target.toLowerCase() === OWNER_USER.username.toLowerCase()) {
+        showInfo("Owner account cannot be banned.", "error", "homeMsg");
+        return;
+      }
+      if (!state.bannedUsers.some(b => b.toLowerCase() === target.toLowerCase())) {
+        state.bannedUsers.push(target);
+      }
+      if (currentUser.username.toLowerCase() === target.toLowerCase()) {
+        handleLogout();
+        showInfo("Your account has been banned.", "error", "loginMsg");
+        return;
+      }
+      input.value = "";
+      saveState();
+      renderAll();
+      showInfo(`User "${target}" has been banned.`, "ok", "homeMsg");
+    }
+
+    function unbanUser(username) {
+      if (!currentUser || !hasRolePermission(currentUser.role, "ban")) {
+        showInfo("You do not have permission to unban users.", "error", "homeMsg");
+        return;
+      }
+      state.bannedUsers = state.bannedUsers.filter(b => b.toLowerCase() !== String(username).toLowerCase());
+      saveState();
+      renderAll();
+      showInfo(`User "${username}" has been unbanned.`, "ok", "homeMsg");
+    }
+
+    function adminCreateUser() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "manageUsers")) {
+        showInfo("You do not have permission to create users.", "error", "homeMsg");
+        return;
+      }
+      const uInput = document.getElementById("adminCreateUsername");
+      const pInput = document.getElementById("adminCreatePassword");
+      const gSelect = document.getElementById("adminCreateGender");
+      const rSelect = document.getElementById("adminCreateRole");
+
+      const username = (uInput.value || "").trim();
+      const password = pInput.value || "";
+      const gender = gSelect.value || "Male";
+      const role = rSelect.value || "User";
+
+      if (!username || password.length < 4) {
+        showInfo("Enter valid username and password (min 4 chars).", "error", "homeMsg");
+        return;
+      }
+      if (username.toLowerCase() === OWNER_USER.username.toLowerCase()) {
+        showInfo("Username 'Chatzone' is reserved for Owner.", "error", "homeMsg");
+        return;
+      }
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showInfo("Username already exists.", "error", "homeMsg");
+        return;
+      }
+
+      state.users.push({
+        username,
+        password,
+        gender,
+        role,
+        location: "San Francisco, US",
+        registeredAt: new Date().toLocaleString()
+      });
+      uInput.value = "";
+      pInput.value = "";
+      saveState();
+      renderAll();
+      showInfo(`Created user "${username}" [${role}].`, "ok", "homeMsg");
+    }
+
+    function adminDeleteUser() {
+      if (!currentUser || !hasRolePermission(currentUser.role, "manageUsers")) {
+        showInfo("You do not have permission to delete users.", "error", "homeMsg");
+        return;
+      }
+      const select = document.getElementById("adminDeleteUserSelect");
+      const target = select.value;
+      if (!target) {
+        showInfo("Select a user to delete.", "error", "homeMsg");
+        return;
+      }
+      state.users = state.users.filter(u => u.username.toLowerCase() !== target.toLowerCase());
+      if (currentUser.username.toLowerCase() === target.toLowerCase()) {
+        handleLogout();
+        return;
+      }
+      saveState();
+      renderAll();
+      showInfo(`Deleted user "${target}".`, "ok", "homeMsg");
     }
 
     function drawCaptcha() {
@@ -764,8 +1523,15 @@
       const uVal = document.getElementById("loginUsername").value.trim();
       const pVal = document.getElementById("loginPassword").value;
 
+      if (isUserBanned(uVal)) {
+        showInfo("This account has been banned.", "error", "loginMsg");
+        return;
+      }
+
       if (uVal.toLowerCase() === OWNER_USER.username.toLowerCase() && pVal === OWNER_USER.password) {
-        currentUser = { username: OWNER_USER.username, role: "Owner" };
+        state.kickedUsers = state.kickedUsers.filter(k => k.toLowerCase() !== OWNER_USER.username.toLowerCase());
+        currentUser = { username: OWNER_USER.username, role: "Owner", gender: "Male" };
+        saveState();
         enterHome();
         return;
       }
@@ -775,7 +1541,15 @@
       );
 
       if (found) {
-        currentUser = { username: found.username, role: found.role || "Member" };
+        if (isUserKicked(found.username)) {
+          showInfo("You have been kicked out. Contact staff/owner to rejoin.", "error", "loginMsg");
+          return;
+        }
+        currentUser = {
+          username: found.username,
+          role: found.role || "User",
+          gender: found.gender || "Male"
+        };
         enterHome();
       } else {
         showInfo("Invalid username or password.", "error", "loginMsg");
@@ -784,7 +1558,7 @@
 
     function enterHome() {
       document.getElementById("homeWelcome").textContent = "Hi welcome " + currentUser.username;
-      document.getElementById("homeUserBadge").textContent = currentUser.username;
+      document.getElementById("homeUserBadge").innerHTML = getFormattedUsernameHtml(currentUser.username, currentUser.role);
       document.getElementById("homeRoleLabel").textContent = "[" + currentUser.role + "]";
       showView("view-home");
     }
@@ -792,12 +1566,18 @@
     function handleLogout() {
       currentUser = null;
       closeRoom();
+      toggleControlPanel(false);
       document.getElementById("loginForm").reset();
       showView("view-login");
     }
 
     function handleRegister(e) {
       e.preventDefault();
+      if (!state.generalPowers.allowRegister) {
+        showInfo("Registration is currently disabled.", "error", "regMsg");
+        return;
+      }
+
       const username = document.getElementById("regUsername").value.trim();
       const password = document.getElementById("regPassword").value;
       const realName = document.getElementById("regRealName").value.trim();
@@ -822,6 +1602,11 @@
         return;
       }
 
+      if (isUserBanned(username)) {
+        showInfo("This username is banned.", "error", "regMsg");
+        return;
+      }
+
       const exists = state.users.some(u => u.username.toLowerCase() === username.toLowerCase());
       if (exists) {
         showInfo("Username already registered.", "error", "regMsg");
@@ -838,12 +1623,13 @@
         location,
         mobile,
         about,
-        role: "Member"
+        role: "User",
+        registeredAt: new Date().toLocaleString()
       };
 
       state.users.push(newUser);
       saveState();
-      updateStats();
+      renderAll();
       document.getElementById("registerForm").reset();
       document.getElementById("regLocation").value = "San Francisco, US";
       document.getElementById("regMobile").value = "Mozilla";
@@ -856,6 +1642,17 @@
     }
 
     function openRoom(roomName) {
+      if (!currentUser) return;
+      if (isUserBanned(currentUser.username)) {
+        handleLogout();
+        showInfo("Your account has been banned.", "error", "loginMsg");
+        return;
+      }
+      if (isUserKicked(currentUser.username)) {
+        showInfo("You were kicked out and cannot enter chat rooms right now.", "error", "homeMsg");
+        return;
+      }
+      if (!state.rooms[roomName]) return;
       currentRoom = roomName;
       document.getElementById("activeRoomTitle").textContent = roomName;
       document.getElementById("chatPanel").style.display = "block";
@@ -870,9 +1667,12 @@
     function renderRoomMessages() {
       const log = document.getElementById("chatLog");
       if (!currentRoom || !log) return;
-      const list = state.rooms[currentRoom] || [];
+      const list = Array.isArray(state.rooms[currentRoom]) ? state.rooms[currentRoom] : [];
       log.innerHTML = list.length
-        ? list.map(m => `<div class="chat-line"><b>${escapeHtml(m.sender)}:</b> ${escapeHtml(m.text)}</div>`).join("")
+        ? list.map(m => {
+            const senderHtml = getFormattedUsernameHtml(m.sender, m.role || "User");
+            return `<div class="chat-line">${senderHtml}: ${escapeHtml(m.text)}</div>`;
+          }).join("")
         : "<div class='chat-line'>No messages yet.</div>";
       log.scrollTop = log.scrollHeight;
     }
@@ -880,12 +1680,23 @@
     function sendRoomMessage(e) {
       e.preventDefault();
       if (!currentRoom || !currentUser) return;
+      if (!state.generalPowers.allowRoomChat || !hasRolePermission(currentUser.role, "chat")) {
+        showInfo("Sending messages is disabled for your role or globally.", "error", "homeMsg");
+        return;
+      }
       const input = document.getElementById("chatInput");
-      const text = input.value.trim();
+      const text = (input.value || "").trim();
       if (!text) return;
-      state.rooms[currentRoom].push({ sender: currentUser.username, text });
+      if (!Array.isArray(state.rooms[currentRoom])) {
+        state.rooms[currentRoom] = [];
+      }
+      state.rooms[currentRoom].push({
+        sender: currentUser.username,
+        role: currentUser.role || "User",
+        text
+      });
       saveState();
-      updateStats();
+      renderAll();
       input.value = "";
       renderRoomMessages();
     }
@@ -898,7 +1709,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    updateStats();
+    renderAll();
   </script>
 </body>
 </html>
