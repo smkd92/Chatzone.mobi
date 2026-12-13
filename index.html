@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -194,11 +195,30 @@
   }
   .cz-shield-overlay.active { display: flex; }
   .nav-row {
-    padding: 5px 3px;
+    padding: 6px 4px;
     border-bottom: 1px solid #eceff1;
     font-size: 12px;
   }
-  .nav-row a { text-decoration: none; color: #111; display: block; }
+  .nav-row a {
+    text-decoration: none;
+    color: #111;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-row a:hover {
+    background: #f5f9f5;
+    border-radius: 3px;
+  }
+  .cz-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
   .cz-update-box {
     background: #fff8f8;
     border: 1px solid #f5c6cb;
@@ -457,6 +477,37 @@ try {
 const STORAGE_KEY = "chatzone_wap_en_v1";
 const ROLE_RANK = { Member: 0, Staff: 1, Moderator: 2, "Super Moderator": 3, Admin: 4, Owner: 5 };
 
+// Helper: Chat Room name-க்கு தகுந்த பொருத்தமான Icon வழங்கும் function
+function getRoomIcon(roomName, customIcon) {
+  const n = String(roomName || "").trim().toLowerCase();
+  if (n.includes("tamil")) return "🗣️";
+  if (n.includes("telugu")) return "🎭";
+  if (n.includes("kannada")) return "🪔";
+  if (n.includes("malayalam")) return "🌴";
+  if (n.includes("general")) return "🌐";
+  if (n.includes("hidden") || n.includes("private") || n.includes("secret")) return "🔐";
+  if (n.includes("music") || n.includes("song") || n.includes("fm")) return "🎵";
+  if (n.includes("love") || n.includes("friend")) return "❤️";
+  if (n.includes("game") || n.includes("quiz")) return "🎮";
+  if (n.includes("sport") || n.includes("cricket")) return "🏏";
+  if (n.includes("news")) return "📰";
+  if (n.includes("help") || n.includes("support")) return "🆘";
+  if (customIcon && customIcon !== "💬") return customIcon;
+  return "💬";
+}
+
+// Helper: Chatzone Team Role-க்கு தகுந்த பொருத்தமான Icon வழங்கும் function
+function getTeamRoleIcon(roleOrCategory) {
+  const r = String(roleOrCategory || "").trim().toLowerCase();
+  if (r === "owner") return "👑";
+  if (r === "admin") return "⚡";
+  if (r === "super moderator") return "⚔️";
+  if (r === "moderator") return "🛡️";
+  if (r === "staff" || r === "staffs") return "🛠️";
+  if (r === "member" || r === "members") return "👤";
+  return "👥";
+}
+
 const POWER_DEFINITIONS = [
   { key: "canAccessCp", label: "Control Panel Access" },
   { key: "canKick", label: "Kick Out Users" },
@@ -684,11 +735,11 @@ function defaultState() {
     users: generateSeedUsers(ip),
     rooms: [
       { name: "Tamil", icon: "🗣️", messages: [{ id: 1, time: "09:00 AM", sender: "Admin_Dev", role: "Admin", text: "Welcome to ChatZone Tamil Room!", bold: false, underline: false }] },
-      { name: "Telugu", icon: "💬", messages: [] },
-      { name: "Kannadam", icon: "🗨️", messages: [] },
-      { name: "Malayalam", icon: "💭", messages: [] },
+      { name: "Telugu", icon: "🎭", messages: [] },
+      { name: "Kannadam", icon: "🪔", messages: [] },
+      { name: "Malayalam", icon: "🌴", messages: [] },
       { name: "General", icon: "🌐", messages: [] },
-      { name: "Hidden Room", icon: "🔒", messages: [] }
+      { name: "Hidden Room", icon: "🔐", messages: [] }
     ],
     hiddenRooms: {},
     updates: [
@@ -1138,8 +1189,6 @@ function render() {
     topRight.innerHTML = `<a href="#" onclick="navigate('register');return false;">Register</a>`;
   }
 
-
-
   if (isSiteMaintenanceActive()) {
     const loggedInOwner = Boolean(state.currentUser && getUser(state.currentUser) && getUser(state.currentUser).role === "Owner");
     if (!loggedInOwner) {
@@ -1462,7 +1511,7 @@ function renderMyFriendsListHtml(me) {
           <img src="${escapeHtml(getUserAvatarSrc(fu))}" alt="" class="avatar-sm" style="margin-right:0;">
           <div>
             <div>${renderColoredUserName(fu)}</div>
-            <div style="font-size:10px;color:#666;">${escapeHtml(fu.role)} · 📍 ${escapeHtml(fu.location || "ChatZone")} · ${fu.online ? "<b style='color:#2e7d32;'>Online</b>" : "Offline"}</div>
+            <div style="font-size:10px;color:#666;">${getTeamRoleIcon(fu.role)} ${escapeHtml(fu.role)} · 📍 ${escapeHtml(fu.location || "ChatZone")} · ${fu.online ? "<b style='color:#2e7d32;'>Online</b>" : "Offline"}</div>
           </div>
         </div>
         <span class="btn" style="font-size:10px;padding:2px 7px;">Open ›</span>
@@ -1490,62 +1539,83 @@ function renderHome(app, me) {
   const hasCp = hasPower(me, "canAccessCp");
   const latestUpdate = state.updates[state.updates.length - 1];
 
+  const teamCategories = [
+    { label: "Members", role: "Member", icon: getTeamRoleIcon("Members") },
+    { label: "Staffs", role: "Staff", icon: getTeamRoleIcon("Staffs") },
+    { label: "Moderator", role: "Moderator", icon: getTeamRoleIcon("Moderator") },
+    { label: "Super Moderator", role: "Super Moderator", icon: getTeamRoleIcon("Super Moderator") },
+    { label: "Admin", role: "Admin", icon: getTeamRoleIcon("Admin") },
+    { label: "Owner", role: "Owner", icon: getTeamRoleIcon("Owner") }
+  ];
+
   app.innerHTML = `
     ${renderNoticeHtml()}
     <div class="section-green">Hi welcome ${escapeHtml(me.realName || me.username)}</div>
 
     <div class="nav-row">
-      <a href="#" onclick="navigate('online');return false;">🔴 Online (${onlineUsers.length})</a>
+      <a href="#" onclick="navigate('online');return false;"><span class="cz-icon-badge">🔴</span><span>Online (${onlineUsers.length})</span></a>
     </div>
     <div class="nav-row">
       <a href="#" onclick="state.profileReturnPage='home';state.selectedProfile=state.currentUser;navigate('profile');return false;">
-        👳 ${renderColoredUserName(me)}
+        <span class="cz-icon-badge">👳</span><span>${renderColoredUserName(me)}</span>
       </a>
     </div>
-    ${hasCp ? `<div class="nav-row"><a href="#" onclick="navigate('cp');return false;">🖥️ Control Panel</a></div>` : ""}
+    ${hasCp ? `<div class="nav-row"><a href="#" onclick="navigate('cp');return false;"><span class="cz-icon-badge">🖥️</span><span>Control Panel</span></a></div>` : ""}
     <div class="nav-row">
-      <a href="#" onclick="toggleMyFriendsPanel();return false;">🤝 My Friends (${(me.friends || []).length})</a>
+      <a href="#" onclick="toggleMyFriendsPanel();return false;"><span class="cz-icon-badge">🤝</span><span>My Friends (${(me.friends || []).length})</span></a>
     </div>
     <div id="myFriendsPanelBox" style="display:none;margin:6px 0;padding:8px;background:#f1f8e9;border:1px solid #c8e6c9;border-radius:4px;"></div>
     <div class="nav-row">
       <a href="#" onclick="pmActiveThreadUser='';state.selectedPmUser='ChatZone';navigate('messages');return false;">
-        💌 Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)
+        <span class="cz-icon-badge">💌</span><span>Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)</span>
       </a>
     </div>
 
     ${latestUpdate ? `
       <div class="cz-update-box">
-        <div class="cz-update-title">CZ Update :</div>
+        <div class="cz-update-title">📢 CZ Update :</div>
         <div class="cz-update-msg">${escapeHtml(latestUpdate.text)}</div>
       </div>
     ` : ""}
 
     <div class="section-green" style="color:#000000;">💬 Chat Rooms</div>
-    ${state.rooms.map(r => {
-      let roomOnline = 0;
-      if (r.name === "Hidden Room") {
-        const hiddenHumanCount = onlineUsers.filter(u => !isBotUsername(u.username) && String(u.currentRoom || "").startsWith("Hidden:")).length;
-        roomOnline = hiddenHumanCount + getActiveHiddenBotUsers().length;
-      } else {
-        roomOnline = onlineUsers.filter(u => !isBotUsername(u.username) && u.currentRoom === r.name).length;
-      }
-      return `<div class="nav-row">
-        <a href="#" onclick="openRoom('${escapeHtml(r.name)}');return false;">${r.icon || "💬"} ${escapeHtml(r.name)} (${roomOnline})</a>
-      </div>`;
-    }).join("")}
+    <div class="card-box" style="padding:3px 6px;background:#ffffff;">
+      ${state.rooms.map(r => {
+        let roomOnline = 0;
+        if (r.name === "Hidden Room") {
+          const hiddenHumanCount = onlineUsers.filter(u => !isBotUsername(u.username) && String(u.currentRoom || "").startsWith("Hidden:")).length;
+          roomOnline = hiddenHumanCount + getActiveHiddenBotUsers().length;
+        } else {
+          roomOnline = onlineUsers.filter(u => !isBotUsername(u.username) && u.currentRoom === r.name).length;
+        }
+        const roomIcon = getRoomIcon(r.name, r.icon);
+        return `<div class="nav-row">
+          <a href="#" onclick="openRoom('${escapeHtml(r.name)}');return false;">
+            <span class="cz-icon-badge">${roomIcon}</span>
+            <span><b>${escapeHtml(r.name)}</b> <span style="color:#2e7d32;font-weight:bold;">(${roomOnline})</span></span>
+          </a>
+        </div>`;
+      }).join("")}
+    </div>
 
-    <div class="team-heading">Chatzone Team</div>
-    <div class="card-box">
-      ${["Members", "Staffs", "Moderator", "Super Moderator", "Admin", "Owner"].map(cat => `
-        <div class="nav-row">
-          <a href="#" onclick="openTeamCategory('${cat}');return false;">👥 ${cat}</a>
-        </div>
-      `).join("")}
+    <div class="team-heading">🏆 Chatzone Team</div>
+    <div class="card-box" style="padding:3px 6px;background:#ffffff;">
+      ${teamCategories.map(cat => {
+        const count = state.users.filter(u => u.role === cat.role).length;
+        return `
+          <div class="nav-row">
+            <a href="#" onclick="openTeamCategory('${cat.label}');return false;">
+              <span class="cz-icon-badge">${cat.icon}</span>
+              <span><b>${cat.label}</b> <span style="color:#555;font-size:11px;">(${count})</span></span>
+            </a>
+          </div>
+        `;
+      }).join("")}
       <div id="teamCategoryList"></div>
     </div>
 
     <div class="logout-bottom-wrap">
-      <button type="button" class="btn-logout-red" onclick="handleLogout()">Logout</button>
+      <button type="button" class="btn-logout-red" onclick="handleLogout()">🚪 Logout</button>
     </div>
   `;
 }
@@ -1636,11 +1706,12 @@ function openTeamCategory(cat, pageNum) {
   else if (cat) currentTeamPage = 1;
 
   const targetRole = roleMap[currentTeamCat];
+  const roleIcon = getTeamRoleIcon(currentTeamCat || targetRole);
   const list = state.users.filter(u => u.role === targetRole);
   const el = document.getElementById("teamCategoryList");
   if (!el) return;
   if (!list.length) {
-    el.innerHTML = `<div style="padding:5px;color:#666;">No users in this category.</div>`;
+    el.innerHTML = `<div style="padding:6px;color:#666;">${roleIcon} No users in <b>${escapeHtml(currentTeamCat)}</b> category.</div>`;
     return;
   }
   const isOwnerViewer = isCurrentUserOwnerRole();
@@ -1657,9 +1728,9 @@ function openTeamCategory(cat, pageNum) {
     ? list.filter(u => selectedTeamMemberSet.has(String(u.username || "").toLowerCase())).length
     : 0;
 
-  el.innerHTML = `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed #ccc;">
+  el.innerHTML = `<div style="margin-top:6px;padding:6px 4px 4px 4px;border-top:1px dashed #ccc;">
     <div style="font-size:11px;color:#555;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
-      <span><b>${escapeHtml(currentTeamCat)}</b> (Page ${currentTeamPage}/${totalPages}):</span>
+      <span>${roleIcon} <b>${escapeHtml(currentTeamCat)}</b> (Page ${currentTeamPage}/${totalPages}):</span>
       <span>
         <button type="button" class="btn" style="padding:2px 6px;font-size:10px;" ${currentTeamPage <= 1 ? "disabled" : ""} onclick="openTeamCategory('', ${currentTeamPage - 1})">Prev</button>
         <button type="button" class="btn" style="padding:2px 6px;font-size:10px;" ${currentTeamPage >= totalPages ? "disabled" : ""} onclick="openTeamCategory('', ${currentTeamPage + 1})">Next</button>
@@ -1679,6 +1750,7 @@ function openTeamCategory(cat, pageNum) {
         ${showOwnerMemberBulkBar ? `
           <input type="checkbox" ${isChecked ? "checked" : ""} onchange="updateTeamMemberSelection('${escapeHtml(u.username)}', this.checked)" style="width:auto;margin:0;cursor:pointer;">
         ` : ""}
+        <span>${roleIcon}</span>
         <a href="#" onclick="openTeamProfile('${escapeHtml(u.username)}');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
       </div>`;
     }).join("")}
@@ -1724,7 +1796,7 @@ function renderOnline(app, me) {
       <div class="card-box">
         <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">
         <a href="#" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
-        <span style="font-size:11px;color:#555;"> - ${escapeHtml(u.role)} (${escapeHtml(u.location)})</span>
+        <span style="font-size:11px;color:#555;"> - ${getTeamRoleIcon(u.role)} ${escapeHtml(u.role)} (${escapeHtml(u.location)})</span>
       </div>
     `).join("")}
     <div class="cz-bottom-nav-row">
@@ -1897,7 +1969,7 @@ function renderProfile(app, me) {
         </div>
         <div><b>Age :</b> ${escapeHtml(calculateAgeFromDob(target.dob))}</div>
         <div><b>Gender :</b> ${escapeHtml(target.gender)}</div>
-        <div><b>Role :</b> ${escapeHtml(target.role)}</div>
+        <div><b>Role :</b> ${getTeamRoleIcon(target.role)} ${escapeHtml(target.role)}</div>
         <div><b>Location :</b> ${escapeHtml(target.location)}</div>
         <div><b>Chat post :</b> ${getUserTotalChatsCount(target)}</div>
         <div><b>Status :</b> ${escapeHtml(statusText)}</div>
@@ -2058,7 +2130,6 @@ function renderControlPanel(app, me) {
   const bannedList = state.users.filter(u => isBanned(u));
   const kickedList = state.users.filter(u => isKicked(u));
 
-  // Normalize tab names cleanly
   const validTabs = ["users", "roles", "modlog", "updates", "rooms_acc", "owner_tools"];
   if (!validTabs.includes(state.cpTab)) state.cpTab = "users";
 
@@ -2119,7 +2190,7 @@ function renderControlPanel(app, me) {
               <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;" onclick="toggleCpUserActions('${escapeHtml(u.username)}')">
                 <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="" class="avatar-sm" style="margin-right:0;">
                 <div style="min-width:0;">
-                  <div>${renderColoredUserName(u)} <span style="font-size:10px;color:#555;background:#eef2f7;padding:1px 5px;border-radius:3px;">${escapeHtml(u.role)}</span></div>
+                  <div>${renderColoredUserName(u)} <span style="font-size:10px;color:#555;background:#eef2f7;padding:1px 5px;border-radius:3px;">${getTeamRoleIcon(u.role)} ${escapeHtml(u.role)}</span></div>
                   <div style="font-size:10px;color:#666;">💬 Posts: <b>${totalPosts}</b> | 📍 ${escapeHtml(u.location || "-")}</div>
                 </div>
               </div>
@@ -2201,16 +2272,16 @@ function renderControlPanel(app, me) {
         return `<div class="card-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#fff;">
           <div>
             ${renderColoredUserName(u)}
-            <span style="font-size:11px;color:#555;">(${escapeHtml(u.role)})</span>
+            <span style="font-size:11px;color:#555;">(${getTeamRoleIcon(u.role)} ${escapeHtml(u.role)})</span>
           </div>
           ${canAssign ? `
             <div style="display:flex;gap:4px;align-items:center;">
               <select id="roleSel_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
-                <option value="Member" ${u.role === "Member" ? "selected" : ""}>Member</option>
-                <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>Staff</option>
-                <option value="Moderator" ${u.role === "Moderator" ? "selected" : ""}>Moderator</option>
-                <option value="Super Moderator" ${u.role === "Super Moderator" ? "selected" : ""}>Super Moderator</option>
-                ${isOwner ? `<option value="Admin" ${u.role === "Admin" ? "selected" : ""}>Admin</option>` : ""}
+                <option value="Member" ${u.role === "Member" ? "selected" : ""}>👤 Member</option>
+                <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>🛠️ Staff</option>
+                <option value="Moderator" ${u.role === "Moderator" ? "selected" : ""}>🛡️ Moderator</option>
+                <option value="Super Moderator" ${u.role === "Super Moderator" ? "selected" : ""}>⚔️ Super Moderator</option>
+                ${isOwner ? `<option value="Admin" ${u.role === "Admin" ? "selected" : ""}>⚡ Admin</option>` : ""}
               </select>
               <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpChangeRole('${escapeHtml(u.username)}')">Save</button>
             </div>
@@ -2272,7 +2343,7 @@ function renderControlPanel(app, me) {
           <div style="font-weight:bold;margin-bottom:6px;">Active Chat Rooms (${state.rooms.length})</div>
           ${state.rooms.map(r => `
             <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border:1px solid #e0e0e0;margin-bottom:4px;border-radius:3px;">
-              <span><b>${r.icon || "💬"} ${escapeHtml(r.name)}</b></span>
+              <span><b>${getRoomIcon(r.name, r.icon)} ${escapeHtml(r.name)}</b></span>
               <span style="display:flex;gap:4px;">
                 <button type="button" class="btn" style="font-size:10px;background:#1565c0;color:#fff;" onclick="cpEditRoom('${escapeHtml(r.name)}')">Edit</button>
                 <button type="button" class="btn btn-danger" style="font-size:10px;" onclick="cpDeleteRoom('${escapeHtml(r.name)}')">Delete</button>
@@ -2300,11 +2371,11 @@ function renderControlPanel(app, me) {
               <div>
                 <label class="field-lbl">Role:</label>
                 <select id="newAccRole">
-                  <option value="Member">Member</option>
-                  <option value="Staff">Staff</option>
-                  <option value="Moderator">Moderator</option>
-                  <option value="Super Moderator">Super Moderator</option>
-                  ${isOwner ? `<option value="Admin">Admin</option>` : ""}
+                  <option value="Member">👤 Member</option>
+                  <option value="Staff">🛠️ Staff</option>
+                  <option value="Moderator">🛡️ Moderator</option>
+                  <option value="Super Moderator">⚔️ Super Moderator</option>
+                  ${isOwner ? `<option value="Admin">⚡ Admin</option>` : ""}
                 </select>
               </div>
             </div>
@@ -2356,7 +2427,7 @@ function renderControlPanel(app, me) {
           <div style="margin-top:7px;">
             <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
               ${rolesList.map(r => `
-                <button type="button" class="tab-btn ${powerSelectedRole === r ? "active" : ""}" onclick="powerSelectedRole='${r}';render()">${r}</button>
+                <button type="button" class="tab-btn ${powerSelectedRole === r ? "active" : ""}" onclick="powerSelectedRole='${r}';render()">${getTeamRoleIcon(r)} ${r}</button>
               `).join("")}
             </div>
             <div style="background:#fff;border:1px solid #ddd;padding:6px;border-radius:3px;">
@@ -2381,7 +2452,7 @@ function renderControlPanel(app, me) {
               ${["Member", "Staff", "Moderator", "Super Moderator", "Admin", "Owner"].map(r => {
                 const rc = (state.roleColors && state.roleColors[r]) || defaultRoleColors()[r];
                 return `<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f0f0f0;">
-                  <span style="color:${escapeHtml(rc)};font-weight:bold;font-size:11px;">${escapeHtml(r)}</span>
+                  <span style="color:${escapeHtml(rc)};font-weight:bold;font-size:11px;">${getTeamRoleIcon(r)} ${escapeHtml(r)}</span>
                   <div style="display:flex;align-items:center;gap:4px;">
                     <select id="roleColorSel_${escapeHtml(r)}" style="width:auto;padding:2px 4px;font-size:11px;">
                       ${NAME_COLOR_PALETTE.filter(c => c.hex).map(c => `
@@ -2470,7 +2541,7 @@ function renderControlPanel(app, me) {
   app.innerHTML = `
     ${renderNoticeHtml()}
     <div class="section-green" style="display:flex;justify-content:space-between;align-items:center;">
-      <span>🖥️ Control Panel (${escapeHtml(me.role)})</span>
+      <span>🖥️ Control Panel (${getTeamRoleIcon(me.role)} ${escapeHtml(me.role)})</span>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:4px;margin-bottom:8px;">
@@ -2651,7 +2722,6 @@ function ownerUpdateUserChatPost(username, mode) {
     target.chatPosts += val;
     setNotice("ok", `Added +${val} chat posts to ${target.username} (Total: ${getUserTotalChatsCount(target)}).`);
   } else {
-    // Set exact total displayed posts by adjusting base chatPosts
     const roomMsgsCount = Math.max(0, getUserTotalChatsCount(target) - target.chatPosts);
     target.chatPosts = Math.max(0, val - roomMsgsCount);
     setNotice("ok", `Updated ${target.username}'s chat posts to ${getUserTotalChatsCount(target)}.`);
@@ -2817,7 +2887,7 @@ function cpCreateRoom(e) {
   if (!hasPower(me, "canManageRooms")) return;
   const name = document.getElementById("newRoomName").value.trim();
   if (!name || state.rooms.some(r => r.name.toLowerCase() === name.toLowerCase())) return;
-  state.rooms.push({ name, icon: "💬", messages: [] });
+  state.rooms.push({ name, icon: getRoomIcon(name), messages: [] });
   setNotice("ok", `${name} room created.`);
   saveState();
   render();
@@ -2836,6 +2906,7 @@ function cpEditRoom(oldName) {
   const updatedName = prompt("Enter new chat room name:", oldName);
   if (!updatedName) return;
   room.name = updatedName.trim();
+  room.icon = getRoomIcon(room.name);
   setNotice("ok", `Room renamed to '${room.name}'.`);
   saveState();
   render();
@@ -2887,9 +2958,9 @@ let pmSearchQuery = "";
 
 let czCallState = {
   active: false,
-  mode: "audio", // "audio" or "video"
+  mode: "audio",
   peerName: "",
-  role: "caller", // "caller" or "callee"
+  role: "caller",
   status: "Idle",
   muted: false,
   camOff: false,
@@ -3547,7 +3618,6 @@ function renderMessages(app, me) {
     return;
   }
 
-  // Messenger-style separate conversations inbox with site-matching Grey header
   const partnerMap = new Map();
   myMsgs.forEach(m => {
     const fLow = String(m.from || "").toLowerCase();
@@ -3697,7 +3767,7 @@ function openRoom(name) {
   const finalName = matched ? matched.name : rawName;
   if (!matched) {
     if (!Array.isArray(state.rooms)) state.rooms = [];
-    state.rooms.push({ name: finalName, icon: "💬", messages: [] });
+    state.rooms.push({ name: finalName, icon: getRoomIcon(finalName), messages: [] });
   }
   state.activeRoom = finalName;
   state.activeHiddenKey = "";
@@ -3714,7 +3784,7 @@ function openRoom(name) {
 
 function renderHiddenKeyPrompt(app, me) {
   app.innerHTML = `
-    <div class="section-green">🔒 Hidden Room - Secret Key</div>
+    <div class="section-green">🔐 Hidden Room - Secret Key</div>
     <div class="card-box">
       <form onsubmit="enterHiddenRoomWithKey(event)">
         <label class="field-lbl">Secret Key:</label>
@@ -3755,16 +3825,16 @@ function getActiveRoomObj() {
     if (!state.hiddenRooms) state.hiddenRooms = {};
     if (!state.hiddenRooms[key]) state.hiddenRooms[key] = { key, messages: [] };
     if (!Array.isArray(state.hiddenRooms[key].messages)) state.hiddenRooms[key].messages = [];
-    return { name: `Hidden Room #${key}`, isHidden: true, hiddenKey: key, icon: "🔒", messages: state.hiddenRooms[key].messages };
+    return { name: `Hidden Room #${key}`, isHidden: true, hiddenKey: key, icon: "🔐", messages: state.hiddenRooms[key].messages };
   }
   if (!Array.isArray(state.rooms) || !state.rooms.length) {
     state.rooms = [
       { name: "Tamil", icon: "🗣️", messages: [] },
-      { name: "Telugu", icon: "💬", messages: [] },
-      { name: "Kannadam", icon: "🗨️", messages: [] },
-      { name: "Malayalam", icon: "💭", messages: [] },
+      { name: "Telugu", icon: "🎭", messages: [] },
+      { name: "Kannadam", icon: "🪔", messages: [] },
+      { name: "Malayalam", icon: "🌴", messages: [] },
       { name: "General", icon: "🌐", messages: [] },
-      { name: "Hidden Room", icon: "🔒", messages: [] }
+      { name: "Hidden Room", icon: "🔐", messages: [] }
     ];
   }
   const activeLow = String(state.activeRoom || "").trim().toLowerCase();
@@ -3776,7 +3846,7 @@ function getActiveRoomObj() {
 let roomChatPage = 1;
 let modActionModalState = {
   open: false,
-  type: "kick", // "kick" or "ban"
+  type: "kick",
   targetUsername: ""
 };
 
@@ -4222,7 +4292,7 @@ function renderRoom(app, me) {
   app.innerHTML = `
     ${renderNoticeHtml()}
     ${chatBlockNotice}
-    <div class="section-green">${room.icon || "💬"} ${escapeHtml(room.name)}</div>
+    <div class="section-green">${getRoomIcon(room.name, room.icon)} ${escapeHtml(room.name)}</div>
     <div style="margin-bottom:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
       <button type="button" id="czRoomRefreshBtn" class="btn" style="font-size:11px;" onclick="manualRefreshRoom()">🔄 Refresh</button>
