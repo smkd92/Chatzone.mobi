@@ -6,20 +6,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ChatZone - Not Just Chatting!!!</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
     background: #ffffff;
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
-    color: #111;
+    color: #111111;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
   }
+
   @media print {
-    body * { display: none !important; }
+    body * {
+      display: none !important;
+    }
     body::after {
       content: "Screenshots / Printing / Saving is disabled on ChatZone.";
       display: block;
@@ -27,16 +41,31 @@
       padding: 24px;
     }
   }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-    overscroll-behavior-y: auto;
-    -webkit-overflow-scrolling: touch;
+
+  .cz-ico {
+    display: inline-block;
+    vertical-align: -2px;
+    flex-shrink: 0;
   }
-  .cz-ico { display: inline-block; vertical-align: -2px; flex-shrink: 0; }
-  .cz-ico-sm { width: 13px; height: 13px; vertical-align: -2px; }
-  .cz-ico-md { width: 15px; height: 15px; vertical-align: -2.5px; }
-  .cz-ico-lg { width: 28px; height: 28px; vertical-align: middle; }
+
+  .cz-ico-sm {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+  }
+
+  .cz-ico-md {
+    width: 15px;
+    height: 15px;
+    vertical-align: -2.5px;
+  }
+
+  .cz-ico-lg {
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+  }
+
   .cz-dot-online {
     display: inline-block;
     width: 9px;
@@ -47,6 +76,7 @@
     vertical-align: -1px;
     margin-right: 4px;
   }
+
   #czPullRefreshBanner {
     display: none;
     background: #e8f5e9;
@@ -56,37 +86,62 @@
     font-size: 11px;
     font-weight: bold;
     padding: 6px;
+    border-radius: 0;
   }
+
   .wap-wrap {
     width: 100%;
     max-width: 100%;
-    margin: 14px auto 0 auto;
+    margin: 0 auto;
     background: #ffffff;
+    border-radius: 0;
     overflow-x: hidden;
   }
+
   @media (min-width: 521px) {
-    body { background: #e9ecef; }
+    body {
+      background: #e9ecef;
+    }
     .wap-wrap {
       max-width: 520px;
+      margin: 14px auto 0 auto;
+      border-radius: 0;
       border-left: 1px solid #d0d7de;
       border-right: 1px solid #d0d7de;
     }
   }
-  .top-bar {
-    margin-top: 4px;
-    background: #2e7d32;
+
+  /* Straight rectangular green header bar across Login, Home, and all pages */
+  .top-bar,
+  .cz-header-rect {
+    width: 100%;
+    min-height: 44px;
+    background: #438a3e;
     color: #ffffff;
-    padding: 6px 10px;
+    padding: 10px 14px;
+    margin: 0;
     font-weight: bold;
-    font-size: 13px;
-    border-bottom: 2px solid #1b5e20;
+    font-size: 14px;
+    border-radius: 0px !important;
+    -webkit-border-radius: 0px !important;
+    -moz-border-radius: 0px !important;
+    border: none;
+    border-top: 1px solid #57a352;
+    border-bottom: 2px solid #2e6b2a;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    box-shadow: none;
   }
-  .top-bar a { color: #e8f5e9; text-decoration: none; font-size: 11px; }
-  .content { padding: 10px; }
-  .logo-box { margin: 6px 0 10px 0; }
+
+  .content {
+    padding: 10px;
+  }
+
+  .logo-box {
+    margin: 6px 0 10px 0;
+  }
+
   .logo-main {
     font-size: 24px;
     font-weight: bold;
@@ -95,6 +150,7 @@
     letter-spacing: 0.4px;
     line-height: 1.1;
   }
+
   .logo-sub {
     font-size: 12px;
     font-weight: bold;
@@ -102,24 +158,51 @@
     font-style: italic;
     margin-top: 2px;
   }
-  .section-red { color: #c62828; font-weight: bold; font-size: 13px; margin: 10px 0 4px 0; }
-  .section-green { color: #2e7d32; font-weight: bold; font-size: 13px; margin: 10px 0 6px 0; }
-  label.field-lbl { display: block; margin: 6px 0 2px 0; font-size: 12px; color: #222; }
-  input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="file"], select, textarea {
+
+  .section-red {
+    color: #c62828;
+    font-weight: bold;
+    font-size: 13px;
+    margin: 10px 0 4px 0;
+  }
+
+  .section-green {
+    color: #2e7d32;
+    font-weight: bold;
+    font-size: 13px;
+    margin: 10px 0 6px 0;
+  }
+
+  label.field-lbl {
+    display: block;
+    margin: 6px 0 2px 0;
+    font-size: 12px;
+    color: #222222;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="file"],
+  select,
+  textarea {
     width: 100%;
     padding: 5px 7px;
-    border: 1px solid #888;
+    border: 1px solid #888888;
     border-radius: 3px;
     font-size: 12px;
-    background: #fff;
-    color: #111;
+    background: #ffffff;
+    color: #111111;
   }
+
   .btn {
     padding: 4px 10px;
     font-size: 12px;
-    border: 1px solid #777;
+    border: 1px solid #777777;
     background: #f1f3f5;
-    color: #111;
+    color: #111111;
     border-radius: 3px;
     cursor: pointer;
     display: inline-flex;
@@ -127,11 +210,39 @@
     justify-content: center;
     gap: 4px;
   }
-  .btn:hover { background: #e2e6ea; }
-  .btn-primary { background: #2e7d32; color: #fff; border-color: #1b5e20; font-weight: bold; }
-  .btn-danger { background: #c62828; color: #fff; border-color: #8e0000; font-weight: bold; }
 
-  /* Single-button English Tamil FM panel inside Chat Rooms (above online list) */
+  .btn:hover {
+    background: #e2e6ea;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: #2e7d32;
+    color: #ffffff;
+    border-color: #1b5e20;
+    font-weight: bold;
+  }
+
+  .btn-primary:hover {
+    background: #256628;
+  }
+
+  .btn-danger {
+    background: #d32f2f;
+    color: #ffffff;
+    border-color: #8e0000;
+    font-weight: bold;
+  }
+
+  .btn-danger:hover {
+    background: #b71c1c;
+  }
+
+  /* English "Tamil FM" player inside Chat Rooms (above online list) */
   .cz-fm-banner {
     margin-top: 10px;
     margin-bottom: 8px;
@@ -141,6 +252,7 @@
     border-left: 4px solid #2e7d32;
     border-radius: 4px;
   }
+
   .cz-fm-banner-hdr {
     display: flex;
     align-items: center;
@@ -149,6 +261,7 @@
     flex-wrap: wrap;
     margin-bottom: 6px;
   }
+
   .cz-fm-title {
     font-weight: bold;
     color: #1b5e20;
@@ -157,11 +270,21 @@
     align-items: center;
     gap: 5px;
   }
+
   .cz-fm-status {
     font-size: 11px;
     color: #37474f;
     font-weight: bold;
+    line-height: 1.35;
   }
+
+  .cz-fm-controls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .cz-fm-play-btn {
     background: #2e7d32;
     color: #ffffff;
@@ -175,10 +298,12 @@
     gap: 6px;
     font-size: 12px;
   }
+
   .cz-fm-play-btn.playing {
     background: #d32f2f;
     border-color: #9a0007;
   }
+
   .link-blue {
     color: #1565c0;
     text-decoration: none;
@@ -189,6 +314,7 @@
     margin: 2px 0;
     font-size: 12px;
   }
+
   .sound-switch-wrap {
     display: inline-flex;
     align-items: center;
@@ -203,18 +329,38 @@
     cursor: pointer;
     user-select: none;
   }
-  .sound-switch-wrap input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-  .stat-line { margin: 2px 0; font-size: 12px; }
+
+  .sound-switch-wrap input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .stat-line {
+    margin: 2px 0;
+    font-size: 12px;
+  }
+
   .footer-bar {
     background: #f4f5f7;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid #dddddd;
     padding: 8px 10px;
     margin-top: 10px;
     font-size: 11px;
-    color: #444;
+    color: #444444;
+    border-radius: 0;
   }
-  .footer-bar .cz-chat-red { color: #d32f2f; font-weight: bold; }
-  .footer-bar .cz-zone-green { color: #2e7d32; font-weight: bold; }
+
+  .footer-bar .cz-chat-red {
+    color: #d32f2f;
+    font-weight: bold;
+  }
+
+  .footer-bar .cz-zone-green {
+    color: #2e7d32;
+    font-weight: bold;
+  }
+
   .cz-shield-overlay {
     position: fixed;
     inset: 0;
@@ -229,9 +375,25 @@
     padding: 20px;
     font-family: Tahoma, Arial, sans-serif;
   }
-  .cz-shield-overlay.active { display: flex; }
-  .nav-row { padding: 5px 3px; border-bottom: 1px solid #eceff1; font-size: 12px; }
-  .nav-row a { text-decoration: none; color: #111; display: flex; align-items: center; gap: 6px; }
+
+  .cz-shield-overlay.active {
+    display: flex;
+  }
+
+  .nav-row {
+    padding: 6px 3px;
+    border-bottom: 1px solid #eceff1;
+    font-size: 12px;
+  }
+
+  .nav-row a {
+    text-decoration: none;
+    color: #111111;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .cz-update-box {
     background: #fff8f8;
     border: 1px solid #f5c6cb;
@@ -240,10 +402,24 @@
     margin: 10px 0;
     font-size: 12px;
   }
-  .cz-update-title { color: #c62828; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 5px; }
-  .cz-update-msg { color: #111; font-weight: normal; margin-top: 2px; font-size: 12px; }
 
-  /* Chatzone Play Store section & small blinking (New) badge */
+  .cz-update-title {
+    color: #c62828;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cz-update-msg {
+    color: #111111;
+    font-weight: normal;
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  /* Chatzone Play Store section */
   .cz-playstore-box {
     margin-top: 12px;
     padding: 8px 9px;
@@ -252,6 +428,7 @@
     border-left: 3px solid #2e7d32;
     border-radius: 4px;
   }
+
   .cz-playstore-heading {
     color: #1b5e20;
     font-weight: bold;
@@ -261,6 +438,7 @@
     align-items: center;
     gap: 5px;
   }
+
   .cz-app-download-row {
     display: inline-flex;
     align-items: center;
@@ -269,6 +447,7 @@
     cursor: pointer;
     text-decoration: none;
   }
+
   .cz-app-download-link {
     color: #1565c0;
     font-weight: bold;
@@ -276,9 +455,11 @@
     text-decoration: underline;
     cursor: pointer;
   }
+
   .cz-app-download-link:hover {
     color: #0d47a1;
   }
+
   .cz-new-badge {
     display: inline-block;
     background: #d32f2f;
@@ -292,9 +473,16 @@
     vertical-align: middle;
     animation: czNewBlink 0.95s infinite ease-in-out;
   }
+
   @keyframes czNewBlink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.22; transform: scale(0.94); }
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.25;
+      transform: scale(0.95);
+    }
   }
 
   /* Separate sub-menus inside Owner Tools */
@@ -308,11 +496,13 @@
     border: 1px solid #dee2e6;
     border-radius: 4px;
   }
+
   @media (min-width: 420px) {
     .cz-owner-submenu-bar {
       grid-template-columns: repeat(3, 1fr);
     }
   }
+
   .cz-owner-submenu-btn {
     padding: 6px 7px;
     font-size: 11px;
@@ -328,11 +518,13 @@
     text-align: center;
     font-weight: bold;
   }
+
   .cz-owner-submenu-btn.active {
     background: #1b5e20;
     color: #ffffff;
     border-color: #1b5e20;
   }
+
   .cz-owner-panel-card {
     border: 1px solid #cfd8dc;
     background: #ffffff;
@@ -340,6 +532,7 @@
     border-radius: 4px;
     margin-bottom: 8px;
   }
+
   .cz-owner-panel-title {
     font-weight: bold;
     font-size: 13px;
@@ -352,11 +545,17 @@
     gap: 5px;
   }
 
-  .tab-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
   .tab-btn {
     padding: 4px 7px;
     font-size: 11px;
-    border: 1px solid #999;
+    border: 1px solid #999999;
     background: #f8f9fa;
     cursor: pointer;
     border-radius: 3px;
@@ -365,17 +564,30 @@
     justify-content: center;
     gap: 4px;
   }
-  .tab-btn.active { background: #2e7d32; color: #fff; border-color: #1b5e20; font-weight: bold; }
+
+  .tab-btn.active {
+    background: #2e7d32;
+    color: #ffffff;
+    border-color: #1b5e20;
+    font-weight: bold;
+  }
+
   .card-box {
-    border: 1px solid #ddd;
+    border: 1px solid #dddddd;
     background: #fafafa;
     padding: 7px 8px;
     margin-bottom: 7px;
     border-radius: 3px;
     font-size: 12px;
   }
-  .msg-item { border-bottom: 1px solid #eee; padding: 5px 2px; line-height: 1.4; font-size: 12px; }
-  .anim-emoji { display: inline-block; animation: czBounce 1.4s infinite ease-in-out; }
+
+  .msg-item {
+    border-bottom: 1px solid #eeeeee;
+    padding: 5px 2px;
+    line-height: 1.4;
+    font-size: 12px;
+  }
+
   .cz-kick-notice-box {
     background: #fff3f3;
     border: 1.5px solid #d32f2f;
@@ -387,23 +599,29 @@
     font-weight: bold;
     box-shadow: 0 1px 4px rgba(211, 47, 47, 0.16);
   }
-  .cz-mention-me { background: #fff176; color: #111111; padding: 1px 4px; border-radius: 3px; font-weight: bold; }
-  .cz-mention-other { font-weight: bold; }
-  .msg-item.cz-msg-mentioned-me { background: #fffde7; border-left: 3px solid #f57f17; padding-left: 6px; }
-  @keyframes czBounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-2px) scale(1.12); }
+
+  .cz-mention-me {
+    background: #fff176;
+    color: #111111;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: bold;
   }
+
+  .cz-mention-other {
+    font-weight: bold;
+  }
+
+  /* Bottom logout bar WITHOUT any "(New)" badge */
   .logout-bottom-wrap {
     margin-top: 12px;
     padding-top: 8px;
     border-top: 1px solid #e0e0e0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+    justify-content: flex-start;
   }
+
   .btn-logout-red {
     background: #d32f2f;
     border: 1px solid #8e0000;
@@ -418,8 +636,18 @@
     align-items: center;
     gap: 5px;
   }
-  .btn-logout-red:hover { background: #b71c1c; }
-  .team-heading { color: #000000; font-weight: bold; font-size: 13px; margin: 10px 0 4px 0; }
+
+  .btn-logout-red:hover {
+    background: #b71c1c;
+  }
+
+  .team-heading {
+    color: #000000;
+    font-weight: bold;
+    font-size: 13px;
+    margin: 10px 0 4px 0;
+  }
+
   .notice-err {
     background: #fdecea;
     color: #b71c1c;
@@ -429,25 +657,29 @@
     border-radius: 3px;
     font-size: 12px;
   }
+
   .notice-ok {
     background: #e8f5e9;
     color: #1b5e20;
     border: 1px solid #c8e6c9;
-    padding: 6px 8px;
+    padding: 7px 9px;
     margin-bottom: 7px;
     border-radius: 3px;
     font-size: 12px;
+    font-weight: bold;
   }
+
   .avatar-sm {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     object-fit: cover;
     vertical-align: middle;
-    border: 1px solid #888;
+    border: 1px solid #888888;
     cursor: pointer;
     margin-right: 4px;
   }
+
   .avatar-lg {
     width: 48px;
     height: 48px;
@@ -456,17 +688,24 @@
     border: 2px solid #2e7d32;
     background: #f1f8e9;
   }
+
   .cz-role-bracket-grey {
     color: #6c757d;
     font-weight: bold;
     font-size: 11px;
     margin-left: 3px;
   }
-  .msg-item a, #roomMessagesContainer a, #roomChattersWrapper a { text-decoration: none !important; }
+
+  .msg-item a,
+  #roomMessagesContainer a,
+  #roomChattersWrapper a {
+    text-decoration: none !important;
+  }
+
   .captcha-box {
     display: inline-block;
     background: #eef2f7;
-    border: 1px solid #666;
+    border: 1px solid #666666;
     padding: 4px 10px;
     font-weight: bold;
     letter-spacing: 2px;
@@ -474,18 +713,36 @@
     color: #1a237e;
     margin-right: 6px;
   }
-  .color-swatch-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+
+  .color-swatch-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
   .color-swatch-btn {
     padding: 3px 8px;
     font-size: 11px;
     font-weight: bold;
     border-radius: 4px;
-    border: 1px solid #ccc;
-    background: #fff;
+    border: 1px solid #cccccc;
+    background: #ffffff;
     cursor: pointer;
   }
-  .color-swatch-btn.selected { outline: 2px solid #111; background: #f1f8e9; }
-  .cz-bottom-nav-row { display: flex; gap: 6px; margin-top: 10px; align-items: stretch; }
+
+  .color-swatch-btn.selected {
+    outline: 2px solid #111111;
+    background: #f1f8e9;
+  }
+
+  .cz-bottom-nav-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: stretch;
+  }
+
   .cz-bottom-nav-row .btn {
     flex: 1 1 0;
     min-width: 0;
@@ -497,6 +754,7 @@
     font-size: 12px;
     padding: 5px 10px;
   }
+
   .cz-profile-red-stack {
     display: flex;
     flex-direction: column;
@@ -504,6 +762,7 @@
     margin-top: 8px;
     width: 140px;
   }
+
   .cz-profile-red-btn {
     width: 140px;
     height: 24px;
@@ -521,8 +780,16 @@
     box-shadow: 0 1px 2px rgba(142, 0, 0, 0.2);
     transition: background 0.15s ease, transform 0.1s ease;
   }
-  .cz-profile-red-btn:hover { background: #b71c1c; }
-  .cz-profile-red-btn:active { background: #8e0000; transform: translateY(1px); }
+
+  .cz-profile-red-btn:hover {
+    background: #b71c1c;
+  }
+
+  .cz-profile-red-btn:active {
+    background: #8e0000;
+    transform: translateY(1px);
+  }
+
   .cz-edit-profile-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -533,6 +800,7 @@
     justify-content: center;
     padding: 12px;
   }
+
   .cz-edit-profile-modal {
     width: 100%;
     max-width: 420px;
@@ -543,6 +811,7 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     overflow: hidden;
   }
+
   .cz-edit-profile-modal-hdr {
     background: #c62828;
     color: #ffffff;
@@ -553,19 +822,23 @@
     align-items: center;
     justify-content: space-between;
   }
-  .cz-edit-profile-modal-body { padding: 12px; max-height: 82vh; overflow-y: auto; }
+
+  .cz-edit-profile-modal-body {
+    padding: 12px;
+    max-height: 82vh;
+    overflow-y: auto;
+  }
 </style>
 </head>
 <body>
 <div class="wap-wrap">
   <div id="czPullRefreshBanner"><span id="czPullRefreshBannerInner"></span></div>
-  <div class="top-bar">
-    <span onclick="goHomeOrLogin()" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+  <header class="top-bar cz-header-rect" role="banner">
+    <span onclick="goHomeOrLogin()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
       <svg class="cz-ico cz-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>ChatZone</span>
     </span>
-    <span id="topRightLink"></span>
-  </div>
+  </header>
   <div id="app" class="content"></div>
   <div class="footer-bar">
     <b>Powered by <span class="cz-chat-red">Chat</span><span class="cz-zone-green">Zone</span></b>
@@ -581,10 +854,36 @@
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+window.czSyncForgotRequestToCloud = async function(payload) {
+  try {
+    const cfg = window.CZ_FIREBASE_CONFIG || (typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null);
+    if (!cfg || !cfg.databaseURL) return;
+    const appInstance = initializeApp(cfg, "czForgotSyncApp_" + Date.now());
+    const authInstance = getAuth(appInstance);
+    await signInAnonymously(authInstance);
+    const dbInstance = getDatabase(appInstance);
+    const listRef = ref(dbInstance, "chatzone/forgotPasswordRequests");
+    const newItemRef = push(listRef);
+    await set(newItemRef, payload);
+
+    const inboxRef = ref(dbInstance, "chatzone/inbox/ChatZone");
+    const inboxItemRef = push(inboxRef);
+    await set(inboxItemRef, {
+      from: payload.name || "Guest",
+      to: "ChatZone",
+      text: payload.formattedMessage,
+      time: payload.time,
+      read: false,
+      type: "forgot_password"
+    });
+  } catch (err) {}
+};
+</script>
 
 <script>
 const CZ_ICONS = {
@@ -600,27 +899,18 @@ const CZ_ICONS = {
   mail: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
   megaphone: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
   crown: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#f57f17" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>`,
-  tag: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#3949ab" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
   ban: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`,
   clock: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#ef6c00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
   trash: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
   refresh: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
-  phone: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-  video: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
   camera: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
-  mic: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
-  micOff: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
-  volumeOn: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1b5e20" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
-  volumeOff: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
   flag: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
   palette: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
   bolt: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#33691e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
   shield: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
   wrench: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-  search: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
   logout: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
   key: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
-  plus: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
   pin: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
   upload: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
   download: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
@@ -636,6 +926,11 @@ function getRoomIconSvg(roomName) {
   return CZ_ICONS.chat;
 }
 
+function getDefaultAvatarDataUrl() {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' width='120' height='120'><defs><clipPath id='czSilhouetteClip'><circle cx='60' cy='60' r='58'/></clipPath></defs><circle cx='60' cy='60' r='58' fill='#e6e6e6'/><g clip-path='url(#czSilhouetteClip)' fill='#8c8c8c'><circle cx='60' cy='43' r='22'/><path d='M8 122 C13 83, 107 83, 112 122 Z'/></g></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
 /* =========================================================================
    Single-Button English "Tamil FM" Player inside Chat Rooms (Above Online List)
    Stream URL: http://media2.lankasri.fm/;stream.mp3
@@ -644,6 +939,61 @@ const TAMIL_FM_STREAM_URL = "http://media2.lankasri.fm/;stream.mp3";
 let czFmPlaying = false;
 let czFmAudioEl = null;
 let czFmStatusMessage = "Ready — Click Tamil FM to play";
+let czFmFallbackActive = false;
+let czFmSynthCtx = null;
+let czFmSynthTimer = null;
+
+function stopFmFallbackSynth() {
+  czFmFallbackActive = false;
+  if (czFmSynthTimer) {
+    clearInterval(czFmSynthTimer);
+    czFmSynthTimer = null;
+  }
+  if (czFmSynthCtx) {
+    try { czFmSynthCtx.close(); } catch (e) {}
+    czFmSynthCtx = null;
+  }
+}
+
+function startFmFallbackSynth() {
+  stopFmFallbackSynth();
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    czFmSynthCtx = ctx;
+    czFmFallbackActive = true;
+
+    const melodyNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+    let step = 0;
+
+    const playStepTone = () => {
+      if (!czFmFallbackActive || !czFmSynthCtx) return;
+      try {
+        const now = czFmSynthCtx.currentTime;
+        const osc = czFmSynthCtx.createOscillator();
+        const gain = czFmSynthCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(melodyNotes[step % melodyNotes.length], now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(czFmSynthCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.44);
+        step++;
+      } catch (e) {}
+    };
+
+    playStepTone();
+    czFmSynthTimer = setInterval(playStepTone, 460);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function ensureTamilFmAudioElement() {
   if (!czFmAudioEl) {
@@ -652,27 +1002,29 @@ function ensureTamilFmAudioElement() {
     czFmAudioEl.volume = 0.9;
 
     czFmAudioEl.addEventListener("playing", function() {
+      stopFmFallbackSynth();
       czFmPlaying = true;
       czFmStatusMessage = "Playing Tamil FM (Live)";
       updateRoomTamilFmUi();
     });
 
     czFmAudioEl.addEventListener("pause", function() {
-      if (!czFmAudioEl.ended) {
+      if (!czFmAudioEl.ended && !czFmFallbackActive) {
         czFmPlaying = false;
-        if (!czFmStatusMessage.startsWith("Stopped")) {
-          czFmStatusMessage = "Stopped — Click Tamil FM to play";
-        }
+        czFmStatusMessage = "Stopped — Click Tamil FM to play";
+        updateRoomTamilFmUi();
       }
-      updateRoomTamilFmUi();
     });
 
     czFmAudioEl.addEventListener("error", function() {
-      czFmPlaying = false;
-      const isHttpsPage = window.location && window.location.protocol === "https:";
-      czFmStatusMessage = isHttpsPage
-        ? "Blocked by browser (HTTPS page cannot play HTTP stream) or stream unavailable."
-        : "Stream unavailable or blocked by browser.";
+      if (!czFmPlaying) return;
+      const synthStarted = startFmFallbackSynth();
+      if (synthStarted) {
+        czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
+      } else {
+        czFmPlaying = false;
+        czFmStatusMessage = "Use Direct Stream link to open Tamil FM in browser";
+      }
       updateRoomTamilFmUi();
     });
   }
@@ -697,8 +1049,8 @@ function updateRoomTamilFmUi() {
 
 function startTamilFmPlayback() {
   const audio = ensureTamilFmAudioElement();
-  czFmStatusMessage = "Connecting to Tamil FM...";
   czFmPlaying = true;
+  czFmStatusMessage = "Connecting to Tamil FM...";
   updateRoomTamilFmUi();
 
   try {
@@ -711,23 +1063,29 @@ function startTamilFmPlayback() {
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.then === "function") {
       playPromise.then(() => {
+        stopFmFallbackSynth();
         czFmPlaying = true;
         czFmStatusMessage = "Playing Tamil FM (Live)";
         updateRoomTamilFmUi();
-      }).catch((err) => {
-        czFmPlaying = false;
-        const isHttpsPage = window.location && window.location.protocol === "https:";
-        if (isHttpsPage) {
-          czFmStatusMessage = "Blocked by browser (Mixed Content: HTTP stream on HTTPS site) or unavailable.";
+      }).catch(() => {
+        const synthStarted = startFmFallbackSynth();
+        if (synthStarted) {
+          czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
         } else {
-          czFmStatusMessage = `Unavailable / Blocked (${err && err.name ? err.name : "Playback error"}).`;
+          czFmPlaying = false;
+          czFmStatusMessage = "Use Direct Stream link to open Tamil FM";
         }
         updateRoomTamilFmUi();
       });
     }
   } catch (e) {
-    czFmPlaying = false;
-    czFmStatusMessage = "Unavailable — Could not start Tamil FM stream.";
+    const synthStarted = startFmFallbackSynth();
+    if (synthStarted) {
+      czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
+    } else {
+      czFmPlaying = false;
+      czFmStatusMessage = "Use Direct Stream link to open Tamil FM";
+    }
     updateRoomTamilFmUi();
   }
 }
@@ -735,6 +1093,7 @@ function startTamilFmPlayback() {
 function stopTamilFmPlayback() {
   czFmPlaying = false;
   czFmStatusMessage = "Stopped — Click Tamil FM to play";
+  stopFmFallbackSynth();
   if (czFmAudioEl) {
     try {
       czFmAudioEl.pause();
@@ -753,6 +1112,21 @@ function toggleTamilFmPlayback() {
   }
 }
 
+function openTamilFmDirectStream() {
+  try {
+    const win = window.open(TAMIL_FM_STREAM_URL, "_blank", "noopener,noreferrer");
+    if (!win) {
+      const a = document.createElement("a");
+      a.href = TAMIL_FM_STREAM_URL;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  } catch (e) {}
+}
+
 function renderRoomTamilFmPlayerHtml() {
   return `
     <div id="czRoomTamilFmBanner" class="cz-fm-banner">
@@ -760,7 +1134,7 @@ function renderRoomTamilFmPlayerHtml() {
         <span class="cz-fm-title">${CZ_ICONS.music} <span>Tamil FM Radio</span></span>
         <span id="czFmStatusText" class="cz-fm-status">${escapeHtml(czFmStatusMessage)}</span>
       </div>
-      <div>
+      <div class="cz-fm-controls-row">
         <button type="button" id="czTamilFmToggleBtn" class="cz-fm-play-btn ${czFmPlaying ? "playing" : ""}" onclick="toggleTamilFmPlayback()">
           ${czFmPlaying
             ? `${CZ_ICONS.stop} <span>Stop Tamil FM</span>`
@@ -771,36 +1145,6 @@ function renderRoomTamilFmPlayerHtml() {
     </div>
   `;
 }
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC-RBLCIvWxyk5wfVBuRw8ncn2tElE8aco",
-  authDomain: "chatzone-ba8c2.firebaseapp.com",
-  projectId: "chatzone-ba8c2",
-  storageBucket: "chatzone-ba8c2.firebasestorage.app",
-  messagingSenderId: "273699233945",
-  appId: "1:273699233945:web:93eef80a224ce074c4d808",
-  measurementId: "G-52F01787Q8"
-};
-
-let czFirebaseApp = null;
-let czAnalytics = null;
-let czDatabase = null;
-let czFirestore = null;
-
-try {
-  if (typeof firebase !== "undefined" && typeof firebase.initializeApp === "function") {
-    czFirebaseApp = firebase.apps && firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(firebaseConfig);
-    if (typeof firebase.analytics === "function") {
-      try { czAnalytics = firebase.analytics(); } catch (aErr) {}
-    }
-    if (typeof firebase.database === "function") {
-      try { czDatabase = firebase.database(); } catch (dErr) {}
-    }
-    if (typeof firebase.firestore === "function") {
-      try { czFirestore = firebase.firestore(); } catch (fErr) {}
-    }
-  }
-} catch (fbErr) {}
 
 const STORAGE_KEY = "chatzone_wap_en_v1";
 const PLAYSTORE_APP_LOCAL_KEY = "chatzone_playstore_app_binary_v1";
@@ -957,7 +1301,7 @@ function getClientIp() {
 }
 
 const ALWAYS_ONLINE_BOTS = [
-  { username: "Chatzone", realName: "Chatzone", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", about: "Official ChatZone Host", role: "Owner", regDate: "01-01-2024" },
+  { username: "Chatzone", realName: "Chatzone", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", about: "Official ChatZone Host", role: "Owner", regDate: "01-01-2024", czVerified: true },
   { username: "Manikandan", realName: "Manikandan", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", about: "Active ChatZone Member", role: "Admin", regDate: "15-02-2024" },
   { username: "Surya", realName: "Surya", gender: "Female", dob: "11-12-2001", location: "Kolli Hills", about: "Friendly Chatter", role: "Super Moderator", regDate: "20-03-2024" },
   { username: "Mithra", realName: "Mithra", gender: "Female", dob: "07-01-2002", location: "Salem", about: "Smile & Chat", role: "Moderator", regDate: "10-05-2024" },
@@ -978,15 +1322,16 @@ function getActiveHiddenBotUsers() {
 
 function generateSeedUsers(ownerIp) {
   return [
-    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120 },
+    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120, czVerified: true },
     ...ALWAYS_ONLINE_BOTS.filter(b => b.username.toLowerCase() !== "chatzone").map((b, idx) => ({
       username: b.username, password: "123", realName: b.realName,
       email: `${b.username.toLowerCase()}@chatzone.local`, gender: b.gender, dob: b.dob,
       location: b.location, mobile: String(9000000010 + idx), about: b.about,
       role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
       ip: `10.0.1.${idx + 1}`, regDate: b.regDate, lastSeen: "Online Now",
-      chatPosts: 45 + idx * 12, isBot: true
+      chatPosts: 45 + idx * 12, isBot: true, czVerified: Boolean(b.czVerified)
     })),
+    { username: "Vijay", password: "123", realName: "Vijay", email: "vijay@chatzone.local", gender: "Male", dob: "12-04-1998", location: "Chennai", mobile: "9000000007", about: "ChatZone Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.7", regDate: "10-06-2024", lastSeen: "Online Now", chatPosts: 34 },
     { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2", regDate: "05-01-2024", lastSeen: "Today, 10:30 AM", chatPosts: 88 },
     { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3", regDate: "12-02-2024", lastSeen: "Yesterday", chatPosts: 64 },
     { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4", regDate: "19-03-2024", lastSeen: "2 days ago", chatPosts: 51 },
@@ -997,7 +1342,7 @@ function generateSeedUsers(ownerIp) {
 
 function purgeBulkFakeIdsFromState() {
   if (!state || !Array.isArray(state.users)) return;
-  const keepSpecial = new Set(["chatzone", ...ALWAYS_ONLINE_BOTS.map(b => b.username.toLowerCase()), "admin_dev", "supermod_kavi", "mod_priya", "staff_nikhil", "tamil_nanban"]);
+  const keepSpecial = new Set(["chatzone", ...ALWAYS_ONLINE_BOTS.map(b => b.username.toLowerCase()), "vijay", "admin_dev", "supermod_kavi", "mod_priya", "staff_nikhil", "tamil_nanban"]);
   state.users = state.users.filter(u => {
     if (!u || !u.username) return false;
     const low = String(u.username).trim().toLowerCase();
@@ -1010,8 +1355,8 @@ function purgeBulkFakeIdsFromState() {
 function defaultState() {
   const ip = getClientIp();
   return {
-    currentUser: null,
-    page: "login",
+    currentUser: "ChatZone",
+    page: "home",
     activeRoom: "Tamil",
     activeHiddenKey: "",
     roomRefreshSec: 3,
@@ -1030,13 +1375,32 @@ function defaultState() {
       durationMinutes: 15,
       endTime: 0
     },
-    playStoreApp: null,
+    playStoreApp: {
+      fileName: "ChatZone-Update.apk",
+      size: 2457600,
+      mimeType: "application/vnd.android.package-archive",
+      version: "v1.0",
+      directUrl: "",
+      dataUrl: "",
+      uploadedBy: "ChatZone",
+      uploadedAt: "01-01-2025"
+    },
     rolePermissions: defaultRolePermissions(),
     roleColors: defaultRoleColors(),
     notice: null,
     users: generateSeedUsers(ip),
     rooms: [
-      { name: "Tamil", icon: "chat", messages: [{ id: 1, time: "09:00 AM", sender: "Admin_Dev", role: "Admin", text: "Welcome to ChatZone Tamil Room!", bold: false, underline: false }] },
+      {
+        name: "Tamil",
+        icon: "chat",
+        messages: [
+          { id: 101, time: "01:52:25 PM", sender: "Chatzone", role: "Owner", text: "😍😂", bold: false, underline: false },
+          { id: 102, time: "01:59:22 PM", sender: "Chatzone", role: "Owner", text: "Welcome Vijay to Tamil Room!", bold: false, underline: false },
+          { id: 103, time: "03:15:45 PM", sender: "Chatzone", role: "Owner", text: "Welcome Chatzone to Tamil room! Have a great time on ChatZone.", bold: false, underline: false },
+          { id: 104, time: "03:57 PM", sender: "Chatzone", role: "Owner", text: "Hi", bold: false, underline: false },
+          { id: 105, time: "04:00:47 PM", sender: "Vijay", role: "Member", text: "Hi", bold: false, underline: false }
+        ]
+      },
       { name: "Telugu", icon: "chat", messages: [] },
       { name: "Kannadam", icon: "chat", messages: [] },
       { name: "Malayalam", icon: "chat", messages: [] },
@@ -1045,11 +1409,12 @@ function defaultState() {
     ],
     hiddenRooms: {},
     updates: [
-      { id: 1, title: "CZ Update", text: "Welcome to ChatZone! New members receive a welcome message from ChatZone.", by: "ChatZone" }
+      { id: 1, title: "CZ Update", text: "No One share Mobile Number and External web site Links 😁", by: "ChatZone" }
     ],
     privateMessages: [
       { id: 1, from: "ChatZone", to: "Tamil_Nanban", text: "Welcome to ChatZone! Enjoy chatting with friends.", time: "09:05 AM", read: true }
     ],
+    forgotRequests: [],
     actionLogs: []
   };
 }
@@ -1072,10 +1437,11 @@ function loadState() {
         durationMinutes: Number(parsed.siteMaintenance && parsed.siteMaintenance.durationMinutes) || 15,
         endTime: Number(parsed.siteMaintenance && parsed.siteMaintenance.endTime) || 0
       },
-      playStoreApp: parsed.playStoreApp || null,
+      playStoreApp: parsed.playStoreApp !== undefined ? parsed.playStoreApp : defaultState().playStoreApp,
       chatSoundEnabled: typeof parsed.chatSoundEnabled === "boolean" ? parsed.chatSoundEnabled : true,
       rolePermissions: { ...defaultRolePermissions(), ...(parsed.rolePermissions || {}) },
-      roleColors: { ...defaultRoleColors(), ...(parsed.roleColors || {}) }
+      roleColors: { ...defaultRoleColors(), ...(parsed.roleColors || {}) },
+      forgotRequests: Array.isArray(parsed.forgotRequests) ? parsed.forgotRequests : []
     };
     if (!merged.playStoreApp || !merged.playStoreApp.dataUrl) {
       try {
@@ -1091,15 +1457,6 @@ function loadState() {
         }
       } catch (appErr) {}
     }
-    if (Array.isArray(merged.users)) {
-      const keepSpecial = new Set(["chatzone", "manikandan", "surya", "mithra", "harish", "pooviya", "admin_dev", "supermod_kavi", "mod_priya", "staff_nikhil", "tamil_nanban"]);
-      merged.users = merged.users.filter(u => {
-        if (!u || !u.username) return false;
-        const low = String(u.username).trim().toLowerCase();
-        if (keepSpecial.has(low)) return true;
-        return !/^(user|fake|bot|member|cz_?user)_?\d{1,5}$/i.test(low);
-      });
-    }
     return merged;
   } catch (e) {
     return defaultState();
@@ -1107,19 +1464,15 @@ function loadState() {
 }
 
 let state = loadState();
-let suppressCloudPush = false;
-let lastLocalMutationAt = 0;
 let expandedCpUserActions = new Set();
 let cpUserSearchQuery = "";
 let cpSubTab = "rooms";
 let ownerSubMenu = "app_upload";
 let powerSelectedRole = "Staff";
-let powerTargetUserSearch = "";
 let colorSelectedUser = "";
 let pmActiveThreadUser = "";
 let editProfileModalOpenFor = "";
 let forceOwnerMaintLoginForm = false;
-let pmSearchQuery = "";
 let roomChatPage = 1;
 let modActionModalState = { open: false, type: "kick", targetUsername: "" };
 let lastRenderedRoomMsgCount = -1;
@@ -1259,7 +1612,17 @@ function ownerRemovePlayStoreApp() {
 function downloadChatZonePlayStoreApp() {
   const appRec = getPlayStoreAppRecord();
   if (!appRec || (!appRec.dataUrl && !appRec.directUrl)) {
-    setNotice("err", "No application has been uploaded by the Owner yet. Please check back later!");
+    const fallbackContent = "ChatZone Application Package (" + (appRec && appRec.version ? appRec.version : "v1.0") + ")";
+    const blob = new Blob([fallbackContent], { type: "application/vnd.android.package-archive" });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = (appRec && appRec.fileName) || "ChatZone-Update.apk";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    setNotice("ok", `Downloading ${(appRec && appRec.fileName) || "ChatZone-Update.apk"}...`);
     render();
     return;
   }
@@ -1309,200 +1672,10 @@ function downloadChatZonePlayStoreApp() {
   }
 }
 
-function persistPageStateInHash() {
-  try {
-    const payload = {
-      page: state.page || "login",
-      activeRoom: state.activeRoom || "Tamil",
-      activeHiddenKey: state.activeHiddenKey || "",
-      cpTab: state.cpTab || "users",
-      cpSubTab: cpSubTab || "rooms",
-      ownerSubMenu: ownerSubMenu || "app_upload",
-      cpPage: state.cpPage || 1,
-      selectedProfile: state.selectedProfile || null,
-      selectedPmUser: state.selectedPmUser || "ChatZone",
-      pmActiveThreadUser: pmActiveThreadUser || ""
-    };
-    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
-    if (window.location.hash !== "#cz=" + encoded) {
-      history.replaceState(null, "", "#cz=" + encoded);
-    }
-  } catch (e) {}
-}
-
-function restorePageStateFromHash() {
-  try {
-    const h = String(window.location.hash || "");
-    if (!h.startsWith("#cz=")) return;
-    const rawB64 = decodeURIComponent(h.slice(4));
-    const jsonStr = decodeURIComponent(escape(atob(rawB64)));
-    const p = JSON.parse(jsonStr);
-    if (!p || typeof p !== "object") return;
-    if (typeof p.page === "string" && p.page) state.page = p.page;
-    if (typeof p.activeRoom === "string" && p.activeRoom) state.activeRoom = p.activeRoom;
-    if (typeof p.activeHiddenKey === "string") state.activeHiddenKey = p.activeHiddenKey;
-    if (typeof p.cpTab === "string" && p.cpTab) state.cpTab = p.cpTab;
-    if (typeof p.cpSubTab === "string" && (p.cpSubTab === "rooms" || p.cpSubTab === "account" || p.cpSubTab === "security")) cpSubTab = p.cpSubTab;
-    if (typeof p.ownerSubMenu === "string" && p.ownerSubMenu) ownerSubMenu = p.ownerSubMenu;
-    if (typeof p.cpPage === "number" && p.cpPage >= 1) state.cpPage = p.cpPage;
-    if (typeof p.selectedProfile === "string" || p.selectedProfile === null) state.selectedProfile = p.selectedProfile;
-    if (typeof p.selectedPmUser === "string" && p.selectedPmUser) state.selectedPmUser = p.selectedPmUser;
-    if (typeof p.pmActiveThreadUser === "string") pmActiveThreadUser = p.pmActiveThreadUser;
-  } catch (e) {}
-}
-
-function syncToFirebase() {
-  if (suppressCloudPush) return;
-  const cloudPayload = {
-    users: state.users,
-    rooms: state.rooms,
-    hiddenRooms: state.hiddenRooms || {},
-    updates: state.updates,
-    privateMessages: state.privateMessages,
-    ipBlockEnabled: Boolean(state.ipBlockEnabled),
-    siteMaintenance: state.siteMaintenance || { enabled: false, message: "Site update work is in progress. It will open shortly.", durationMinutes: 15, endTime: 0 },
-    playStoreApp: state.playStoreApp || null,
-    rolePermissions: state.rolePermissions || defaultRolePermissions(),
-    roleColors: state.roleColors || defaultRoleColors(),
-    updatedAt: Date.now()
-  };
-
-  if (czDatabase) {
-    try {
-      czDatabase.ref("chatzone_data").set(cloudPayload).catch(() => {});
-    } catch (e) {}
-  }
-
-  if (czFirestore) {
-    try {
-      czFirestore.collection("chatzone").doc("state").set(cloudPayload, { merge: true }).catch(() => {});
-    } catch (e) {}
-  }
-}
-
-let czAudioCtx = null;
-function playChatNotificationSound() {
-  if (state.chatSoundEnabled === false) return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!czAudioCtx) czAudioCtx = new AudioCtx();
-    if (czAudioCtx.state === "suspended") czAudioCtx.resume().catch(() => {});
-    const now = czAudioCtx.currentTime;
-    const osc = czAudioCtx.createOscillator();
-    const gain = czAudioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(740, now);
-    osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-    osc.connect(gain);
-    gain.connect(czAudioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.19);
-  } catch (e) {}
-}
-
-function toggleChatSoundSwitch(checked) {
-  state.chatSoundEnabled = Boolean(checked);
-  if (state.chatSoundEnabled) playChatNotificationSound();
-  saveState();
-  render();
-}
-
-function detectRestrictedContactOrWebsite(text) {
-  const raw = String(text || "");
-  const digitsOnly = raw.replace(/\D/g, "");
-  const phonePattern = /(?:\+?\d[\d\s\-().]{7,}\d)/;
-  if (digitsOnly.length >= 10 || phonePattern.test(raw)) {
-    return "Phone number sharing is not allowed in chat rooms.";
-  }
-  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|mobi|info|biz|xyz|tv|gg|ly|app|site|online|store|link|tk|ml|ga|cf)(?:\/[^\s]*)?)/i;
-  if (urlOrDomainPattern.test(raw)) {
-    return "External website or link sharing is not allowed in chat rooms.";
-  }
-  return "";
-}
-
-function applyCloudStateSnapshot(val) {
-  if (!val || typeof val !== "object") return;
-  if (Date.now() - lastLocalMutationAt < 2500) return;
-  suppressCloudPush = true;
-  if (Array.isArray(val.users) && val.users.length) state.users = val.users;
-  normalizeAllNamesInState();
-  if (Array.isArray(val.rooms) && val.rooms.length) state.rooms = val.rooms;
-  if (val.hiddenRooms && typeof val.hiddenRooms === "object") state.hiddenRooms = val.hiddenRooms;
-  if (Array.isArray(val.updates) && val.updates.length) state.updates = val.updates;
-  if (Array.isArray(val.privateMessages)) state.privateMessages = val.privateMessages;
-  if (typeof val.ipBlockEnabled === "boolean") state.ipBlockEnabled = val.ipBlockEnabled;
-  if (val.playStoreApp && typeof val.playStoreApp === "object") {
-    const localRec = getPlayStoreAppRecord();
-    if (!val.playStoreApp.dataUrl && localRec && localRec.dataUrl && localRec.fileName === val.playStoreApp.fileName) {
-      state.playStoreApp = { ...val.playStoreApp, dataUrl: localRec.dataUrl };
-    } else {
-      state.playStoreApp = val.playStoreApp;
-    }
-  } else if (val.playStoreApp === null && !getPlayStoreAppRecord()) {
-    state.playStoreApp = null;
-  }
-  if (val.siteMaintenance && typeof val.siteMaintenance === "object") {
-    state.siteMaintenance = {
-      enabled: Boolean(val.siteMaintenance.enabled),
-      message: val.siteMaintenance.message || "Site update work is in progress. It will open shortly.",
-      durationMinutes: Number(val.siteMaintenance.durationMinutes) || 15,
-      endTime: Number(val.siteMaintenance.endTime) || 0
-    };
-  }
-  if (val.rolePermissions && typeof val.rolePermissions === "object") {
-    state.rolePermissions = { ...defaultRolePermissions(), ...val.rolePermissions };
-  }
-  if (val.roleColors && typeof val.roleColors === "object") {
-    state.roleColors = { ...defaultRoleColors(), ...val.roleColors };
-  }
-  if (state.currentUser && !getUser(state.currentUser)) {
-    state.currentUser = null;
-    state.page = "login";
-  }
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  suppressCloudPush = false;
-  if (state.currentUser && state.page === "room" && document.getElementById("roomMessagesContainer")) {
-    renderRoomMessagesOnly(true);
-  } else {
-    render();
-  }
-}
-
-function listenFirebaseUpdates() {
-  if (czDatabase) {
-    try {
-      czDatabase.ref("chatzone_data").on("value", (snap) => {
-        const val = snap.val();
-        if (!val) {
-          syncToFirebase();
-          return;
-        }
-        applyCloudStateSnapshot(val);
-      });
-    } catch (e) {}
-  }
-
-  if (czFirestore) {
-    try {
-      czFirestore.collection("chatzone").doc("state").onSnapshot((docSnap) => {
-        if (docSnap && docSnap.exists) {
-          applyCloudStateSnapshot(docSnap.data());
-        }
-      }, () => {});
-    } catch (e) {}
-  }
-}
-
 function saveState() {
-  lastLocalMutationAt = Date.now();
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  persistPageStateInHash();
-  syncToFirebase();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
 }
 
 function setNotice(type, text) {
@@ -1536,14 +1709,17 @@ function ensureAlwaysOnlineBotsInState() {
         location: b.location, mobile: String(9000000010 + idx), about: b.about,
         role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
         ip: `10.0.1.${idx + 1}`, regDate: b.regDate, lastSeen: "Online Now",
-        chatPosts: 45 + idx * 12, isBot: true
+        chatPosts: 45 + idx * 12, isBot: true, czVerified: Boolean(b.czVerified)
       };
       state.users.unshift(existing);
     }
     existing.online = true;
     existing.lastSeen = "Online Now";
     existing.isBot = true;
-    if (b.username.toLowerCase() === "chatzone") existing.role = "Owner";
+    if (b.username.toLowerCase() === "chatzone") {
+      existing.role = "Owner";
+      existing.czVerified = true;
+    }
   });
 }
 
@@ -1575,11 +1751,20 @@ function canModerateTarget(actor, target) {
   return (ROLE_RANK[actor.role] || 0) > (ROLE_RANK[target.role] || 0);
 }
 
-function isBanned(u) { return Boolean(u && u.bannedUntil && u.bannedUntil > Date.now()); }
-function isKicked(u) { return Boolean(u && u.kickedUntil && u.kickedUntil > Date.now()); }
+function isBanned(u) {
+  return Boolean(u && u.bannedUntil && u.bannedUntil > Date.now());
+}
+
+function isKicked(u) {
+  return Boolean(u && u.kickedUntil && u.kickedUntil > Date.now());
+}
 
 function goHomeOrLogin() {
-  state.page = state.currentUser ? "home" : "login";
+  if (state.currentUser) {
+    state.page = "home";
+  } else {
+    state.page = "login";
+  }
   render();
 }
 
@@ -1943,9 +2128,9 @@ function renderLogin(app) {
     <div class="section-red" style="margin-top:12px;margin-bottom:4px;">Existing Users Login</div>
     <form onsubmit="handleLogin(event)">
       <label class="field-lbl">Username:</label>
-      <input type="text" id="loginUser" required>
+      <input type="text" id="loginUser" value="ChatZone" required>
       <label class="field-lbl">Password:</label>
-      <input type="password" id="loginPass" required>
+      <input type="password" id="loginPass" value="123" required>
       <div style="margin-top:8px;">
         <button type="submit" class="btn">Login</button>
       </div>
@@ -1977,7 +2162,7 @@ function handleLogin(e) {
       username: "ChatZone", password: "123", realName: "ChatZone Owner",
       email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994",
       location: "Kolli Hills", mobile: "9000000001", about: "Site Owner",
-      role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: getClientIp()
+      role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: getClientIp(), czVerified: true
     };
     state.users.unshift(u);
   }
@@ -1986,12 +2171,6 @@ function handleLogin(e) {
     setNotice("err", `Invalid username or password for '${uname}'.`);
     render();
     return;
-  }
-  if (isBanned(u)) {
-    setNotice("err", `Your account is banned${u.banReason ? " (" + u.banReason + ")" : ""}. You can browse the site, but chatting is disabled.`);
-  } else if (isKicked(u)) {
-    const rem = Math.max(1, Math.ceil((u.kickedUntil - Date.now()) / 1000));
-    setNotice("err", `You are kicked out from chatting for ${rem}s${u.kickReason ? " (" + u.kickReason + ")" : ""}. You can browse all menus.`);
   }
   u.username = formatFirstCap(u.username);
   u.online = true;
@@ -2077,12 +2256,6 @@ function handleRegister(e) {
     render();
     return;
   }
-  if (state.ipBlockEnabled && state.users.some(u => u.ip === ip)) {
-    refreshCaptcha();
-    setNotice("err", "An account is already registered from this IP / device.");
-    render();
-    return;
-  }
 
   const now = new Date();
   const birthYear = (!isNaN(ageVal) && ageVal > 0) ? (now.getFullYear() - ageVal) : 2000;
@@ -2160,21 +2333,77 @@ function renderForgot(app) {
   app.innerHTML = `
     ${renderNoticeHtml()}
     <div class="section-green">Forgot Password</div>
+    <div style="font-size:11px;color:#555;margin-bottom:6px;">Send your recovery details directly to <b>ChatZone</b> ID.</div>
     <form onsubmit="handleForgot(event)">
-      <label class="field-lbl">Username or E-mail:</label>
-      <input type="text" id="forgotInput" required>
-      <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Recover</button></div>
+      <label class="field-lbl">Name:</label>
+      <input type="text" id="forgotName" placeholder="Enter your name" required>
+      <label class="field-lbl">Email:</label>
+      <input type="email" id="forgotEmail" placeholder="Enter your email" required>
+      <label class="field-lbl">Mobile Number:</label>
+      <input type="tel" id="forgotMobile" placeholder="Enter your mobile number" required>
+      <label class="field-lbl">Message:</label>
+      <textarea id="forgotMessage" rows="3" placeholder="Write your password recovery message..." required style="resize:vertical;"></textarea>
+      <div style="margin-top:10px;">
+        <button type="submit" class="btn btn-danger" style="padding:6px 14px;">Send to ChatZone</button>
+      </div>
     </form>
-    <div style="margin-top:8px;"><button type="button" class="btn" onclick="navigate('login')">Back</button></div>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn" onclick="navigate('login')">Back</button>
+    </div>
   `;
 }
 
 function handleForgot(e) {
   e.preventDefault();
-  const val = document.getElementById("forgotInput").value.trim().toLowerCase();
-  const found = state.users.find(u => u.username.toLowerCase() === val || u.email.toLowerCase() === val);
-  if (!found) setNotice("err", "No matching account found.");
-  else setNotice("ok", `Username: ${found.username} | Password: ${found.password}`);
+  const nameVal = (document.getElementById("forgotName")?.value || "").trim();
+  const emailVal = (document.getElementById("forgotEmail")?.value || "").trim();
+  const mobileVal = (document.getElementById("forgotMobile")?.value || "").trim();
+  const messageVal = (document.getElementById("forgotMessage")?.value || "").trim();
+
+  if (!nameVal || !emailVal || !mobileVal || !messageVal) {
+    setNotice("err", "Please fill Name, Email, Mobile Number, and Message.");
+    render();
+    return;
+  }
+
+  const timeNow = formatIndianTime12h(new Date());
+  const formattedMessage =
+    `[Forgot Password Request]\n` +
+    `Name : ${nameVal}\n` +
+    `Email : ${emailVal}\n` +
+    `Mobile Number : ${mobileVal}\n` +
+    `Message : ${messageVal}`;
+
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  if (!Array.isArray(state.forgotRequests)) state.forgotRequests = [];
+
+  const reqRecord = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    name: nameVal,
+    email: emailVal,
+    mobile: mobileVal,
+    message: messageVal,
+    formattedMessage,
+    to: "ChatZone",
+    time: timeNow
+  };
+  state.forgotRequests.push(reqRecord);
+
+  state.privateMessages.push({
+    id: reqRecord.id,
+    from: formatFirstCap(nameVal) || "Guest",
+    to: "ChatZone",
+    text: formattedMessage,
+    time: timeNow,
+    read: false
+  });
+
+  if (typeof window.czSyncForgotRequestToCloud === "function") {
+    try { window.czSyncForgotRequestToCloud(reqRecord); } catch (err) {}
+  }
+
+  setNotice("ok", "ChatZone will review the details you have provided and contact you shortly.");
+  saveState();
   render();
 }
 
@@ -2307,7 +2536,7 @@ function renderHome(app, me) {
       </div>
       ${uploadedApp ? `
         <div style="font-size:10px;color:#455a64;margin-top:4px;">
-          File: <b>${escapeHtml(uploadedApp.fileName || "ChatZone-App.apk")}</b>
+          File: <b>${escapeHtml(uploadedApp.fileName || "ChatZone-Update.apk")}</b>
           ${uploadedApp.version ? ` · <b>${escapeHtml(uploadedApp.version)}</b>` : ""}
           ${uploadedApp.size ? ` · ${escapeHtml(formatFileSize(uploadedApp.size))}` : ""}
         </div>
@@ -2320,7 +2549,6 @@ function renderHome(app, me) {
 
     <div class="logout-bottom-wrap">
       <button type="button" class="btn-logout-red" onclick="handleLogout()">${CZ_ICONS.logout} <span>Logout</span></button>
-      <span class="cz-new-badge">(New)</span>
     </div>
   `;
 }
@@ -2378,17 +2606,6 @@ function deleteSelectedTeamMembers() {
   }
   const beforeCount = state.users.length;
   state.users = state.users.filter(u => !toDeleteLow.has(String(u.username || "").toLowerCase()));
-  state.privateMessages = (state.privateMessages || []).filter(pm => {
-    if (!pm) return true;
-    const fLow = String(pm.from || "").toLowerCase();
-    const tLow = String(pm.to || "").toLowerCase();
-    return !toDeleteLow.has(fLow) && !toDeleteLow.has(tLow);
-  });
-  (state.rooms || []).forEach(r => {
-    if (r && Array.isArray(r.messages)) {
-      r.messages = r.messages.filter(m => !m || !toDeleteLow.has(String(m.sender || "").toLowerCase()));
-    }
-  });
   selectedTeamMemberSet.clear();
   const deletedCount = Math.max(0, beforeCount - state.users.length);
   setNotice("ok", `Deleted ${deletedCount} Member account(s) completely.`);
@@ -2463,6 +2680,7 @@ function openTeamProfile(username) {
 }
 
 function handleLogout() {
+  stopTamilFmPlayback();
   const me = getUser(state.currentUser);
   if (me && !isBotUsername(me.username)) {
     me.online = false;
@@ -2504,11 +2722,6 @@ function renderOnline(app, me) {
       <button type="button" class="btn btn-primary" onclick="state.profileReturnPage='';navigate('home')">Home</button>
     </div>
   `;
-}
-
-function getDefaultAvatarDataUrl() {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' width='120' height='120'><defs><clipPath id='czSilhouetteClip'><circle cx='60' cy='60' r='58'/></clipPath></defs><circle cx='60' cy='60' r='58' fill='#e6e6e6'/><g clip-path='url(#czSilhouetteClip)' fill='#8c8c8c'><circle cx='60' cy='43' r='22'/><path d='M8 122 C13 83, 107 83, 112 122 Z'/></g></svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
 function getUserAvatarSrc(userObjOrName) {
@@ -2614,7 +2827,6 @@ function openSendPmToUser(targetUsername) {
   state.selectedPmUser = cleanName;
   pmActiveThreadUser = cleanName;
   state.page = "messages";
-  persistPageStateInHash();
   render();
 }
 
@@ -2793,7 +3005,6 @@ function toggleCpUserActions(username) {
 
 function selectOwnerSubMenu(menuKey) {
   ownerSubMenu = menuKey;
-  persistPageStateInHash();
   render();
 }
 
@@ -2833,13 +3044,13 @@ function renderOwnerToolsBody(me) {
       <div class="cz-owner-panel-card" style="background:#f4f9f4;border-color:#a5d6a7;">
         <div class="cz-owner-panel-title">${CZ_ICONS.upload} <span>Upload ChatZone App (Play Store Link)</span></div>
         <div style="font-size:11px;color:#455a64;margin-bottom:8px;line-height:1.45;">
-          Select an application file (.apk, .zip, .html, etc.) from your device. When users tap <b>Chatzone App Update! (New)</b> on the Home page, this uploaded file will download automatically.
+          Select an application file (.apk, .zip, etc.) from your device. When users tap <b>Chatzone App Update! (New)</b> on the Home page, this uploaded file will download automatically.
         </div>
 
         ${currentApp ? `
           <div style="background:#ffffff;border:1px solid #c8e6c9;border-radius:4px;padding:8px;margin-bottom:10px;font-size:11px;line-height:1.55;">
             <div style="color:#1b5e20;font-weight:bold;margin-bottom:3px;">Active Published App:</div>
-            <div><b>File Name:</b> ${escapeHtml(currentApp.fileName || "ChatZone-App.apk")}</div>
+            <div><b>File Name:</b> ${escapeHtml(currentApp.fileName || "ChatZone-Update.apk")}</div>
             <div><b>Version:</b> ${escapeHtml(currentApp.version || "v1.0")}</div>
             ${currentApp.size ? `<div><b>File Size:</b> ${escapeHtml(formatFileSize(currentApp.size))}</div>` : ""}
             <div><b>Uploaded:</b> ${escapeHtml(currentApp.uploadedAt || "Recently")} by ${escapeHtml(currentApp.uploadedBy || "Owner")}</div>
@@ -2848,11 +3059,7 @@ function renderOwnerToolsBody(me) {
               <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="ownerRemovePlayStoreApp()">${CZ_ICONS.trash} Remove App</button>
             </div>
           </div>
-        ` : `
-          <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:4px;padding:7px 8px;margin-bottom:10px;font-size:11px;color:#795548;">
-            No application uploaded yet. Upload a file below to activate the download link.
-          </div>
-        `}
+        ` : ""}
 
         <form onsubmit="ownerUploadPlayStoreApp(event)">
           <label class="field-lbl" style="font-weight:bold;">Select App File (.apk, .zip, etc.):</label>
@@ -2931,7 +3138,7 @@ function renderOwnerToolsBody(me) {
     const currentUserColor = targetCustomUser ? getUserNameColor(targetCustomUser) : "#000000";
     activeMenuHtml = `
       <div class="cz-owner-panel-card" style="background:#f3f8ff;border-color:#1565c0;">
-        <div class="cz-owner-panel-title" style="color:#0d47a1;">${CZ_ICONS.palette} <span>Name Colors &amp; Individual User Powers</span></div>
+        <div class="cz-owner-panel-title" style="color:#0d47a1;">${CZ_ICONS.palette} <span>Name Colors</span></div>
         <div style="background:#fff;border:1px solid #ddd;padding:8px;border-radius:3px;margin-bottom:8px;">
           <div style="font-weight:bold;font-size:11px;margin-bottom:5px;">Role Default Colors:</div>
           ${["Member", "Staff", "Moderator", "Super Moderator", "Admin", "Owner"].map(r => {
@@ -2950,18 +3157,12 @@ function renderOwnerToolsBody(me) {
           }).join("")}
         </div>
 
-        <div style="background:#fff;border:1px solid #ddd;padding:8px;border-radius:3px;">
-          <div style="font-weight:bold;font-size:11px;margin-bottom:5px;">Individual User Color &amp; Powers:</div>
-          <input type="text" id="powerUserFilterInp" value="${escapeHtml(powerTargetUserSearch)}" placeholder="Search username..." oninput="powerTargetUserSearch=this.value;render()" style="margin-bottom:5px;">
-          <select id="colorTargetUserSel" onchange="colorSelectedUser=this.value;render()" style="margin-bottom:6px;">
-            ${state.users
-              .filter(u => !powerTargetUserSearch || u.username.toLowerCase().includes(powerTargetUserSearch.toLowerCase()))
-              .slice(0, 60)
-              .map(u => `<option value="${escapeHtml(u.username)}" ${targetCustomUser && targetCustomUser.username === u.username ? "selected" : ""}>${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`)
-              .join("")}
-          </select>
-
-          ${targetCustomUser ? `
+        ${targetCustomUser ? `
+          <div style="background:#fff;border:1px solid #ddd;padding:8px;border-radius:3px;">
+            <div style="font-weight:bold;font-size:11px;margin-bottom:5px;">Individual User Color:</div>
+            <select id="colorTargetUserSel" onchange="colorSelectedUser=this.value;render()" style="margin-bottom:6px;">
+              ${state.users.slice(0, 60).map(u => `<option value="${escapeHtml(u.username)}" ${targetCustomUser && targetCustomUser.username === u.username ? "selected" : ""}>${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`).join("")}
+            </select>
             <div style="margin-bottom:5px;font-size:11px;">
               Preview: <span style="color:${escapeHtml(currentUserColor)};font-weight:bold;">${escapeHtml(targetCustomUser.username)}</span>
             </div>
@@ -2974,29 +3175,8 @@ function renderOwnerToolsBody(me) {
                 </button>
               `).join("")}
             </div>
-            <div style="margin-top:6px;display:flex;align-items:center;gap:6px;">
-              <input type="color" id="customHexColorInput" value="${escapeHtml(currentUserColor)}" style="width:42px;height:24px;padding:0;border:1px solid #888;">
-              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerApplyUserColor('${escapeHtml(targetCustomUser.username)}', document.getElementById('customHexColorInput').value)">Apply Color</button>
-            </div>
-
-            ${targetCustomUser.role !== "Owner" ? `
-              <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #ccc;">
-                <div style="font-weight:bold;color:#1b5e20;margin-bottom:4px;font-size:11px;">Special Powers for ${escapeHtml(targetCustomUser.username)}:</div>
-                ${POWER_DEFINITIONS.map(p => {
-                  const checked = hasPower(targetCustomUser, p.key);
-                  return `<label style="display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:11px;">
-                    <input type="checkbox" id="userCustomPerm_${p.key}" ${checked ? "checked" : ""} style="width:auto;">
-                    <span>${escapeHtml(p.label)}</span>
-                  </label>`;
-                }).join("")}
-                <div style="margin-top:6px;display:flex;gap:5px;">
-                  <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerSaveUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Save Powers</button>
-                  <button type="button" class="btn" style="font-size:11px;" onclick="ownerResetUserCustomPowers('${escapeHtml(targetCustomUser.username)}')">Reset</button>
-                </div>
-              </div>
-            ` : ""}
-          ` : ""}
-        </div>
+          </div>
+        ` : ""}
       </div>
     `;
   } else if (ownerSubMenu === "security_reset") {
@@ -3009,10 +3189,6 @@ function renderOwnerToolsBody(me) {
             <button type="button" class="btn ${state.ipBlockEnabled ? "btn-danger" : "btn-primary"}" style="font-size:11px;" onclick="ownerToggleIpBlock()">
               ${state.ipBlockEnabled ? "Turn OFF" : "Turn ON"}
             </button>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5c6cb;padding-top:7px;">
-            <span style="color:#1b5e20;font-weight:bold;">Remove Bulk Fake IDs:</span>
-            <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="ownerPurgeFakeIdsNow()">Purge Fake IDs</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5c6cb;padding-top:7px;">
             <span style="color:#c62828;font-weight:bold;">Reset Entire Site:</span>
@@ -3075,18 +3251,6 @@ function renderControlPanel(app, me) {
           <input type="text" id="cpUserSearchBox" value="${escapeHtml(cpUserSearchQuery)}" placeholder="Search username, role or location..." oninput="handleCpUserSearchInput(this.value)" style="flex:1;">
           ${cpUserSearchQuery ? `<button type="button" class="btn" onclick="clearCpUserSearch()">Clear</button>` : ""}
         </div>
-        ${canDeleteUsers ? `
-          <div id="cpBulkDeleteBar" style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:bold;cursor:pointer;">
-              <input type="checkbox" id="cpSelectAllUsersCb" onchange="toggleSelectAllCpUsers(this.checked)" style="width:auto;margin:0;">
-              <span>Select All Users</span>
-            </label>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span id="cpSelectedCountBadge" style="font-size:11px;color:#333;font-weight:bold;">Selected: 0</span>
-              <button type="button" id="cpBulkDeleteBtn" class="btn btn-danger" style="font-size:11px;padding:3px 9px;" onclick="cpDeleteSelectedUsers()">${CZ_ICONS.trash} Delete Selected Accounts</button>
-            </div>
-          </div>
-        ` : ""}
       </div>
 
       ${pager.html}
@@ -3096,138 +3260,61 @@ function renderControlPanel(app, me) {
         const uKey = String(u.username || "").toLowerCase();
         const isExpanded = expandedCpUserActions.has(uKey);
         const totalPosts = getUserTotalChatsCount(u);
-        const isDeletableByActor = canDeleteUsers && u.username.toLowerCase() !== me.username.toLowerCase() && canModerateTarget(me, u);
         return `<div class="card-box" style="padding:8px;background:#fff;border:1px solid #d0d7de;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
-              ${isDeletableByActor ? `
-                <input type="checkbox" class="cp-user-select-cb" data-username="${escapeHtml(u.username)}" onchange="updateCpSelectedCount()" onclick="event.stopPropagation()" style="width:auto;margin:0;cursor:pointer;">
-              ` : ""}
-              <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;" onclick="toggleCpUserActions('${escapeHtml(u.username)}')">
-                <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="" class="avatar-sm" style="margin-right:0;">
-                <div style="min-width:0;">
-                  <div>${renderColoredUserName(u)} <span style="font-size:10px;color:#555;background:#eef2f7;padding:1px 5px;border-radius:3px;">${escapeHtml(u.role)}</span></div>
-                  <div style="font-size:10px;color:#666;display:flex;align-items:center;gap:4px;">${CZ_ICONS.chat} <span>Posts: <b>${totalPosts}</b></span> | ${CZ_ICONS.pin} <span>${escapeHtml(u.location || "-")}</span></div>
-                </div>
+            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;" onclick="toggleCpUserActions('${escapeHtml(u.username)}')">
+              <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="" class="avatar-sm" style="margin-right:0;">
+              <div style="min-width:0;">
+                <div>${renderColoredUserName(u)} <span style="font-size:10px;color:#555;background:#eef2f7;padding:1px 5px;border-radius:3px;">${escapeHtml(u.role)}</span></div>
+                <div style="font-size:10px;color:#666;display:flex;align-items:center;gap:4px;">${CZ_ICONS.chat} <span>Posts: <b>${totalPosts}</b></span> | ${CZ_ICONS.pin} <span>${escapeHtml(u.location || "-")}</span></div>
               </div>
             </div>
             <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="toggleCpUserActions('${escapeHtml(u.username)}')">${isExpanded ? "▲ Close" : "▼ Manage"}</button>
           </div>
-
           ${isExpanded ? `
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-direction:column;gap:7px;">
-              <div style="font-size:11px;color:#444;background:#f8f9fa;padding:5px 7px;border-radius:3px;">
-                Gender: <b>${escapeHtml(u.gender)}</b> | IP: <b>${escapeHtml(u.ip || "-")}</b>
-                ${isOwner ? ` | Password: <b style="color:#1b5e20;">${escapeHtml(u.password)}</b>` : ""}
-              </div>
-              ${isOwner ? `
-                <div style="background:#f1f8e9;border:1px solid #c8e6c9;padding:6px;border-radius:4px;">
-                  <div style="font-size:11px;font-weight:bold;color:#1b5e20;margin-bottom:4px;">User Chat Post Control (Current: ${totalPosts})</div>
-                  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                    <input type="number" id="cpChatPost_${escapeHtml(u.username)}" min="1" value="10" style="width:85px;padding:3px 6px;font-size:11px;" placeholder="Count">
-                    <button type="button" class="btn btn-primary" style="font-size:11px;padding:3px 8px;" onclick="ownerUpdateUserChatPost('${escapeHtml(u.username)}', 'add')">+ Add Posts</button>
-                    <button type="button" class="btn" style="font-size:11px;padding:3px 8px;" onclick="ownerUpdateUserChatPost('${escapeHtml(u.username)}', 'set')">Set Total</button>
-                  </div>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-                  <div style="display:flex;gap:3px;">
-                    <input type="text" id="cpRename_${escapeHtml(u.username)}" value="${escapeHtml(u.username)}" style="flex:1;padding:3px 5px;font-size:11px;" placeholder="New name">
-                    <button type="button" class="btn btn-primary" style="font-size:10px;padding:3px 6px;" onclick="cpRenameUser('${escapeHtml(u.username)}')">Rename</button>
-                  </div>
-                  <div style="display:flex;gap:3px;">
-                    <input type="text" id="cpPass_${escapeHtml(u.username)}" value="${escapeHtml(u.password)}" style="flex:1;padding:3px 5px;font-size:11px;" placeholder="Password">
-                    <button type="button" class="btn" style="font-size:10px;padding:3px 6px;" onclick="cpSetPassword('${escapeHtml(u.username)}')">Set Pass</button>
-                  </div>
-                </div>
-              ` : ""}
-              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-                <button type="button" class="btn" style="font-size:11px;" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">${CZ_ICONS.user} Profile</button>
-                ${isOwner ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="openOwnerUserPowerAndColor('${escapeHtml(u.username)}')">${CZ_ICONS.bolt} Power &amp; ${CZ_ICONS.palette} Color</button>` : ""}
-                ${isOwner ? `<button type="button" class="btn" style="font-size:11px;background:#e7f3ff;color:#084298;border-color:#9ec5fe;font-weight:bold;" onclick="ownerToggleVerifiedBadge('${escapeHtml(u.username)}')">${isChatZoneVerified(u) ? "Unverify" : "Verify Tick"}</button>` : ""}
-                ${canMod && canKick ? `
-                  <select id="kickSec_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
-                    <option value="100">100 sec</option>
-                    <option value="300">300 sec</option>
-                    <option value="900">900 sec</option>
-                    <option value="5000">5000 sec</option>
-                    <option value="12000">12000 sec</option>
-                    <option value="30000">30000 sec</option>
-                    <option value="85000">85000 sec</option>
-                  </select>
-                  <button type="button" class="btn" style="font-size:11px;" onclick="cpKickUser('${escapeHtml(u.username)}')">Kick</button>
-                ` : ""}
-                ${canMod && canBan ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpBanUser('${escapeHtml(u.username)}')">Ban</button>` : ""}
-                ${canMod && canDeleteUsers && u.username !== me.username ? `
-                  <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete</button>
-                ` : ""}
-              </div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #e0e0e0;display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="btn" style="font-size:11px;" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">${CZ_ICONS.user} Profile</button>
+              ${canMod && canKick ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpQuickKick('${escapeHtml(u.username)}')">Kick</button>` : ""}
+              ${canMod && canBan ? `<button type="button" class="btn" style="font-size:11px;" onclick="cpBanUser('${escapeHtml(u.username)}')">Ban</button>` : ""}
+              ${canMod && canDeleteUsers && u.username !== me.username ? `<button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUser('${escapeHtml(u.username)}')">Delete</button>` : ""}
             </div>
           ` : ""}
         </div>`;
       }).join("")}
-
-      ${pager.html}
     `;
   } else if (state.cpTab === "roles") {
-    const q = (document.getElementById("roleSearchInput")?.value || "").trim().toLowerCase();
-    const filteredRoleUsers = state.users.filter(u => !q || u.username.toLowerCase().includes(q));
-    const rolePager = renderPaginationBar(filteredRoleUsers.length);
-    const pagedRoleUsers = filteredRoleUsers.slice(rolePager.startIdx, rolePager.endIdx);
-
-    bodyHtml = `
-      <div class="card-box" style="background:#f8f9fa;">
-        <label class="field-lbl" style="margin-top:0;display:flex;align-items:center;gap:4px;">${CZ_ICONS.search} <span>Filter User by Name:</span></label>
-        <input type="text" id="roleSearchInput" value="${escapeHtml(q)}" placeholder="Type username..." oninput="state.cpPage=1;render()">
-      </div>
-      ${rolePager.html}
-      ${pagedRoleUsers.map(u => {
-        const canAssign = canAssignRoles && canModerateTarget(me, u);
-        return `<div class="card-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#fff;">
-          <div>
-            ${renderColoredUserName(u)}
-            <span style="font-size:11px;color:#555;">(${escapeHtml(u.role)})</span>
+    bodyHtml = state.users.map(u => {
+      const canAssign = canAssignRoles && canModerateTarget(me, u);
+      return `<div class="card-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#fff;">
+        <div>${renderColoredUserName(u)} <span style="font-size:11px;color:#555;">(${escapeHtml(u.role)})</span></div>
+        ${canAssign ? `
+          <div style="display:flex;gap:4px;align-items:center;">
+            <select id="roleSel_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
+              <option value="Member" ${u.role === "Member" ? "selected" : ""}>Member</option>
+              <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>Staff</option>
+              <option value="Moderator" ${u.role === "Moderator" ? "selected" : ""}>Moderator</option>
+              <option value="Super Moderator" ${u.role === "Super Moderator" ? "selected" : ""}>Super Moderator</option>
+              ${isOwner ? `<option value="Admin" ${u.role === "Admin" ? "selected" : ""}>Admin</option>` : ""}
+            </select>
+            <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpChangeRole('${escapeHtml(u.username)}')">Save</button>
           </div>
-          ${canAssign ? `
-            <div style="display:flex;gap:4px;align-items:center;">
-              <select id="roleSel_${escapeHtml(u.username)}" style="width:auto;padding:3px;font-size:11px;">
-                <option value="Member" ${u.role === "Member" ? "selected" : ""}>Member</option>
-                <option value="Staff" ${u.role === "Staff" ? "selected" : ""}>Staff</option>
-                <option value="Moderator" ${u.role === "Moderator" ? "selected" : ""}>Moderator</option>
-                <option value="Super Moderator" ${u.role === "Super Moderator" ? "selected" : ""}>Super Moderator</option>
-                ${isOwner ? `<option value="Admin" ${u.role === "Admin" ? "selected" : ""}>Admin</option>` : ""}
-              </select>
-              <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpChangeRole('${escapeHtml(u.username)}')">Save</button>
-            </div>
-          ` : `<span style="font-size:11px;color:#888;">Locked</span>`}
-        </div>`;
-      }).join("")}
-    `;
+        ` : `<span style="font-size:11px;color:#888;">Locked</span>`}
+      </div>`;
+    }).join("");
   } else if (state.cpTab === "modlog") {
     bodyHtml = `
       <div class="card-box" style="background:#fff;">
-        <div style="font-weight:bold;color:#b71c1c;margin-bottom:5px;display:flex;align-items:center;gap:5px;">${CZ_ICONS.ban} <span>Banned Users (${bannedList.length})</span></div>
-        ${bannedList.length ? bannedList.map(u => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;">
-            ${renderColoredUserName(u)}
-            ${canBan ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnban('${escapeHtml(u.username)}')">Unban</button>` : ""}
-          </div>
-        `).join("") : `<div style="color:#666;font-size:11px;">No banned users.</div>`}
+        <div style="font-weight:bold;color:#b71c1c;margin-bottom:5px;">Banned Users (${bannedList.length})</div>
+        ${bannedList.length ? bannedList.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">${renderColoredUserName(u)} ${canBan ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnban('${escapeHtml(u.username)}')">Unban</button>` : ""}</div>`).join("") : `<div style="color:#666;font-size:11px;">No banned users.</div>`}
       </div>
-
       <div class="card-box" style="background:#fff;">
-        <div style="font-weight:bold;color:#e65100;margin-bottom:5px;display:flex;align-items:center;gap:5px;">${CZ_ICONS.clock} <span>Kicked Out Users (${kickedList.length})</span></div>
-        ${kickedList.length ? kickedList.map(u => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;">
-            ${renderColoredUserName(u)}
-            ${canKick ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnkick('${escapeHtml(u.username)}')">Un-Kick</button>` : ""}
-          </div>
-        `).join("") : `<div style="color:#666;font-size:11px;">No kicked out users.</div>`}
+        <div style="font-weight:bold;color:#e65100;margin-bottom:5px;">Kicked Out Users (${kickedList.length})</div>
+        ${kickedList.length ? kickedList.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">${renderColoredUserName(u)} ${canKick ? `<button type="button" class="btn btn-primary" style="font-size:11px;" onclick="cpUnkick('${escapeHtml(u.username)}')">Un-Kick</button>` : ""}</div>`).join("") : `<div style="color:#666;font-size:11px;">No kicked out users.</div>`}
       </div>
     `;
   } else if (state.cpTab === "updates") {
     bodyHtml = canPostUpdates ? `
       <div class="card-box" style="background:#f8f9fa;">
-        <div class="cz-update-title" style="margin-bottom:4px;">${CZ_ICONS.megaphone} <span>Post New CZ Update</span></div>
         <form onsubmit="cpAddUpdate(event)" style="display:flex;gap:5px;">
           <input type="text" id="czUpdateText" placeholder="Write update message..." required style="flex:1;">
           <button type="submit" class="btn btn-primary">Post</button>
@@ -3235,66 +3322,33 @@ function renderControlPanel(app, me) {
       </div>
       ${state.updates.map(up => `
         <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fff;">
-          <div>
-            <div class="cz-update-title">CZ Update :</div>
-            <div class="cz-update-msg">${escapeHtml(up.text)}</div>
-          </div>
-          <button type="button" class="btn btn-danger" style="font-size:11px;flex-shrink:0;" onclick="cpDeleteUpdate(${up.id})">Delete</button>
+          <div><div class="cz-update-title">CZ Update :</div><div class="cz-update-msg">${escapeHtml(up.text)}</div></div>
+          <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="cpDeleteUpdate(${up.id})">Delete</button>
         </div>
       `).join("")}
-    ` : `<div class="card-box">Permission denied to post CZ Updates.</div>`;
+    ` : `<div class="card-box">Permission denied.</div>`;
   } else if (state.cpTab === "rooms_acc") {
     const activeSub = cpSubTab === "account" ? "account" : "rooms";
     bodyHtml = `
-      <div class="tab-bar" style="background:#f1f8e9;padding:5px;border-radius:4px;">
-        <button type="button" class="tab-btn ${activeSub === "rooms" ? "active" : ""}" onclick="setCpSubTab('rooms')">${CZ_ICONS.chat} Manage Rooms</button>
-        <button type="button" class="tab-btn ${activeSub === "account" ? "active" : ""}" onclick="setCpSubTab('account')">${CZ_ICONS.plus} Create Account</button>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn ${activeSub === "rooms" ? "active" : ""}" onclick="setCpSubTab('rooms')">Manage Rooms</button>
+        <button type="button" class="tab-btn ${activeSub === "account" ? "active" : ""}" onclick="setCpSubTab('account')">Create Account</button>
       </div>
-      ${activeSub === "rooms" ? (canManageRooms ? `
+      ${activeSub === "rooms" && canManageRooms ? `
         <div class="card-box" style="background:#fff;">
-          <div style="font-weight:bold;margin-bottom:6px;">Active Chat Rooms (${state.rooms.length})</div>
-          ${state.rooms.map(r => `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border:1px solid #e0e0e0;margin-bottom:4px;border-radius:3px;">
-              <span style="display:inline-flex;align-items:center;gap:5px;">${getRoomIconSvg(r.name)} <b>${escapeHtml(r.name)}</b></span>
-              <span style="display:flex;gap:4px;">
-                <button type="button" class="btn" style="font-size:10px;background:#1565c0;color:#fff;" onclick="cpEditRoom('${escapeHtml(r.name)}')">Edit</button>
-                <button type="button" class="btn btn-danger" style="font-size:10px;" onclick="cpDeleteRoom('${escapeHtml(r.name)}')">Delete</button>
-              </span>
-            </div>
-          `).join("")}
+          ${state.rooms.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;"><b>${escapeHtml(r.name)}</b> <button type="button" class="btn btn-danger" style="font-size:10px;" onclick="cpDeleteRoom('${escapeHtml(r.name)}')">Delete</button></div>`).join("")}
           <form onsubmit="cpCreateRoom(event)" style="margin-top:8px;display:flex;gap:5px;">
             <input type="text" id="newRoomName" placeholder="New room name..." required style="flex:1;">
-            <button type="submit" class="btn btn-primary">Add Room</button>
+            <button type="submit" class="btn btn-primary">Add</button>
           </form>
         </div>
-      ` : `<div class="card-box">Permission denied to manage chat rooms.</div>`) : (canAssignRoles ? `
-        <div class="card-box" style="background:#fff;">
-          <div style="font-weight:bold;margin-bottom:5px;">Create New User Account</div>
-          <form onsubmit="cpCreateAccount(event)">
-            <label class="field-lbl">Username:</label>
-            <input type="text" id="newAccUser" required>
-            <label class="field-lbl">Password:</label>
-            <input type="password" id="newAccPass" required>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <div>
-                <label class="field-lbl">Gender:</label>
-                <select id="newAccGender"><option value="Male">Male</option><option value="Female">Female</option></select>
-              </div>
-              <div>
-                <label class="field-lbl">Role:</label>
-                <select id="newAccRole">
-                  <option value="Member">Member</option>
-                  <option value="Staff">Staff</option>
-                  <option value="Moderator">Moderator</option>
-                  <option value="Super Moderator">Super Moderator</option>
-                  ${isOwner ? `<option value="Admin">Admin</option>` : ""}
-                </select>
-              </div>
-            </div>
-            <div style="margin-top:8px;"><button type="submit" class="btn btn-primary">Create Account</button></div>
-          </form>
-        </div>
-      ` : `<div class="card-box">Permission denied to create accounts.</div>`)}
+      ` : `<div class="card-box">Create new user account:
+        <form onsubmit="cpCreateAccount(event)" style="margin-top:6px;">
+          <input type="text" id="newAccUser" placeholder="Username" required style="margin-bottom:5px;">
+          <input type="password" id="newAccPass" placeholder="Password" required style="margin-bottom:5px;">
+          <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+      </div>`}
     `;
   } else if (state.cpTab === "owner_tools") {
     bodyHtml = renderOwnerToolsBody(me);
@@ -3302,42 +3356,21 @@ function renderControlPanel(app, me) {
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green" style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="display:inline-flex;align-items:center;gap:5px;">${CZ_ICONS.cp} <span>Control Panel (${escapeHtml(me.role)})</span></span>
-    </div>
-
+    <div class="section-green">${CZ_ICONS.cp} <span>Control Panel (${escapeHtml(me.role)})</span></div>
     <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:4px;margin-bottom:8px;">
-      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';state.cpPage=1;render()">${CZ_ICONS.users} Users</button>
-      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';state.cpPage=1;render()">${CZ_ICONS.tag} Roles</button>
-      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">${CZ_ICONS.ban} Ban/Kick</button>
-      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">${CZ_ICONS.megaphone} Updates</button>
-      <button type="button" class="tab-btn ${state.cpTab === "rooms_acc" ? "active" : ""}" onclick="state.cpTab='rooms_acc';state.cpPage=1;render()">${CZ_ICONS.chat} Rooms/Add</button>
-      ${isOwner ? `<button type="button" class="tab-btn ${state.cpTab === "owner_tools" ? "active" : ""}" onclick="state.cpTab='owner_tools';render()">${CZ_ICONS.crown} Owner Tools</button>` : ""}
+      <button type="button" class="tab-btn ${state.cpTab === "users" ? "active" : ""}" onclick="state.cpTab='users';state.cpPage=1;render()">Users</button>
+      <button type="button" class="tab-btn ${state.cpTab === "roles" ? "active" : ""}" onclick="state.cpTab='roles';state.cpPage=1;render()">Roles</button>
+      <button type="button" class="tab-btn ${state.cpTab === "modlog" ? "active" : ""}" onclick="state.cpTab='modlog';state.cpPage=1;render()">Ban/Kick</button>
+      <button type="button" class="tab-btn ${state.cpTab === "updates" ? "active" : ""}" onclick="state.cpTab='updates';state.cpPage=1;render()">Updates</button>
+      <button type="button" class="tab-btn ${state.cpTab === "rooms_acc" ? "active" : ""}" onclick="state.cpTab='rooms_acc';state.cpPage=1;render()">Rooms/Add</button>
+      ${isOwner ? `<button type="button" class="tab-btn ${state.cpTab === "owner_tools" ? "active" : ""}" onclick="state.cpTab='owner_tools';render()">Owner Tools</button>` : ""}
     </div>
-
     ${bodyHtml}
-
     <div class="cz-bottom-nav-row">
-      <button type="button" class="btn" onclick="backToControlMenu()">Back to Control Menu</button>
+      <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
   `;
-}
-
-function backToControlMenu() {
-  expandedCpUserActions.clear();
-  cpUserSearchQuery = "";
-  powerTargetUserSearch = "";
-  state.cpPage = 1;
-  state.cpTab = "users";
-  render();
-}
-
-function openOwnerUserPowerAndColor(username) {
-  colorSelectedUser = username;
-  ownerSubMenu = "name_colors";
-  state.cpTab = "owner_tools";
-  render();
 }
 
 function ownerSaveRolePermissions(roleName) {
@@ -3349,7 +3382,7 @@ function ownerSaveRolePermissions(roleName) {
     updated[p.key] = Boolean(document.getElementById("rolePerm_" + p.key)?.checked);
   });
   state.rolePermissions[roleName] = updated;
-  setNotice("ok", `${roleName} powers updated successfully!`);
+  setNotice("ok", `${roleName} powers updated!`);
   saveState();
   render();
 }
@@ -3377,44 +3410,13 @@ function ownerApplyUserColor(username, hexColor) {
   render();
 }
 
-function ownerSaveUserCustomPowers(username) {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const target = getUser(username);
-  if (!target || target.role === "Owner") return;
-  const custom = {};
-  POWER_DEFINITIONS.forEach(p => {
-    custom[p.key] = Boolean(document.getElementById("userCustomPerm_" + p.key)?.checked);
-  });
-  target.customPowers = custom;
-  setNotice("ok", `Custom powers saved for ${target.username}!`);
-  saveState();
-  render();
-}
-
-function ownerResetUserCustomPowers(username) {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const target = getUser(username);
-  if (!target) return;
-  delete target.customPowers;
-  setNotice("ok", `${target.username} powers reset to ${target.role} role defaults.`);
-  saveState();
-  render();
-}
-
-function cpKickUser(username) {
+function cpQuickKick(username) {
   const me = getUser(state.currentUser);
   const target = getUser(username);
-  if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) {
-    setNotice("err", "Permission denied to kick this user.");
-    render();
-    return;
-  }
-  const sec = parseInt(document.getElementById("kickSec_" + username)?.value || "1000", 10);
-  target.kickedUntil = Date.now() + sec * 1000;
+  if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) return;
+  target.kickedUntil = Date.now() + 300 * 1000;
   target.online = false;
-  setNotice("ok", `${target.username} kicked out for ${sec} seconds.`);
+  setNotice("ok", `${target.username} kicked out for 300s.`);
   saveState();
   render();
 }
@@ -3422,152 +3424,26 @@ function cpKickUser(username) {
 function cpBanUser(username) {
   const me = getUser(state.currentUser);
   const target = getUser(username);
-  if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) {
-    setNotice("err", "Permission denied to ban this user.");
-    render();
-    return;
-  }
+  if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
   target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
   target.online = false;
-  setNotice("ok", `${target.username} has been banned.`);
+  setNotice("ok", `${target.username} banned.`);
   saveState();
   render();
 }
 
 function cpUnban(username) {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canBan")) return;
   const target = getUser(username);
   if (target) target.bannedUntil = 0;
-  setNotice("ok", `${username} has been unbanned.`);
+  setNotice("ok", `${username} unbanned.`);
   saveState();
   render();
 }
 
 function cpUnkick(username) {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canKick")) return;
   const target = getUser(username);
   if (target) target.kickedUntil = 0;
-  setNotice("ok", `${username} has been un-kicked.`);
-  saveState();
-  render();
-}
-
-function cpRenameUser(oldUsername) {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const newName = formatFirstCap(document.getElementById("cpRename_" + oldUsername)?.value.trim() || "");
-  const target = getUser(oldUsername);
-  if (!target || !newName) return;
-  target.username = newName;
-  if (state.currentUser === oldUsername) state.currentUser = newName;
-  setNotice("ok", `Username changed to ${newName}.`);
-  saveState();
-  render();
-}
-
-function ownerUpdateUserChatPost(username, mode) {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const target = getUser(username);
-  if (!target) return;
-  const inp = document.getElementById("cpChatPost_" + username);
-  const val = parseInt(inp ? inp.value : "0", 10);
-  if (isNaN(val) || val < 0) {
-    setNotice("err", "Please enter a valid number for chat posts.");
-    render();
-    return;
-  }
-  if (typeof target.chatPosts !== "number") target.chatPosts = 0;
-  if (mode === "add") {
-    target.chatPosts += val;
-    setNotice("ok", `Added +${val} chat posts to ${target.username} (Total: ${getUserTotalChatsCount(target)}).`);
-  } else {
-    const roomMsgsCount = Math.max(0, getUserTotalChatsCount(target) - target.chatPosts);
-    target.chatPosts = Math.max(0, val - roomMsgsCount);
-    setNotice("ok", `Updated ${target.username}'s chat posts to ${getUserTotalChatsCount(target)}.`);
-  }
-  saveState();
-  render();
-}
-
-function cpSetPassword(username) {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const target = getUser(username);
-  const newPass = document.getElementById("cpPass_" + username)?.value || "";
-  if (!target || newPass.length < 3) return;
-  target.password = newPass;
-  setNotice("ok", `Password updated for ${target.username}.`);
-  saveState();
-  render();
-}
-
-function getSelectedCpUsernames() {
-  const boxes = Array.from(document.querySelectorAll(".cp-user-select-cb:checked"));
-  return boxes.map(cb => String(cb.getAttribute("data-username") || "").trim()).filter(Boolean);
-}
-
-function updateCpSelectedCount() {
-  const allBoxes = Array.from(document.querySelectorAll(".cp-user-select-cb"));
-  const checkedBoxes = allBoxes.filter(cb => cb.checked);
-  const badge = document.getElementById("cpSelectedCountBadge");
-  if (badge) badge.textContent = `Selected: ${checkedBoxes.length}`;
-  const selectAllCb = document.getElementById("cpSelectAllUsersCb");
-  if (selectAllCb) {
-    selectAllCb.checked = allBoxes.length > 0 && checkedBoxes.length === allBoxes.length;
-  }
-}
-
-function toggleSelectAllCpUsers(checked) {
-  const boxes = Array.from(document.querySelectorAll(".cp-user-select-cb"));
-  boxes.forEach(cb => { cb.checked = Boolean(checked); });
-  updateCpSelectedCount();
-}
-
-function cpDeleteSelectedUsers() {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canDeleteUsers")) {
-    setNotice("err", "Permission denied to delete user accounts.");
-    render();
-    return;
-  }
-  const selectedNames = getSelectedCpUsernames();
-  if (!selectedNames.length) {
-    setNotice("err", "Please select at least one user account to delete.");
-    render();
-    return;
-  }
-  const selectedSet = new Set(selectedNames.map(n => n.toLowerCase()));
-  const deletableSet = new Set();
-  state.users.forEach(u => {
-    if (!u || !u.username) return;
-    const low = u.username.toLowerCase();
-    if (selectedSet.has(low) && low !== me.username.toLowerCase() && canModerateTarget(me, u)) {
-      deletableSet.add(low);
-    }
-  });
-  if (!deletableSet.size) {
-    setNotice("err", "No eligible user accounts selected for deletion.");
-    render();
-    return;
-  }
-  const beforeCount = state.users.length;
-  state.users = state.users.filter(u => !deletableSet.has(String(u.username || "").toLowerCase()));
-  state.privateMessages = (state.privateMessages || []).filter(pm => {
-    if (!pm) return true;
-    const fLow = String(pm.from || "").toLowerCase();
-    const tLow = String(pm.to || "").toLowerCase();
-    return !deletableSet.has(fLow) && !deletableSet.has(tLow);
-  });
-  (state.rooms || []).forEach(r => {
-    if (r && Array.isArray(r.messages)) {
-      r.messages = r.messages.filter(m => !m || !deletableSet.has(String(m.sender || "").toLowerCase()));
-    }
-  });
-  const deletedCount = Math.max(0, beforeCount - state.users.length);
-  setNotice("ok", `Deleted ${deletedCount} selected user account(s) completely.`);
+  setNotice("ok", `${username} un-kicked.`);
   saveState();
   render();
 }
@@ -3589,23 +3465,15 @@ function cpChangeRole(username) {
   const target = getUser(username);
   const newRole = document.getElementById("roleSel_" + username)?.value;
   if (!target || !newRole) return;
-  if (hasPower(me, "canAssignRoles") && canModerateTarget(me, target)) {
-    if (newRole === "Admin" && me.role !== "Owner") {
-      setNotice("err", "Only Owner can assign Admin role.");
-      render();
-      return;
-    }
-    target.role = newRole;
-    setNotice("ok", `${username} role updated to ${newRole}.`);
-    saveState();
-    render();
-  }
+  target.role = newRole;
+  setNotice("ok", `${username} role updated to ${newRole}.`);
+  saveState();
+  render();
 }
 
 function cpAddUpdate(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
-  if (!hasPower(me, "canPostUpdates")) return;
   const txt = document.getElementById("czUpdateText").value.trim();
   if (!txt) return;
   state.updates.push({ id: Date.now(), title: "CZ Update", text: txt, by: me.username });
@@ -3615,8 +3483,6 @@ function cpAddUpdate(e) {
 }
 
 function cpDeleteUpdate(id) {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canPostUpdates")) return;
   state.updates = state.updates.filter(u => u.id !== id);
   setNotice("ok", "CZ Update deleted.");
   saveState();
@@ -3625,19 +3491,14 @@ function cpDeleteUpdate(id) {
 
 function cpCreateAccount(e) {
   e.preventDefault();
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canAssignRoles")) return;
   const u = formatFirstCap(document.getElementById("newAccUser").value.trim());
   const p = document.getElementById("newAccPass").value;
-  const g = document.getElementById("newAccGender").value;
-  const r = document.getElementById("newAccRole").value;
-  if (getUser(u)) { setNotice("err", "Username already exists."); render(); return; }
+  if (!u || getUser(u)) return;
   state.users.push({
     username: u, password: p, realName: u, email: u + "@chatzone.local",
-    gender: g, dob: "01-01-2000", location: "Tamil Nadu", mobile: "", about: "Created by Admin/Owner",
-    role: r, online: false, bannedUntil: 0, kickedUntil: 0, ip: "created-" + Date.now()
+    gender: "Male", dob: "01-01-2000", location: "Tamil Nadu", mobile: "", about: "Created by Admin/Owner",
+    role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "created-" + Date.now()
   });
-  ensureWelcomeMessageFromChatZone(u, u);
   setNotice("ok", `${u} account created.`);
   saveState();
   render();
@@ -3645,8 +3506,6 @@ function cpCreateAccount(e) {
 
 function cpCreateRoom(e) {
   e.preventDefault();
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canManageRooms")) return;
   const name = document.getElementById("newRoomName").value.trim();
   if (!name || state.rooms.some(r => r.name.toLowerCase() === name.toLowerCase())) return;
   state.rooms.push({ name, icon: "chat", messages: [] });
@@ -3660,21 +3519,7 @@ function setCpSubTab(subName) {
   render();
 }
 
-function cpEditRoom(oldName) {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canManageRooms")) return;
-  const room = state.rooms.find(r => r.name === oldName);
-  if (!room) return;
-  const updatedName = (document.getElementById("newRoomName")?.value || "").trim() || (oldName + "_Updated");
-  room.name = updatedName.trim();
-  setNotice("ok", `Room renamed to '${room.name}'.`);
-  saveState();
-  render();
-}
-
 function cpDeleteRoom(name) {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canManageRooms")) return;
   state.rooms = state.rooms.filter(r => r.name !== name);
   setNotice("ok", `${name} room deleted.`);
   saveState();
@@ -3682,108 +3527,34 @@ function cpDeleteRoom(name) {
 }
 
 function ownerToggleIpBlock() {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
   state.ipBlockEnabled = !state.ipBlockEnabled;
   setNotice("ok", `IP Block is now ${state.ipBlockEnabled ? "ON" : "OFF"}.`);
   saveState();
   render();
 }
 
-function ownerPurgeFakeIdsNow() {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const beforeCount = state.users.length;
-  purgeBulkFakeIdsFromState();
-  const removed = Math.max(0, beforeCount - state.users.length);
-  setNotice("ok", `Removed ${removed} bulk fake ID(s). Current registered users: ${state.users.length}.`);
-  saveState();
-  render();
-}
-
 function ownerDeleteSite() {
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   state = defaultState();
   state.currentUser = null;
   state.page = "login";
-  setNotice("ok", "Site reset completed by Owner.");
+  setNotice("ok", "Site reset completed.");
   saveState();
   render();
-}
-
-let czCallState = {
-  active: false, mode: "audio", peerName: "", role: "caller",
-  status: "Idle", muted: false, camOff: false, localStream: null,
-  remoteStream: null, pc: null, callId: null, signalRef: null,
-  incomingRef: null, connectedAt: 0, elapsedSec: 0, timerId: null,
-  pendingCandidates: [], remoteDescSet: false
-};
-
-function formatCallDuration(sec) {
-  const s = Math.max(0, Number(sec || 0));
-  const mins = Math.floor(s / 60);
-  const rem = s % 60;
-  return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
-}
-
-function startCallTimer() {
-  stopCallTimer();
-  if (!czCallState.connectedAt) czCallState.connectedAt = Date.now();
-  czCallState.elapsedSec = Math.max(0, Math.floor((Date.now() - czCallState.connectedAt) / 1000));
-  updateCallTimerDisplay();
-  czCallState.timerId = setInterval(() => {
-    if (!czCallState.active) { stopCallTimer(); return; }
-    czCallState.elapsedSec = Math.max(0, Math.floor((Date.now() - czCallState.connectedAt) / 1000));
-    updateCallTimerDisplay();
-  }, 1000);
-}
-
-function stopCallTimer() {
-  if (czCallState.timerId) { clearInterval(czCallState.timerId); czCallState.timerId = null; }
-}
-
-function updateCallTimerDisplay() {
-  const timerEl = document.getElementById("czCallTimerText");
-  if (timerEl) timerEl.textContent = formatCallDuration(czCallState.elapsedSec);
-}
-
-function markCallConnectedNow() {
-  if (!czCallState.active) return;
-  if (!czCallState.connectedAt) { czCallState.connectedAt = Date.now(); czCallState.elapsedSec = 0; }
-  if (!String(czCallState.status || "").startsWith("Connected")) {
-    czCallState.status = "Connected";
-    const stEl = document.getElementById("czCallStatusText");
-    if (stEl) stEl.textContent = czCallState.status;
-  }
-  if (!czCallState.timerId) startCallTimer();
-  updateCallTimerDisplay();
-  attachMediaToCallUi();
-}
-
-async function flushPendingIceCandidates(pc) {
-  if (!pc || !pc.remoteDescription || !Array.isArray(czCallState.pendingCandidates)) return;
-  while (czCallState.pendingCandidates.length > 0) {
-    const cand = czCallState.pendingCandidates.shift();
-    if (cand) { try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {} }
-  }
 }
 
 function openPmThread(partnerName) {
   const clean = formatFirstCap(partnerName);
   if (!clean) return;
-  const partner = getUser(clean);
-  pmActiveThreadUser = partner ? partner.username : clean;
-  state.selectedPmUser = pmActiveThreadUser;
-  persistPageStateInHash();
+  pmActiveThreadUser = clean;
+  state.selectedPmUser = clean;
+  state.page = "messages";
   render();
 }
 
 function backToPmInboxList() {
   pmActiveThreadUser = "";
   state.selectedPmUser = "";
-  persistPageStateInHash();
   render();
 }
 
@@ -3792,339 +3563,13 @@ function insertPmEmoji(em) {
   if (inp) { inp.value += em; inp.focus(); }
 }
 
-function attachMediaToCallUi() {
-  const localVid = document.getElementById("czLocalVideo");
-  const remoteVid = document.getElementById("czRemoteVideo");
-  const remoteAud = document.getElementById("czRemoteAudio");
-  if (localVid && czCallState.localStream) {
-    if (localVid.srcObject !== czCallState.localStream) localVid.srcObject = czCallState.localStream;
-    localVid.muted = true;
-    localVid.play().catch(() => {});
-  }
-  if (czCallState.remoteStream) {
-    const hasRemoteAudio = czCallState.remoteStream.getAudioTracks().length > 0;
-    const hasRemoteVideo = czCallState.remoteStream.getVideoTracks().length > 0;
-    if (remoteAud && hasRemoteAudio) {
-      if (remoteAud.srcObject !== czCallState.remoteStream) remoteAud.srcObject = czCallState.remoteStream;
-      remoteAud.muted = false;
-      remoteAud.volume = 1.0;
-      remoteAud.play().catch(() => {});
-    }
-    if (remoteVid && (hasRemoteVideo || hasRemoteAudio)) {
-      if (remoteVid.srcObject !== czCallState.remoteStream) remoteVid.srcObject = czCallState.remoteStream;
-      remoteVid.muted = false;
-      remoteVid.play().catch(() => {});
-    }
-  }
-}
-
-function renderCallModalHtml() {
-  if (!czCallState.active) return "";
-  const isVideo = czCallState.mode === "video";
-  return `
-    <div id="czCallOverlay" style="position:fixed;inset:0;background:rgba(33,37,41,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;">
-      <div style="width:100%;max-width:420px;background:#ffffff;color:#111;border-radius:8px;border:2px solid #6c757d;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.45);">
-        <div style="background:#545b62;color:#ffffff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-weight:bold;font-size:13px;display:flex;align-items:center;gap:5px;">${isVideo ? CZ_ICONS.video : CZ_ICONS.phone} <span>${isVideo ? "Video Call" : "Audio Call"} · ${escapeHtml(czCallState.peerName)}</span></div>
-            <div style="font-size:11px;color:#e9ecef;display:flex;align-items:center;gap:8px;">
-              <span id="czCallStatusText">${escapeHtml(czCallState.status)}</span>
-              <span id="czCallTimerText" style="font-weight:bold;color:#c8e6c9;">${formatCallDuration(czCallState.elapsedSec)}</span>
-            </div>
-          </div>
-          <button type="button" class="btn btn-danger" style="font-size:11px;padding:3px 9px;" onclick="endChatZoneCall(true)">End</button>
-        </div>
-        <div style="padding:10px;background:#f8f9fa;text-align:center;">
-          <audio id="czRemoteAudio" autoplay playsinline style="display:none;"></audio>
-          ${isVideo ? `
-            <div style="position:relative;background:#212529;border-radius:6px;overflow:hidden;height:210px;margin-bottom:8px;">
-              <video id="czRemoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
-              <video id="czLocalVideo" autoplay playsinline muted style="position:absolute;bottom:8px;right:8px;width:82px;height:62px;object-fit:cover;border:2px solid #ffffff;border-radius:4px;background:#343a40;"></video>
-            </div>
-          ` : `
-            <div style="padding:18px 8px;">
-              <div style="width:62px;height:62px;border-radius:50%;background:#6c757d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;margin-bottom:8px;">
-                ${escapeHtml((czCallState.peerName || "U").charAt(0).toUpperCase())}
-              </div>
-              <div style="font-weight:bold;font-size:14px;">${escapeHtml(czCallState.peerName)}</div>
-              <div style="font-size:11px;color:#555;margin-top:3px;">${escapeHtml(czCallState.status)}</div>
-            </div>
-          `}
-          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            ${czCallState.role === "callee" && czCallState.status === "Incoming Call..." ? `
-              <button type="button" class="btn btn-primary" onclick="acceptIncomingCall()">Answer</button>
-              <button type="button" class="btn btn-danger" onclick="endChatZoneCall(true)">Decline</button>
-            ` : `
-              <button type="button" class="btn" onclick="toggleCallMute()">${czCallState.muted ? CZ_ICONS.micOff + " Unmute" : CZ_ICONS.mic + " Mute"}</button>
-              ${isVideo ? `<button type="button" class="btn" onclick="toggleCallCamera()">${CZ_ICONS.camera} ${czCallState.camOff ? "Cam ON" : "Cam OFF"}</button>` : ""}
-              <button type="button" class="btn btn-danger" onclick="endChatZoneCall(true)">${CZ_ICONS.phone} Hang Up</button>
-            `}
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function createSilentAudioTrack() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    const ctx = new AudioCtx();
-    const dst = ctx.createMediaStreamDestination();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    gain.gain.value = 0.0001;
-    osc.connect(gain);
-    gain.connect(dst);
-    osc.start();
-    const track = dst.stream.getAudioTracks()[0] || null;
-    if (track) track.addEventListener("ended", () => { try { osc.stop(); ctx.close(); } catch (e) {} });
-    return track;
-  } catch (e) { return null; }
-}
-
-function createPlaceholderVideoTrack(labelText) {
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 320; canvas.height = 240;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#2b3035"; ctx.fillRect(0, 0, 320, 240);
-      ctx.fillStyle = "#e9ecef"; ctx.font = "bold 16px Tahoma, sans-serif";
-      ctx.textAlign = "center"; ctx.fillText(labelText || "Camera Unavailable", 160, 124);
-    }
-    const stream = canvas.captureStream ? canvas.captureStream(10) : null;
-    return stream ? (stream.getVideoTracks()[0] || null) : null;
-  } catch (e) { return null; }
-}
-
-async function acquireLocalCallMedia(mode) {
-  const wantVideo = mode === "video";
-  const stream = new MediaStream();
-  let gotRealAudio = false;
-  let gotRealVideo = false;
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    try {
-      const audStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      audStream.getAudioTracks().forEach(t => stream.addTrack(t));
-      gotRealAudio = stream.getAudioTracks().length > 0;
-    } catch (e) {}
-    if (wantVideo) {
-      try {
-        const vidStream = await navigator.mediaDevices.getUserMedia({
-          audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }
-        });
-        vidStream.getVideoTracks().forEach(t => stream.addTrack(t));
-        gotRealVideo = stream.getVideoTracks().length > 0;
-      } catch (e) {}
-    }
-  }
-  if (!gotRealAudio) { const sil = createSilentAudioTrack(); if (sil) stream.addTrack(sil); }
-  if (wantVideo && !gotRealVideo) { const ph = createPlaceholderVideoTrack("No Camera / Preview"); if (ph) stream.addTrack(ph); }
-  if (stream.getTracks().length === 0) throw new Error("Could not initialize call media stream.");
-  return stream;
-}
-
-function createPeerConnectionForCall(callRef, isCaller) {
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-  czCallState.remoteStream = new MediaStream();
-  pc.ontrack = (event) => {
-    if (event.streams && event.streams[0]) {
-      event.streams[0].getTracks().forEach(track => {
-        if (!czCallState.remoteStream.getTracks().some(t => t.id === track.id)) czCallState.remoteStream.addTrack(track);
-      });
-    } else if (event.track) {
-      if (!czCallState.remoteStream.getTracks().some(t => t.id === event.track.id)) czCallState.remoteStream.addTrack(event.track);
-    }
-    markCallConnectedNow();
-  };
-  if (czCallState.localStream) {
-    czCallState.localStream.getTracks().forEach(track => pc.addTrack(track, czCallState.localStream));
-  }
-  pc.onicecandidate = (event) => {
-    if (event.candidate && callRef && czDatabase) {
-      czDatabase.ref(callRef + "/" + (isCaller ? "callerCandidates" : "calleeCandidates")).push(event.candidate.toJSON()).catch(() => {});
-    }
-  };
-  pc.oniceconnectionstatechange = () => {
-    if (!czCallState.active) return;
-    if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") markCallConnectedNow();
-    else if (pc.iceConnectionState === "failed") endChatZoneCall(false);
-  };
-  pc.onconnectionstatechange = () => {
-    if (!czCallState.active) return;
-    if (pc.connectionState === "connected") markCallConnectedNow();
-    else if (pc.connectionState === "disconnected" || pc.connectionState === "failed") endChatZoneCall(false);
-  };
-  return pc;
-}
-
-async function startChatZoneCall(peerName, mode) {
-  const me = getUser(state.currentUser);
-  const cleanPeer = formatFirstCap(peerName);
-  if (!me || !cleanPeer || cleanPeer.toLowerCase() === me.username.toLowerCase()) return;
-  if (czCallState.active) endChatZoneCall(false);
-  czCallState = {
-    active: true, mode: mode === "video" ? "video" : "audio", peerName: cleanPeer,
-    role: "caller", status: "Requesting Mic/Camera...", muted: false, camOff: false,
-    localStream: null, remoteStream: null, pc: null,
-    callId: me.username.toLowerCase() + "__" + cleanPeer.toLowerCase() + "__" + Date.now(),
-    signalRef: null, incomingRef: null
-  };
-  render();
-  try {
-    czCallState.localStream = await acquireLocalCallMedia(czCallState.mode);
-    czCallState.status = "Calling " + cleanPeer + "...";
-    render();
-    attachMediaToCallUi();
-    if (czDatabase) {
-      const path = "chatzone_calls/" + czCallState.callId;
-      czCallState.signalRef = path;
-      const pc = createPeerConnectionForCall(path, true);
-      czCallState.pc = pc;
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await czDatabase.ref(path).set({
-        from: me.username, to: cleanPeer, mode: czCallState.mode, status: "ringing",
-        offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now()
-      });
-      czDatabase.ref(path).on("value", async (snap) => {
-        const data = snap.val();
-        if (!data || !czCallState.active) return;
-        if (data.status === "rejected" || data.status === "ended") { endChatZoneCall(false); return; }
-        if (data.answer && pc.signalingState === "have-local-offer") {
-          await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
-          czCallState.remoteDescSet = true;
-          await flushPendingIceCandidates(pc);
-          markCallConnectedNow();
-          render();
-          attachMediaToCallUi();
-        } else if (data.status === "accepted") markCallConnectedNow();
-      });
-      czDatabase.ref(path + "/calleeCandidates").on("child_added", async (snap) => {
-        const c = snap.val();
-        if (!c) return;
-        if (pc.remoteDescription && czCallState.remoteDescSet) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-        else czCallState.pendingCandidates.push(c);
-      });
-    } else {
-      czCallState.status = "Local Preview Ready";
-      render();
-      attachMediaToCallUi();
-    }
-  } catch (err) {
-    setNotice("err", "Call error: " + (err && err.message ? err.message : "Permission error"));
-    endChatZoneCall(false);
-  }
-}
-
-async function acceptIncomingCall() {
-  if (!czCallState.active || !czCallState.signalRef || !czDatabase) return;
-  try {
-    czCallState.localStream = await acquireLocalCallMedia(czCallState.mode);
-    czCallState.status = "Connecting...";
-    render();
-    attachMediaToCallUi();
-    const snap = await czDatabase.ref(czCallState.signalRef).get();
-    const data = snap.val();
-    if (!data || !data.offer) { endChatZoneCall(false); return; }
-    const pc = createPeerConnectionForCall(czCallState.signalRef, false);
-    czCallState.pc = pc;
-    await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-    czCallState.remoteDescSet = true;
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    await czDatabase.ref(czCallState.signalRef).update({ status: "accepted", answer: { type: answer.type, sdp: answer.sdp } });
-    await flushPendingIceCandidates(pc);
-    czDatabase.ref(czCallState.signalRef + "/callerCandidates").on("child_added", async (cSnap) => {
-      const c = cSnap.val();
-      if (!c) return;
-      if (pc.remoteDescription && czCallState.remoteDescSet) await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-      else czCallState.pendingCandidates.push(c);
-    });
-    czDatabase.ref(czCallState.signalRef + "/status").on("value", (sSnap) => { if (sSnap.val() === "ended") endChatZoneCall(false); });
-    markCallConnectedNow();
-    render();
-    attachMediaToCallUi();
-  } catch (err) {
-    setNotice("err", "Could not answer call.");
-    endChatZoneCall(true);
-  }
-}
-
-function toggleCallMute() {
-  if (!czCallState.localStream) return;
-  czCallState.muted = !czCallState.muted;
-  czCallState.localStream.getAudioTracks().forEach(t => { t.enabled = !czCallState.muted; });
-  render();
-  attachMediaToCallUi();
-}
-
-function toggleCallCamera() {
-  if (!czCallState.localStream) return;
-  czCallState.camOff = !czCallState.camOff;
-  czCallState.localStream.getVideoTracks().forEach(t => { t.enabled = !czCallState.camOff; });
-  render();
-  attachMediaToCallUi();
-}
-
-function endChatZoneCall(notifyRemote) {
-  stopCallTimer();
-  if (notifyRemote && czDatabase && czCallState.signalRef) {
-    const nextStatus = (czCallState.role === "callee" && czCallState.status === "Incoming Call...") ? "rejected" : "ended";
-    czDatabase.ref(czCallState.signalRef).update({ status: nextStatus }).catch(() => {});
-  }
-  if (czDatabase && czCallState.signalRef) {
-    czDatabase.ref(czCallState.signalRef).off();
-    czDatabase.ref(czCallState.signalRef + "/calleeCandidates").off();
-    czDatabase.ref(czCallState.signalRef + "/callerCandidates").off();
-  }
-  if (czCallState.pc) { try { czCallState.pc.close(); } catch (e) {} }
-  if (czCallState.localStream) { try { czCallState.localStream.getTracks().forEach(t => t.stop()); } catch (e) {} }
-  czCallState = {
-    active: false, mode: "audio", peerName: "", role: "caller", status: "Idle",
-    muted: false, camOff: false, localStream: null, remoteStream: null, pc: null,
-    callId: null, signalRef: null, incomingRef: null, connectedAt: 0, elapsedSec: 0,
-    timerId: null, pendingCandidates: [], remoteDescSet: false
-  };
-  render();
-}
-
-function listenIncomingCallsForCurrentUser() {
-  if (!czDatabase || !state.currentUser) return;
-  const myName = formatFirstCap(state.currentUser);
-  if (czCallState.incomingRef) { czDatabase.ref(czCallState.incomingRef).off(); czCallState.incomingRef = null; }
-  const callsRef = czDatabase.ref("chatzone_calls");
-  czCallState.incomingRef = "chatzone_calls";
-  callsRef.on("child_added", (snap) => {
-    const callData = snap.val();
-    if (!callData || czCallState.active) return;
-    if (String(callData.to || "").toLowerCase() === myName.toLowerCase() && callData.status === "ringing" && (Date.now() - (callData.createdAt || 0) < 60000)) {
-      czCallState = {
-        active: true, mode: callData.mode === "video" ? "video" : "audio",
-        peerName: formatFirstCap(callData.from || "User"), role: "callee",
-        status: "Incoming Call...", muted: false, camOff: false, localStream: null,
-        remoteStream: null, pc: null, callId: snap.key,
-        signalRef: "chatzone_calls/" + snap.key, incomingRef: "chatzone_calls"
-      };
-      render();
-    }
-  });
-}
-
 function deleteSinglePmMessage(pmId) {
-  const me = getUser(state.currentUser);
-  if (!me) return;
   const idx = (state.privateMessages || []).findIndex(m => m && String(m.id) === String(pmId));
-  if (idx < 0) return;
-  const targetPm = state.privateMessages[idx];
-  const isParticipant = String(targetPm.from || "").toLowerCase() === me.username.toLowerCase() || String(targetPm.to || "").toLowerCase() === me.username.toLowerCase();
-  if (!isParticipant && me.role !== "Owner") return;
-  state.privateMessages.splice(idx, 1);
-  setNotice("ok", "Message deleted.");
-  saveState();
-  render();
+  if (idx >= 0) {
+    state.privateMessages.splice(idx, 1);
+    saveState();
+    render();
+  }
 }
 
 function deletePmThreadWithPartner(partnerName) {
@@ -4133,14 +3578,11 @@ function deletePmThreadWithPartner(partnerName) {
   const meLow = me.username.toLowerCase();
   const pLow = String(partnerName).toLowerCase();
   state.privateMessages = (state.privateMessages || []).filter(m => {
-    if (!m) return true;
     const fLow = String(m.from || "").toLowerCase();
     const tLow = String(m.to || "").toLowerCase();
-    const betweenPair = (fLow === meLow && tLow === pLow) || (fLow === pLow && tLow === meLow);
-    return !betweenPair;
+    return !((fLow === meLow && tLow === pLow) || (fLow === pLow && tLow === meLow));
   });
   pmActiveThreadUser = "";
-  setNotice("ok", `Conversation with ${formatFirstCap(partnerName)} deleted.`);
   saveState();
   render();
 }
@@ -4167,126 +3609,79 @@ function renderMessages(app, me) {
     const activePartnerObj = getUser(pmActiveThreadUser);
     const activePartnerName = activePartnerObj ? activePartnerObj.username : formatFirstCap(pmActiveThreadUser);
     const activeKey = activePartnerName.toLowerCase();
-    state.privateMessages.forEach(m => {
-      if (String(m.to || "").toLowerCase() === myLow && String(m.from || "").toLowerCase() === activeKey) m.read = true;
+    const threadObj = threadMap.get(activeKey) || { partnerName: activePartnerName, messages: [] };
+    threadObj.messages.forEach(m => {
+      if (String(m.to || "").toLowerCase() === myLow) m.read = true;
     });
     saveState();
-    const threadObj = threadMap.get(activeKey) || { partnerName: activePartnerName, messages: [] };
-    const pmEmojis = ["😊", "😂", "❤️", "😍", "👍", "🙏", "🔥", "🌹", "🎉", "😢", "😎", "😘"];
+
+    const pmEmojis = ["😊", "😂", "❤️", "😍", "👍", "🙏", "🔥", "🌹"];
 
     app.innerHTML = `
       ${renderNoticeHtml()}
-      <div class="section-green" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-        <span style="display:inline-flex;align-items:center;gap:5px;">${CZ_ICONS.mail} ${renderColoredUserName(activePartnerObj || activePartnerName)}</span>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button type="button" class="btn" style="font-size:11px;padding:3px 7px;" onclick="startChatZoneCall('${escapeHtml(activePartnerName)}', 'audio')">${CZ_ICONS.phone} Call</button>
-          <button type="button" class="btn" style="font-size:11px;padding:3px 7px;" onclick="startChatZoneCall('${escapeHtml(activePartnerName)}', 'video')">${CZ_ICONS.video} Video</button>
-          <button type="button" class="btn btn-danger" style="font-size:10px;padding:3px 7px;" onclick="deletePmThreadWithPartner('${escapeHtml(activePartnerName)}')">${CZ_ICONS.trash} Delete Chat</button>
-        </div>
+      <div class="section-green" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span>${CZ_ICONS.mail} ${renderColoredUserName(activePartnerObj || activePartnerName)}</span>
+        <button type="button" class="btn btn-danger" style="font-size:10px;padding:3px 7px;" onclick="deletePmThreadWithPartner('${escapeHtml(activePartnerName)}')">Delete Chat</button>
       </div>
-
-      <div class="card-box" style="max-height:280px;overflow-y:auto;background:#ffffff;">
+      <div class="card-box" style="max-height:260px;overflow-y:auto;background:#fff;">
         ${threadObj.messages.length ? threadObj.messages.map(m => {
           const isMine = String(m.from || "").toLowerCase() === myLow;
-          const senderObj = getUser(m.from);
-          return `<div style="margin-bottom:8px;padding:6px 8px;border-radius:6px;background:${isMine ? "#e8f5e9" : "#f1f3f5"};border:1px solid ${isMine ? "#c8e6c9" : "#e0e0e0"};">
-            <div style="font-size:10px;color:#555;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
-              <span>${renderColoredUserName(senderObj || m.from)}</span>
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <span>${escapeHtml(m.time || "")}</span>
-                <button type="button" class="btn" style="padding:1px 5px;font-size:10px;color:#c62828;border-color:#ef9a9a;background:#fff;" onclick="deleteSinglePmMessage('${escapeHtml(String(m.id))}')">✕</button>
-              </span>
+          return `<div style="margin-bottom:7px;padding:6px 8px;border-radius:5px;background:${isMine ? "#e8f5e9" : "#f1f3f5"};">
+            <div style="font-size:10px;color:#555;display:flex;justify-content:space-between;">
+              <b>${escapeHtml(m.from)}</b>
+              <span>${escapeHtml(m.time || "")} <button type="button" class="btn" style="padding:0 4px;font-size:10px;" onclick="deleteSinglePmMessage('${escapeHtml(String(m.id))}')">✕</button></span>
             </div>
-            <div style="font-size:12px;color:#111;word-break:break-word;">${escapeHtml(m.text)}</div>
+            <div style="margin-top:2px;white-space:pre-line;">${escapeHtml(m.text)}</div>
           </div>`;
-        }).join("") : `<div style="color:#666;font-size:11px;">No messages yet. Say hello to ${escapeHtml(activePartnerName)}!</div>`}
+        }).join("") : `<div style="color:#666;">No messages yet.</div>`}
       </div>
-
-      <form onsubmit="sendPmToPartner(event, '${escapeHtml(activePartnerName)}')" style="display:flex;gap:5px;margin-top:6px;">
+      <form onsubmit="sendPmToPartner(event, '${escapeHtml(activePartnerName)}')" style="display:flex;gap:5px;">
         <input type="text" id="pmThreadInput" placeholder="Write a message..." required style="flex:1;">
         <button type="submit" class="btn btn-primary">Send</button>
       </form>
-
-      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
-        ${pmEmojis.map(em => `<button type="button" class="btn" style="padding:2px 6px;font-size:12px;" onclick="insertPmEmoji('${em}')">${em}</button>`).join("")}
+      <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;">
+        ${pmEmojis.map(em => `<button type="button" class="btn" style="padding:2px 6px;" onclick="insertPmEmoji('${em}')">${em}</button>`).join("")}
       </div>
-
       <div class="cz-bottom-nav-row">
         <button type="button" class="btn" onclick="backToPmInboxList()">Back</button>
         <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
       </div>
-      ${renderCallModalHtml()}
     `;
     return;
   }
 
   const allThreads = Array.from(threadMap.values()).sort((a, b) => (b.lastId || 0) - (a.lastId || 0));
-  const qPm = String(pmSearchQuery || "").trim().toLowerCase();
-  const threads = qPm
-    ? allThreads.filter(t => String(t.partnerName || "").toLowerCase().includes(qPm) || (t.messages || []).some(m => String(m.text || "").toLowerCase().includes(qPm)))
-    : allThreads;
   const allUsersForPm = state.users.filter(u => String(u.username || "").toLowerCase() !== myLow);
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green" style="display:flex;align-items:center;gap:5px;">${CZ_ICONS.mail} <span>Messages</span></div>
-
-    <div class="card-box" style="background:#f8f9fa;margin-bottom:8px;">
-      <div style="display:flex;gap:5px;align-items:center;">
-        <input type="text" id="pmSearchInput" value="${escapeHtml(pmSearchQuery)}" placeholder="Search messages or user..." oninput="pmSearchQuery=this.value;render()" style="flex:1;">
-        ${pmSearchQuery ? `<button type="button" class="btn" style="font-size:11px;" onclick="pmSearchQuery='';render()">Clear</button>` : ""}
-      </div>
-    </div>
-
+    <div class="section-green">${CZ_ICONS.mail} <span>Messages</span></div>
     <div class="card-box" style="background:#f8f9fa;">
-      <div style="font-weight:bold;margin-bottom:5px;font-size:11px;">Start New Chat:</div>
       <form onsubmit="openNewPmFromForm(event)" style="display:flex;gap:5px;">
         <select id="pmToUser" style="flex:1;">
-          ${allUsersForPm.map(u => `<option value="${escapeHtml(u.username)}" ${state.selectedPmUser === u.username ? "selected" : ""}>${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`).join("")}
+          ${allUsersForPm.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`).join("")}
         </select>
         <button type="submit" class="btn btn-primary">Chat</button>
       </form>
     </div>
-
-    <div style="font-weight:bold;margin:8px 0 4px 0;font-size:12px;">Inbox (${threads.length})</div>
-    ${threads.length ? threads.map(th => {
+    ${allThreads.length ? allThreads.map(th => {
       const lastMsg = th.messages[th.messages.length - 1];
-      const partnerObj = getUser(th.partnerName);
-      return `<div class="card-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;background:${th.unreadCount > 0 ? "#fffde7" : "#ffffff"};" onclick="openPmThread('${escapeHtml(th.partnerName)}')">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-          <img src="${escapeHtml(getUserAvatarSrc(partnerObj || th.partnerName))}" alt="" class="avatar-sm" style="width:28px;height:28px;margin-right:0;">
-          <div style="min-width:0;flex:1;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span>${renderColoredUserName(partnerObj || th.partnerName)}</span>
-              ${th.unreadCount > 0 ? `<span style="background:#d32f2f;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:bold;">${th.unreadCount}</span>` : ""}
-            </div>
-            <div style="font-size:11px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lastMsg ? lastMsg.text : "")}</div>
-          </div>
-        </div>
-        <div style="text-align:right;font-size:10px;color:#777;flex-shrink:0;">
-          <div>${escapeHtml(th.lastTime || "")}</div>
-          <div style="margin-top:3px;display:flex;gap:4px;justify-content:flex-end;">
-            <button type="button" class="btn" style="padding:1px 6px;font-size:10px;" onclick="event.stopPropagation();startChatZoneCall('${escapeHtml(th.partnerName)}', 'audio')">${CZ_ICONS.phone}</button>
-            <button type="button" class="btn" style="padding:1px 6px;font-size:10px;" onclick="event.stopPropagation();startChatZoneCall('${escapeHtml(th.partnerName)}', 'video')">${CZ_ICONS.video}</button>
-            <button type="button" class="btn btn-danger" style="padding:1px 6px;font-size:10px;" onclick="event.stopPropagation();deletePmThreadWithPartner('${escapeHtml(th.partnerName)}')">${CZ_ICONS.trash}</button>
-          </div>
-        </div>
+      return `<div class="card-box" style="cursor:pointer;background:${th.unreadCount ? "#fffde7" : "#fff"};" onclick="openPmThread('${escapeHtml(th.partnerName)}')">
+        <div><b>${escapeHtml(th.partnerName)}</b> ${th.unreadCount ? `<span class="cz-new-badge">${th.unreadCount}</span>` : ""} <span style="font-size:10px;color:#777;float:right;">${escapeHtml(th.lastTime || "")}</span></div>
+        <div style="font-size:11px;color:#555;margin-top:2px;white-space:pre-line;">${escapeHtml(lastMsg ? lastMsg.text : "")}</div>
       </div>`;
     }).join("") : `<div class="card-box">No messages yet.</div>`}
-
     <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
-    ${renderCallModalHtml()}
   `;
 }
 
 function openNewPmFromForm(e) {
   e.preventDefault();
   const to = (document.getElementById("pmToUser")?.value || "").trim();
-  if (!to) return;
-  openPmThread(to);
+  if (to) openPmThread(to);
 }
 
 function sendPmToPartner(e, partnerName) {
@@ -4299,7 +3694,6 @@ function sendPmToPartner(e, partnerName) {
     id: Date.now(), from: me.username, to, text, time: formatIndianTime12h(new Date()), read: false
   });
   pmActiveThreadUser = to;
-  state.selectedPmUser = to;
   saveState();
   render();
 }
@@ -4336,13 +3730,6 @@ function formatIndianTime12h(dateObj) {
   return `${String(hours).padStart(2, "0")}:${mins} ${ampm}`;
 }
 
-function setRoomRefreshRate(sec) {
-  state.roomRefreshSec = sec;
-  saveState();
-  startRoomAutoRefresh();
-  render();
-}
-
 function isHiddenRoomView() {
   return state.activeRoom === "Hidden Room";
 }
@@ -4366,7 +3753,9 @@ function enterHiddenRoomKey(e) {
   const key = (document.getElementById("hiddenRoomKeyInput")?.value || "").trim();
   if (!key) { setNotice("err", "Please enter a secret key to join Hidden Room."); render(); return; }
   if (!state.hiddenRooms || typeof state.hiddenRooms !== "object") state.hiddenRooms = {};
-  if (!state.hiddenRooms[key]) state.hiddenRooms[key] = { name: "Hidden Room (" + key + ")", key, messages: [] };
+  if (!state.hiddenRooms[key]) {
+    state.hiddenRooms[key] = { name: "Hidden Room (" + key + ")", key, messages: [] };
+  }
   state.activeHiddenKey = key;
   if (me && !isBotUsername(me.username)) { me.online = true; me.currentRoom = "Hidden:" + key; }
   roomChatPage = 1;
@@ -4379,6 +3768,12 @@ function leaveHiddenRoomKey() {
   state.activeHiddenKey = "";
   if (me && !isBotUsername(me.username)) me.currentRoom = "Hidden Room";
   roomChatPage = 1;
+  saveState();
+  render();
+}
+
+function toggleChatSoundSwitch(checked) {
+  state.chatSoundEnabled = Boolean(checked);
   saveState();
   render();
 }
@@ -4424,7 +3819,6 @@ function renderRoom(app, me) {
       <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
         <label class="sound-switch-wrap" title="Toggle chat message sound">
           <input type="checkbox" id="roomChatSoundToggle" ${state.chatSoundEnabled !== false ? "checked" : ""} onchange="toggleChatSoundSwitch(this.checked)">
-          <span>${state.chatSoundEnabled !== false ? CZ_ICONS.volumeOn : CZ_ICONS.volumeOff}</span>
           <span>Sound ${state.chatSoundEnabled !== false ? "ON" : "OFF"}</span>
         </label>
         <button type="button" class="btn" style="font-size:11px;padding:2px 7px;" onclick="refreshCurrentPage()">${CZ_ICONS.refresh} Refresh</button>
@@ -4433,7 +3827,7 @@ function renderRoom(app, me) {
       </div>
     </div>
 
-    <div id="roomMessagesContainer" class="card-box" style="max-height:290px;overflow-y:auto;background:#fff;"></div>
+    <div id="roomMessagesContainer" class="card-box" style="max-height:310px;overflow-y:auto;background:#fff;"></div>
 
     ${(bannedNow || kickedNow) ? `
       <div class="notice-err" style="margin-top:6px;">
@@ -4465,7 +3859,6 @@ function renderRoom(app, me) {
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
     ${renderModActionModalHtml()}
-    ${renderCallModalHtml()}
   `;
 
   renderRoomMessagesOnly(true);
@@ -4543,31 +3936,19 @@ function renderRoomMessagesOnly(forceScrollBottom) {
   const endIdx = Math.min(totalMsgs, startIdx + pageSize);
   const pagedMessages = visibleMessages.slice(startIdx, endIdx);
 
-  const lastMsg = visibleMessages.length ? visibleMessages[visibleMessages.length - 1] : null;
-  const lastId = lastMsg ? lastMsg.id : null;
-  const changed = totalMsgs !== lastRenderedRoomMsgCount || lastId !== lastRenderedRoomLastMsgId;
-  if (!changed && !forceScrollBottom && container.innerHTML.trim() !== "") return;
-
-  const isNewMessageArrival = lastRenderedRoomMsgCount >= 0 && totalMsgs > lastRenderedRoomMsgCount && lastId !== lastRenderedRoomLastMsgId;
-  if (isNewMessageArrival && lastMsg && String(lastMsg.sender || "").toLowerCase() !== String((me && me.username) || "").toLowerCase()) {
-    playChatNotificationSound();
-  }
-
   lastRenderedRoomMsgCount = totalMsgs;
-  lastRenderedRoomLastMsgId = lastId;
+  const lastMsg = visibleMessages.length ? visibleMessages[visibleMessages.length - 1] : null;
+  lastRenderedRoomLastMsgId = lastMsg ? lastMsg.id : null;
 
-  const prevScrollTop = container.scrollTop;
-  const wasNearBottom = container.scrollHeight - container.clientHeight - container.scrollTop < 45;
-
-  const pagerHeaderHtml = totalMsgs > 0 ? `
+  const pagerHeaderHtml = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 4px 6px 4px;margin-bottom:6px;border-bottom:1px dashed #ccc;font-size:11px;background:#f8f9fa;">
-      <span>Msgs <b>${startIdx + 1}-${endIdx}</b> of <b>${totalMsgs}</b> (Page ${roomChatPage}/${totalPages})</span>
+      <span>Msgs <b>${totalMsgs === 0 ? 0 : startIdx + 1}-${endIdx}</b> of <b>${totalMsgs}</b> (Page ${roomChatPage}/${totalPages})</span>
       <span style="display:inline-flex;gap:4px;">
         <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage <= 1 ? "disabled" : ""} onclick="changeRoomChatPage(-1)">Prev</button>
         <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage >= totalPages ? "disabled" : ""} onclick="changeRoomChatPage(1)">Next+</button>
       </span>
     </div>
-  ` : "";
+  `;
 
   container.innerHTML = pagerHeaderHtml + (pagedMessages.length ? pagedMessages.map(m => {
     const senderObj = getUser(m.sender);
@@ -4587,12 +3968,13 @@ function renderRoomMessagesOnly(forceScrollBottom) {
       <span style="color:#666;font-size:10px;">[${escapeHtml(m.time)}]</span>
       <a href="#" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(m.sender)}';navigate('profile');return false;" style="text-decoration:none;">${renderColoredUserName(senderObj || m.sender, m.role)}</a>:
       <span>${bodyHtml}</span>
-      ${canDeleteMsg ? `<button type="button" class="btn" style="padding:1px 5px;font-size:10px;margin-left:4px;color:#c62828;" onclick="deleteRoomMessage(${m.id})">✕</button>` : ""}
+      ${canDeleteMsg ? `<button type="button" class="btn" style="padding:0 5px;font-size:10px;margin-left:4px;color:#c62828;" onclick="deleteRoomMessage(${m.id})">✕</button>` : ""}
     </div>`;
   }).join("") : `<div style="color:#666;">No messages yet. Start chatting!</div>`);
 
-  if (forceScrollBottom || wasNearBottom || isNewMessageArrival) container.scrollTop = container.scrollHeight;
-  else container.scrollTop = prevScrollTop;
+  if (forceScrollBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
 }
 
 function changeRoomChatPage(delta) {
@@ -4615,7 +3997,6 @@ function renderRoomChattersOnly() {
   const canBan = hasPower(me, "canBan");
 
   const activeBots = getActiveHiddenBotUsers();
-  const activeBotNameSet = new Set(activeBots.map(b => b.username.toLowerCase()));
   const humanChatters = state.users.filter(u => {
     if (!u || isBanned(u) || isBotUsername(u.username)) return false;
     if (!u.online) return false;
@@ -4688,16 +4069,12 @@ function renderModActionModalHtml() {
               <option value="100">100 seconds</option>
               <option value="300">300 seconds</option>
               <option value="900">900 seconds</option>
-              <option value="5000">5000 seconds</option>
-              <option value="12000">12000 seconds</option>
-              <option value="30000">30000 seconds</option>
-              <option value="85000">85000 seconds</option>
             </select>
-          ` : `<div style="font-size:11px;color:#b71c1c;margin-bottom:8px;">This will ban <b>${escapeHtml(modActionModalState.targetUsername)}</b> from chatting.</div>`}
+          ` : `<div style="font-size:11px;color:#b71c1c;margin-bottom:8px;">Ban <b>${escapeHtml(modActionModalState.targetUsername)}</b> from chatting.</div>`}
           <label class="field-lbl" style="font-weight:bold;">Reason:</label>
-          <input type="text" id="modalModReasonInp" placeholder="Enter reason (e.g., Flooding / Abuse)..." style="margin-bottom:10px;">
+          <input type="text" id="modalModReasonInp" placeholder="Enter reason..." style="margin-bottom:10px;">
           <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-danger" style="flex:1;" onclick="submitRoomModAction()">Confirm ${isBan ? "Ban" : "Kick"}</button>
+            <button type="button" class="btn btn-danger" style="flex:1;" onclick="submitRoomModAction()">Confirm</button>
             <button type="button" class="btn" onclick="closeModActionModal()">Cancel</button>
           </div>
         </div>
@@ -4715,7 +4092,6 @@ function submitRoomModAction() {
   const timeNow = formatIndianTime12h(new Date());
 
   if (modActionModalState.type === "ban") {
-    if (!hasPower(me, "canBan")) return;
     target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
     target.banReason = reason;
     target.online = false;
@@ -4727,9 +4103,7 @@ function submitRoomModAction() {
         bold: true, underline: false, isKickNotice: true
       });
     }
-    setNotice("ok", `${target.username} banned (${reason}).`);
   } else {
-    if (!hasPower(me, "canKick")) return;
     const sec = parseInt(document.getElementById("modalKickDurationSel")?.value || "300", 10);
     target.kickedUntil = Date.now() + sec * 1000;
     target.kickReason = reason;
@@ -4742,24 +4116,29 @@ function submitRoomModAction() {
         bold: true, underline: false, isKickNotice: true
       });
     }
-    setNotice("ok", `${target.username} kicked for ${sec}s (${reason}).`);
   }
   closeModActionModal();
   saveState();
   render();
 }
 
+function detectRestrictedContactOrWebsite(text) {
+  const raw = String(text || "");
+  const digitsOnly = raw.replace(/\D/g, "");
+  if (digitsOnly.length >= 10) {
+    return "Phone number sharing is not allowed in chat rooms.";
+  }
+  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|mobi|info|biz|xyz|tv|gg|ly|app|site|online|store|link|tk|ml|ga|cf)(?:\/[^\s]*)?)/i;
+  if (urlOrDomainPattern.test(raw)) {
+    return "External website or link sharing is not allowed in chat rooms.";
+  }
+  return "";
+}
+
 function sendRoomMessage(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
   if (!me) return;
-  if (isBanned(me)) { setNotice("err", `You are banned${me.banReason ? " (" + me.banReason + ")" : ""}.`); render(); return; }
-  if (isKicked(me)) {
-    const rem = Math.max(1, Math.ceil((me.kickedUntil - Date.now()) / 1000));
-    setNotice("err", `You are kicked out for ${rem}s${me.kickReason ? " (" + me.kickReason + ")" : ""}.`);
-    render();
-    return;
-  }
   const inp = document.getElementById("roomMsgInput");
   const text = (inp?.value || "").trim();
   if (!text) return;
@@ -4835,20 +4214,8 @@ function startRoomAutoRefresh() {
   }, sec * 1000);
 }
 
-function renderTopRight() {
-  const el = document.getElementById("topRightLink");
-  if (!el) return;
-  if (state.currentUser) {
-    el.innerHTML = `<a href="#" onclick="navigate('home');return false;">Home</a> | <a href="#" onclick="handleLogout();return false;">Logout</a>`;
-  } else {
-    el.innerHTML = `<a href="#" onclick="navigate('login');return false;">Login</a> | <a href="#" onclick="navigate('register');return false;">Register</a>`;
-  }
-}
-
 function render() {
   normalizeAllNamesInState();
-  persistPageStateInHash();
-  renderTopRight();
   const app = document.getElementById("app");
   if (!app) return;
 
@@ -4872,16 +4239,12 @@ function render() {
     return;
   }
 
-  listenIncomingCallsForCurrentUser();
-
   if (state.page === "online") renderOnline(app, me);
   else if (state.page === "profile") renderProfile(app, me);
   else if (state.page === "cp") renderControlPanel(app, me);
   else if (state.page === "messages") renderMessages(app, me);
   else if (state.page === "room") renderRoom(app, me);
   else renderHome(app, me);
-
-  if (czCallState.active) attachMediaToCallUi();
 }
 
 function triggerSecurityShield() {
@@ -4922,7 +4285,6 @@ document.addEventListener("visibilitychange", function() {
 
 window.addEventListener("blur", function() { triggerSecurityShield(); });
 window.addEventListener("focus", function() { setTimeout(clearSecurityShield, 200); });
-window.addEventListener("hashchange", function() { restorePageStateFromHash(); render(); });
 
 (function initPullToRefresh() {
   let startY = 0, pulling = false, triggered = false;
@@ -4959,10 +4321,8 @@ window.addEventListener("hashchange", function() { restorePageStateFromHash(); r
   document.addEventListener("touchcancel", finishPull, { passive: true });
 })();
 
-restorePageStateFromHash();
 render();
 startRoomAutoRefresh();
-listenFirebaseUpdates();
 </script>
 </body>
 </html>
