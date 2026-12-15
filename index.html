@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,9 +55,9 @@
   }
 
   .cz-ico-md {
-    width: 15px;
-    height: 15px;
-    vertical-align: -2.5px;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
   }
 
   .cz-ico-lg {
@@ -111,17 +111,17 @@
     }
   }
 
-  /* Straight rectangular green header bar across Login, Home, and all pages */
+  /* Slimmer straight rectangular green header bar across Login, Home, and all pages */
   .top-bar,
   .cz-header-rect {
     width: 100%;
-    min-height: 44px;
+    min-height: 35px;
     background: #438a3e;
     color: #ffffff;
-    padding: 10px 14px;
+    padding: 6px 12px;
     margin: 0;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 13px;
     border-radius: 0px !important;
     -webkit-border-radius: 0px !important;
     -moz-border-radius: 0px !important;
@@ -186,6 +186,7 @@
   input[type="tel"],
   input[type="number"],
   input[type="file"],
+  input[type="search"],
   select,
   textarea {
     width: 100%;
@@ -680,6 +681,17 @@
     margin-right: 4px;
   }
 
+  .avatar-md {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    border: 1px solid #888888;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   .avatar-lg {
     width: 48px;
     height: 48px;
@@ -828,13 +840,53 @@
     max-height: 82vh;
     overflow-y: auto;
   }
+
+  .cz-inbox-toolbar {
+    background: #f4f6f8;
+    border: 1px solid #cfd8dc;
+    border-radius: 4px;
+    padding: 7px 8px;
+    margin-bottom: 8px;
+  }
+
+  .cz-inbox-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .cz-inbox-item-card {
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+    padding: 7px 8px;
+    margin-bottom: 6px;
+    background: #ffffff;
+  }
+
+  .cz-inbox-item-card.unread {
+    background: #fffde7;
+    border-color: #fbc02d;
+  }
+
+  .cz-inbox-sender-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .cz-inbox-sender-link:hover {
+    text-decoration: underline;
+  }
 </style>
 </head>
 <body>
 <div class="wap-wrap">
   <div id="czPullRefreshBanner"><span id="czPullRefreshBannerInner"></span></div>
   <header class="top-bar cz-header-rect" role="banner">
-    <span onclick="goHomeOrLogin()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+    <span onclick="goHomeOrLogin()" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
       <svg class="cz-ico cz-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>ChatZone</span>
     </span>
@@ -1110,21 +1162,6 @@ function toggleTamilFmPlayback() {
   } else {
     startTamilFmPlayback();
   }
-}
-
-function openTamilFmDirectStream() {
-  try {
-    const win = window.open(TAMIL_FM_STREAM_URL, "_blank", "noopener,noreferrer");
-    if (!win) {
-      const a = document.createElement("a");
-      a.href = TAMIL_FM_STREAM_URL;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-  } catch (e) {}
 }
 
 function renderRoomTamilFmPlayerHtml() {
@@ -1471,6 +1508,9 @@ let ownerSubMenu = "app_upload";
 let powerSelectedRole = "Staff";
 let colorSelectedUser = "";
 let pmActiveThreadUser = "";
+let pmSearchQuery = "";
+let pmSelectedIds = new Set();
+let pmNewComposerOpen = false;
 let editProfileModalOpenFor = "";
 let forceOwnerMaintLoginForm = false;
 let roomChatPage = 1;
@@ -1481,6 +1521,34 @@ let roomTimer = null;
 let currentTeamCat = "";
 let currentTeamPage = 1;
 let selectedTeamMemberSet = new Set();
+
+function appendIncomingMessage(senderName, recipientName, text, options) {
+  const opts = options || {};
+  const cleanSender = formatFirstCap(senderName) || "Guest";
+  const cleanTo = formatFirstCap(recipientName) || "ChatZone";
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return null;
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+  const item = {
+    id: Date.now() + Math.floor(Math.random() * 100000),
+    from: cleanSender,
+    to: cleanTo,
+    text: cleanText,
+    time: opts.time || formatIndianTime12h(new Date()),
+    read: false,
+    category: opts.category || "pm"
+  };
+  state.privateMessages.push(item);
+  return item;
+}
+
+function getUnreadMessagesCountForUser(username) {
+  const myLow = String(username || "").trim().toLowerCase();
+  if (!myLow) return 0;
+  return (state.privateMessages || []).filter(
+    m => m && String(m.to || "").trim().toLowerCase() === myLow && !m.read
+  ).length;
+}
 
 function formatFileSize(bytes) {
   const b = Number(bytes || 0);
@@ -1880,21 +1948,13 @@ function ownerBroadcastMessageToAll(e) {
   if (!me || me.role !== "Owner") return;
   const txt = (document.getElementById("ownerBroadcastText")?.value || "").trim();
   if (!txt) return;
-  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
   const timeNow = formatIndianTime12h(new Date());
   let sentCount = 0;
   state.users.forEach(u => {
     if (!u || !u.username) return;
     if (u.username.toLowerCase() === me.username.toLowerCase()) return;
     if (isBotUsername(u.username)) return;
-    state.privateMessages.push({
-      id: Date.now() + Math.floor(Math.random() * 100000),
-      from: me.username,
-      to: u.username,
-      text: txt,
-      time: timeNow,
-      read: false
-    });
+    appendIncomingMessage(me.username, u.username, txt, { time: timeNow, category: "broadcast" });
     sentCount++;
   });
   setNotice("ok", `Broadcast message sent to all ${sentCount} member(s) via Message!`);
@@ -2179,7 +2239,6 @@ function handleLogin(e) {
   state.currentUser = u.username;
   state.page = "home";
   normalizeAllNamesInState();
-  ensureWelcomeMessageFromChatZone(u.username, u.realName || u.username);
   saveState();
   render();
 }
@@ -2266,32 +2325,12 @@ function handleRegister(e) {
     role: "Member", verified: true, online: true, bannedUntil: 0, kickedUntil: 0, ip,
     regDate: todayStr, lastSeen: "Online Now", chatPosts: 0
   });
-  ensureWelcomeMessageFromChatZone(username, username);
   state.captcha = String(Math.floor(10000 + Math.random() * 90000));
   state.currentUser = username;
   state.page = "home";
   setNotice("ok", "Registration successful!");
   saveState();
   render();
-}
-
-function ensureWelcomeMessageFromChatZone(targetUsername, displayName) {
-  const cleanTarget = formatFirstCap(targetUsername);
-  if (!cleanTarget || cleanTarget.toLowerCase() === "chatzone") return;
-  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
-  const alreadyWelcomed = state.privateMessages.some(
-    pm => pm && pm.from && pm.from.toLowerCase() === "chatzone" && pm.to && pm.to.toLowerCase() === cleanTarget.toLowerCase()
-  );
-  if (!alreadyWelcomed) {
-    state.privateMessages.push({
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      from: "ChatZone",
-      to: cleanTarget,
-      text: `Hi welcome ${formatFirstCap(displayName || cleanTarget)}! Welcome to ChatZone family.`,
-      time: formatIndianTime12h(new Date()),
-      read: false
-    });
-  }
 }
 
 function ensureRoomWelcomeMessageFromChatZone(roomObj, visitorUser) {
@@ -2374,7 +2413,6 @@ function handleForgot(e) {
     `Mobile Number : ${mobileVal}\n` +
     `Message : ${messageVal}`;
 
-  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
   if (!Array.isArray(state.forgotRequests)) state.forgotRequests = [];
 
   const reqRecord = {
@@ -2389,13 +2427,9 @@ function handleForgot(e) {
   };
   state.forgotRequests.push(reqRecord);
 
-  state.privateMessages.push({
-    id: reqRecord.id,
-    from: formatFirstCap(nameVal) || "Guest",
-    to: "ChatZone",
-    text: formattedMessage,
+  appendIncomingMessage(nameVal, "ChatZone", formattedMessage, {
     time: timeNow,
-    read: false
+    category: "forgot_password"
   });
 
   if (typeof window.czSyncForgotRequestToCloud === "function") {
@@ -2468,7 +2502,7 @@ function toggleMyFriendsPanel() {
 
 function renderHome(app, me) {
   const onlineUsers = getVisibleOnlineUsers();
-  const unreadCount = state.privateMessages.filter(m => m.to === me.username && !m.read).length;
+  const unreadCount = getUnreadMessagesCountForUser(me.username);
   const hasCp = hasPower(me, "canAccessCp");
   const latestUpdate = state.updates[state.updates.length - 1];
   const uploadedApp = getPlayStoreAppRecord();
@@ -2492,7 +2526,7 @@ function renderHome(app, me) {
     </div>
     <div id="myFriendsPanelBox" style="display:none;margin:6px 0;padding:8px;background:#f1f8e9;border:1px solid #c8e6c9;border-radius:4px;"></div>
     <div class="nav-row">
-      <a href="#" onclick="pmActiveThreadUser='';state.selectedPmUser='ChatZone';navigate('messages');return false;">
+      <a href="#" onclick="pmActiveThreadUser='';pmNewComposerOpen=false;pmSelectedIds.clear();state.selectedPmUser='ChatZone';navigate('messages');return false;">
         ${CZ_ICONS.mail} <span>Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)</span>
       </a>
     </div>
@@ -2826,7 +2860,16 @@ function openSendPmToUser(targetUsername) {
   const cleanName = target ? target.username : formatFirstCap(targetUsername);
   state.selectedPmUser = cleanName;
   pmActiveThreadUser = cleanName;
+  pmNewComposerOpen = false;
   state.page = "messages";
+  render();
+}
+
+function openSenderProfileFromInbox(senderName) {
+  const clean = formatFirstCap(senderName) || "ChatZone";
+  state.selectedProfile = clean;
+  state.profileReturnPage = "messages";
+  state.page = "profile";
   render();
 }
 
@@ -2849,15 +2892,11 @@ function submitProfileReportToChatZone(targetUsername) {
   const note = (document.getElementById("reportNoteInp")?.value || "").trim();
   const reportText = `Profile Report: ${me.username} reported ${target.username} (${target.role}) — Reason: ${reason}${note ? " | Details: " + note : ""}`;
 
-  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
-  state.privateMessages.push({
-    id: Date.now(),
-    from: me.username,
-    to: "ChatZone",
-    text: reportText,
+  appendIncomingMessage(me.username, "ChatZone", reportText, {
     time: formatIndianTime12h(new Date()),
-    read: false
+    category: "profile_report"
   });
+
   setNotice("ok", `Report for ${target.username} sent directly to ChatZone message!`);
   saveState();
   render();
@@ -2886,6 +2925,7 @@ function renderProfile(app, me) {
   const regDateText = target.regDate || "01-01-2024";
   const lastSeenText = (target.online || isBotUsername(target.username)) ? "Online Now" : (target.lastSeen || "Recently");
   const ipText = target.ip || getClientIp();
+  const backTargetPage = state.profileReturnPage === "messages" ? "messages" : "home";
 
   app.innerHTML = `
     ${renderNoticeHtml()}
@@ -2904,11 +2944,11 @@ function renderProfile(app, me) {
         ` : ""}
       </div>
       <div style="line-height:1.7;">
-        <div><b>User Name :</b> ${renderColoredUserName(target)}</div>
-        <div style="margin:4px 0;padding:4px 7px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:4px;color:#1b5e20;font-weight:bold;font-size:11px;display:inline-flex;align-items:center;gap:5px;">
+        <div style="margin:2px 0 5px 0;padding:4px 7px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:4px;color:#1b5e20;font-weight:bold;font-size:11px;display:inline-flex;align-items:center;gap:5px;">
           ${getGreenStarburstBadgeSvg(12)}
           <span>This profile has Chatzone verified!</span>
         </div>
+        <div><b>User Name :</b> ${renderColoredUserName(target)}</div>
         <div><b>Age :</b> ${escapeHtml(calculateAgeFromDob(target.dob))}</div>
         <div><b>Gender :</b> ${escapeHtml(target.gender)}</div>
         <div><b>Role :</b> ${escapeHtml(target.role)}</div>
@@ -2956,8 +2996,8 @@ function renderProfile(app, me) {
     ` : ""}
 
     <div class="cz-bottom-nav-row">
-      <button type="button" class="btn" onclick="navigate('home')">Back</button>
-      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
+      <button type="button" class="btn" onclick="state.profileReturnPage='';navigate('${backTargetPage}')">Back</button>
+      <button type="button" class="btn btn-primary" onclick="state.profileReturnPage='';navigate('home')">Home</button>
     </div>
   `;
 }
@@ -3546,7 +3586,19 @@ function ownerDeleteSite() {
 function openPmThread(partnerName) {
   const clean = formatFirstCap(partnerName);
   if (!clean) return;
+  const me = getUser(state.currentUser);
+  if (me) {
+    const myLow = me.username.toLowerCase();
+    const pLow = clean.toLowerCase();
+    (state.privateMessages || []).forEach(m => {
+      if (m && String(m.to || "").toLowerCase() === myLow && String(m.from || "").toLowerCase() === pLow) {
+        m.read = true;
+      }
+    });
+    saveState();
+  }
   pmActiveThreadUser = clean;
+  pmNewComposerOpen = false;
   state.selectedPmUser = clean;
   state.page = "messages";
   render();
@@ -3554,6 +3606,7 @@ function openPmThread(partnerName) {
 
 function backToPmInboxList() {
   pmActiveThreadUser = "";
+  pmNewComposerOpen = false;
   state.selectedPmUser = "";
   render();
 }
@@ -3563,9 +3616,85 @@ function insertPmEmoji(em) {
   if (inp) { inp.value += em; inp.focus(); }
 }
 
+function togglePmMessageSelection(msgId, checked) {
+  const key = String(msgId);
+  if (checked) pmSelectedIds.add(key);
+  else pmSelectedIds.delete(key);
+  render();
+}
+
+function toggleSelectAllPmMessages(visibleMsgIds) {
+  const ids = Array.isArray(visibleMsgIds) ? visibleMsgIds.map(String) : [];
+  if (!ids.length) return;
+  const allSelected = ids.every(id => pmSelectedIds.has(id));
+  if (allSelected) {
+    ids.forEach(id => pmSelectedIds.delete(id));
+  } else {
+    ids.forEach(id => pmSelectedIds.add(id));
+  }
+  render();
+}
+
+function markSelectedPmRead(isReadVal) {
+  if (!pmSelectedIds.size) {
+    setNotice("err", "Please select at least one message first.");
+    render();
+    return;
+  }
+  let changed = 0;
+  (state.privateMessages || []).forEach(m => {
+    if (m && pmSelectedIds.has(String(m.id))) {
+      m.read = Boolean(isReadVal);
+      changed++;
+    }
+  });
+  pmSelectedIds.clear();
+  setNotice("ok", `Marked ${changed} message(s) as ${isReadVal ? "Read" : "Unread"}.`);
+  saveState();
+  render();
+}
+
+function deleteSelectedPmMessages() {
+  if (!pmSelectedIds.size) {
+    setNotice("err", "Please select at least one message to delete.");
+    render();
+    return;
+  }
+  const beforeLen = (state.privateMessages || []).length;
+  state.privateMessages = (state.privateMessages || []).filter(m => !m || !pmSelectedIds.has(String(m.id)));
+  const deletedCount = Math.max(0, beforeLen - state.privateMessages.length);
+  pmSelectedIds.clear();
+  setNotice("ok", `Deleted ${deletedCount} selected message(s).`);
+  saveState();
+  render();
+}
+
+function toggleNewPmComposer() {
+  pmNewComposerOpen = !pmNewComposerOpen;
+  render();
+}
+
+function createNewPmFromComposer(e) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  if (!me) return;
+  const toUser = formatFirstCap((document.getElementById("newPmRecipientSel")?.value || "").trim());
+  const msgText = (document.getElementById("newPmTextInp")?.value || "").trim();
+  if (!toUser || !msgText) return;
+  appendIncomingMessage(me.username, toUser, msgText, {
+    time: formatIndianTime12h(new Date()),
+    category: "pm"
+  });
+  pmNewComposerOpen = false;
+  setNotice("ok", `Message sent to ${toUser}!`);
+  saveState();
+  render();
+}
+
 function deleteSinglePmMessage(pmId) {
   const idx = (state.privateMessages || []).findIndex(m => m && String(m.id) === String(pmId));
   if (idx >= 0) {
+    pmSelectedIds.delete(String(pmId));
     state.privateMessages.splice(idx, 1);
     saveState();
     render();
@@ -3589,28 +3718,18 @@ function deletePmThreadWithPartner(partnerName) {
 
 function renderMessages(app, me) {
   const myLow = me.username.toLowerCase();
-  const threadMap = new Map();
-  state.privateMessages.forEach(m => {
-    const fLow = String(m.from || "").toLowerCase();
-    const tLow = String(m.to || "").toLowerCase();
-    if (fLow !== myLow && tLow !== myLow) return;
-    const partnerRaw = fLow === myLow ? m.to : m.from;
-    const partnerObj = getUser(partnerRaw);
-    const partnerName = partnerObj ? partnerObj.username : formatFirstCap(partnerRaw);
-    const key = partnerName.toLowerCase();
-    const existing = threadMap.get(key) || { partnerName, messages: [], unreadCount: 0, lastId: 0, lastTime: "" };
-    existing.messages.push(m);
-    if (tLow === myLow && !m.read) existing.unreadCount++;
-    if ((m.id || 0) >= existing.lastId) { existing.lastId = m.id || 0; existing.lastTime = m.time || ""; }
-    threadMap.set(key, existing);
-  });
 
   if (pmActiveThreadUser) {
     const activePartnerObj = getUser(pmActiveThreadUser);
     const activePartnerName = activePartnerObj ? activePartnerObj.username : formatFirstCap(pmActiveThreadUser);
-    const activeKey = activePartnerName.toLowerCase();
-    const threadObj = threadMap.get(activeKey) || { partnerName: activePartnerName, messages: [] };
-    threadObj.messages.forEach(m => {
+    const pLow = activePartnerName.toLowerCase();
+    const threadMessages = (state.privateMessages || []).filter(m => {
+      if (!m) return false;
+      const fLow = String(m.from || "").toLowerCase();
+      const tLow = String(m.to || "").toLowerCase();
+      return (fLow === myLow && tLow === pLow) || (fLow === pLow && tLow === myLow);
+    });
+    threadMessages.forEach(m => {
       if (String(m.to || "").toLowerCase() === myLow) m.read = true;
     });
     saveState();
@@ -3620,18 +3739,25 @@ function renderMessages(app, me) {
     app.innerHTML = `
       ${renderNoticeHtml()}
       <div class="section-green" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <span>${CZ_ICONS.mail} ${renderColoredUserName(activePartnerObj || activePartnerName)}</span>
+        <span class="cz-inbox-sender-link" onclick="openSenderProfileFromInbox('${escapeHtml(activePartnerName)}')">
+          <img src="${escapeHtml(getUserAvatarSrc(activePartnerObj || activePartnerName))}" alt="" class="avatar-md">
+          <span>${renderColoredUserName(activePartnerObj || activePartnerName)}</span>
+        </span>
         <button type="button" class="btn btn-danger" style="font-size:10px;padding:3px 7px;" onclick="deletePmThreadWithPartner('${escapeHtml(activePartnerName)}')">Delete Chat</button>
       </div>
       <div class="card-box" style="max-height:260px;overflow-y:auto;background:#fff;">
-        ${threadObj.messages.length ? threadObj.messages.map(m => {
+        ${threadMessages.length ? threadMessages.map(m => {
           const isMine = String(m.from || "").toLowerCase() === myLow;
+          const senderObj = getUser(m.from);
           return `<div style="margin-bottom:7px;padding:6px 8px;border-radius:5px;background:${isMine ? "#e8f5e9" : "#f1f3f5"};">
-            <div style="font-size:10px;color:#555;display:flex;justify-content:space-between;">
-              <b>${escapeHtml(m.from)}</b>
+            <div style="font-size:10px;color:#555;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="cz-inbox-sender-link" onclick="openSenderProfileFromInbox('${escapeHtml(m.from)}')">
+                <img src="${escapeHtml(getUserAvatarSrc(senderObj || m.from))}" alt="" class="avatar-sm" style="margin-right:0;">
+                <b>${escapeHtml(m.from)}</b>
+              </span>
               <span>${escapeHtml(m.time || "")} <button type="button" class="btn" style="padding:0 4px;font-size:10px;" onclick="deleteSinglePmMessage('${escapeHtml(String(m.id))}')">✕</button></span>
             </div>
-            <div style="margin-top:2px;white-space:pre-line;">${escapeHtml(m.text)}</div>
+            <div style="margin-top:3px;white-space:pre-line;">${escapeHtml(m.text)}</div>
           </div>`;
         }).join("") : `<div style="color:#666;">No messages yet.</div>`}
       </div>
@@ -3650,38 +3776,97 @@ function renderMessages(app, me) {
     return;
   }
 
-  const allThreads = Array.from(threadMap.values()).sort((a, b) => (b.lastId || 0) - (a.lastId || 0));
+  const qLow = String(pmSearchQuery || "").trim().toLowerCase();
+  const incomingMessages = (state.privateMessages || [])
+    .filter(m => m && String(m.to || "").trim().toLowerCase() === myLow)
+    .filter(m => {
+      if (!qLow) return true;
+      const fromText = String(m.from || "").toLowerCase();
+      const bodyText = String(m.text || "").toLowerCase();
+      return fromText.includes(qLow) || bodyText.includes(qLow);
+    })
+    .slice()
+    .reverse();
+
+  const visibleIds = incomingMessages.map(m => String(m.id));
+  const selectedVisibleCount = visibleIds.filter(id => pmSelectedIds.has(id)).length;
+  const unreadTotal = getUnreadMessagesCountForUser(me.username);
   const allUsersForPm = state.users.filter(u => String(u.username || "").toLowerCase() !== myLow);
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green">${CZ_ICONS.mail} <span>Messages</span></div>
-    <div class="card-box" style="background:#f8f9fa;">
-      <form onsubmit="openNewPmFromForm(event)" style="display:flex;gap:5px;">
-        <select id="pmToUser" style="flex:1;">
-          ${allUsersForPm.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`).join("")}
-        </select>
-        <button type="submit" class="btn btn-primary">Chat</button>
-      </form>
+    <div class="section-green" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+      <span>${CZ_ICONS.mail} <span>Messages (${incomingMessages.length}) · Unread: <b style="color:#d32f2f;">${unreadTotal}</b></span></span>
+      <button type="button" class="btn btn-primary" style="font-size:11px;padding:3px 8px;" onclick="toggleNewPmComposer()">
+        ${pmNewComposerOpen ? "Close New" : "+ New Message"}
+      </button>
     </div>
-    ${allThreads.length ? allThreads.map(th => {
-      const lastMsg = th.messages[th.messages.length - 1];
-      return `<div class="card-box" style="cursor:pointer;background:${th.unreadCount ? "#fffde7" : "#fff"};" onclick="openPmThread('${escapeHtml(th.partnerName)}')">
-        <div><b>${escapeHtml(th.partnerName)}</b> ${th.unreadCount ? `<span class="cz-new-badge">${th.unreadCount}</span>` : ""} <span style="font-size:10px;color:#777;float:right;">${escapeHtml(th.lastTime || "")}</span></div>
-        <div style="font-size:11px;color:#555;margin-top:2px;white-space:pre-line;">${escapeHtml(lastMsg ? lastMsg.text : "")}</div>
+
+    ${pmNewComposerOpen ? `
+      <div class="card-box" style="background:#f1f8e9;border-color:#a5d6a7;">
+        <div style="font-weight:bold;color:#1b5e20;margin-bottom:6px;">Create New Message</div>
+        <form onsubmit="createNewPmFromComposer(event)">
+          <label class="field-lbl">To User:</label>
+          <select id="newPmRecipientSel" style="margin-bottom:6px;">
+            ${allUsersForPm.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)} (${escapeHtml(u.role)})</option>`).join("")}
+          </select>
+          <label class="field-lbl">Message:</label>
+          <textarea id="newPmTextInp" rows="2" placeholder="Write your message..." required style="margin-bottom:6px;resize:vertical;"></textarea>
+          <div style="display:flex;gap:6px;">
+            <button type="submit" class="btn btn-primary">Send Message</button>
+            <button type="button" class="btn" onclick="toggleNewPmComposer()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    ` : ""}
+
+    <div class="cz-inbox-toolbar">
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input type="search" id="pmInboxSearchInput" value="${escapeHtml(pmSearchQuery)}" placeholder="Search sender or message..." oninput="pmSearchQuery=this.value;render()" style="flex:1;">
+        ${pmSearchQuery ? `<button type="button" class="btn" style="font-size:11px;" onclick="pmSearchQuery='';render()">Clear</button>` : ""}
+      </div>
+      <div class="cz-inbox-actions-row">
+        <button type="button" class="btn" style="font-size:11px;" onclick="toggleSelectAllPmMessages(${JSON.stringify(visibleIds).replace(/"/g, "&quot;")})">
+          Select All (${selectedVisibleCount}/${visibleIds.length})
+        </button>
+        <button type="button" class="btn btn-primary" style="font-size:11px;" onclick="markSelectedPmRead(true)">Read</button>
+        <button type="button" class="btn" style="font-size:11px;font-weight:bold;" onclick="markSelectedPmRead(false)">Unread</button>
+        <button type="button" class="btn btn-danger" style="font-size:11px;" onclick="deleteSelectedPmMessages()">
+          ${CZ_ICONS.trash} <span>Delete (${selectedVisibleCount})</span>
+        </button>
+      </div>
+    </div>
+
+    ${incomingMessages.length ? incomingMessages.map(m => {
+      const senderClean = formatFirstCap(m.from) || "Guest";
+      const senderObj = getUser(senderClean);
+      const isChecked = pmSelectedIds.has(String(m.id));
+      const isUnread = !m.read;
+      return `<div class="cz-inbox-item-card ${isUnread ? "unread" : ""}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePmMessageSelection('${escapeHtml(String(m.id))}', this.checked)" style="width:auto;margin:0;cursor:pointer;">
+            <span class="cz-inbox-sender-link" onclick="openSenderProfileFromInbox('${escapeHtml(senderClean)}')">
+              <img src="${escapeHtml(getUserAvatarSrc(senderObj || senderClean))}" alt="${escapeHtml(senderClean)}" class="avatar-md">
+              <span>${renderColoredUserName(senderObj || senderClean, "Member")}</span>
+            </span>
+            ${isUnread ? `<span class="cz-new-badge">UNREAD</span>` : `<span style="font-size:10px;color:#2e7d32;font-weight:bold;">READ</span>`}
+          </div>
+          <span style="font-size:10px;color:#666;white-space:nowrap;">${escapeHtml(m.time || "")}</span>
+        </div>
+        <div style="margin-top:5px;padding-left:22px;font-size:12px;color:#222;white-space:pre-line;cursor:pointer;" onclick="openPmThread('${escapeHtml(senderClean)}')">${escapeHtml(m.text)}</div>
+        <div style="margin-top:6px;padding-left:22px;display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="openSenderProfileFromInbox('${escapeHtml(senderClean)}')">View Profile</button>
+          <button type="button" class="btn btn-primary" style="font-size:10px;padding:2px 7px;" onclick="openPmThread('${escapeHtml(senderClean)}')">Open / Reply</button>
+        </div>
       </div>`;
-    }).join("") : `<div class="card-box">No messages yet.</div>`}
+    }).join("") : `<div class="card-box" style="color:#666;">No messages found.</div>`}
+
     <div class="cz-bottom-nav-row">
       <button type="button" class="btn" onclick="navigate('home')">Back</button>
       <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
     </div>
   `;
-}
-
-function openNewPmFromForm(e) {
-  e.preventDefault();
-  const to = (document.getElementById("pmToUser")?.value || "").trim();
-  if (to) openPmThread(to);
 }
 
 function sendPmToPartner(e, partnerName) {
@@ -3690,8 +3875,9 @@ function sendPmToPartner(e, partnerName) {
   const to = formatFirstCap(partnerName);
   const text = (document.getElementById("pmThreadInput")?.value || "").trim();
   if (!me || !to || !text) return;
-  state.privateMessages.push({
-    id: Date.now(), from: me.username, to, text, time: formatIndianTime12h(new Date()), read: false
+  appendIncomingMessage(me.username, to, text, {
+    time: formatIndianTime12h(new Date()),
+    category: "pm"
   });
   pmActiveThreadUser = to;
   saveState();
