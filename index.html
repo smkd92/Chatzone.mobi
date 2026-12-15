@@ -25,21 +25,6 @@
     font-family: Tahoma, Arial, sans-serif;
     font-size: 12px;
     color: #111111;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-
-  @media print {
-    body * {
-      display: none !important;
-    }
-    body::after {
-      content: "Screenshots / Printing / Saving is disabled on ChatZone.";
-      display: block;
-      font-size: 16px;
-      padding: 24px;
-    }
   }
 
   .cz-ico {
@@ -361,25 +346,6 @@
     font-weight: bold;
   }
 
-  .cz-shield-overlay {
-    position: fixed;
-    inset: 0;
-    background: #111315;
-    color: #ffffff;
-    z-index: 2147483647;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-    font-family: Tahoma, Arial, sans-serif;
-  }
-
-  .cz-shield-overlay.active {
-    display: flex;
-  }
-
   .nav-row {
     padding: 6px 3px;
     border-bottom: 1px solid #eceff1;
@@ -584,8 +550,33 @@
   .msg-item {
     border-bottom: 1px solid #eeeeee;
     padding: 5px 2px;
-    line-height: 1.4;
+    line-height: 1.45;
     font-size: 12px;
+    word-break: break-word;
+  }
+
+  .cz-msg-del-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 6px;
+    padding: 0 5px;
+    height: 16px;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+    color: #b71c1c;
+    background: #ffebee;
+    border: 1px solid #e57373;
+    border-radius: 3px;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  .cz-msg-del-x:hover {
+    background: #d32f2f;
+    color: #ffffff;
+    border-color: #b71c1c;
   }
 
   .cz-kick-notice-box {
@@ -612,36 +603,6 @@
 
   .cz-mention-other {
     font-weight: bold;
-  }
-
-  .cz-room-quick-mod-row {
-    margin-top: 4px;
-    padding-left: 22px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-  }
-
-  .cz-room-quick-btn {
-    padding: 1px 6px;
-    font-size: 10px;
-    border-radius: 3px;
-    border: 1px solid #b0bec5;
-    background: #f8f9fa;
-    color: #212529;
-    cursor: pointer;
-    font-weight: bold;
-  }
-
-  .cz-room-quick-btn:hover {
-    background: #e9ecef;
-  }
-
-  .cz-room-quick-btn.danger {
-    border-color: #e57373;
-    background: #ffebee;
-    color: #b71c1c;
   }
 
   /* Bottom logout bar WITHOUT any "(New)" badge */
@@ -787,12 +748,29 @@
     padding: 5px 10px;
   }
 
+  /* Two-column layout for Profile Buttons: Left = 5 Red Buttons, Right (Opposite) = Kick & Ban */
+  .cz-profile-actions-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
   .cz-profile-red-stack {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-top: 8px;
     width: 140px;
+  }
+
+  .cz-profile-mod-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 130px;
+    margin-left: auto;
   }
 
   .cz-profile-red-btn {
@@ -820,6 +798,48 @@
   .cz-profile-red-btn:active {
     background: #8e0000;
     transform: translateY(1px);
+  }
+
+  .cz-profile-kick-btn {
+    width: 130px;
+    height: 26px;
+    padding: 0 8px;
+    background: #ef6c00;
+    color: #ffffff;
+    border: 1px solid #bf360c;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .cz-profile-kick-btn:hover {
+    background: #e65100;
+  }
+
+  .cz-profile-ban-btn {
+    width: 130px;
+    height: 26px;
+    padding: 0 8px;
+    background: #b71c1c;
+    color: #ffffff;
+    border: 1px solid #7f0000;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .cz-profile-ban-btn:hover {
+    background: #8e0000;
   }
 
   .cz-edit-profile-modal-backdrop {
@@ -913,15 +933,6 @@
   <div class="footer-bar">
     <b>Powered by <span class="cz-chat-red">Chat</span><span class="cz-zone-green">Zone</span></b>
   </div>
-  <div id="czSecurityShield" class="cz-shield-overlay" onclick="clearSecurityShield()">
-    <div style="margin-bottom:10px;">
-      <svg class="cz-ico cz-ico-lg" viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    </div>
-    <div style="font-size:15px;font-weight:bold;margin-bottom:6px;">ChatZone Security Active</div>
-    <div style="font-size:12px;color:#cfd8dc;max-width:320px;line-height:1.5;">
-      Source code inspection, copying, and screenshot capture are restricted on ChatZone.
-    </div>
-  </div>
 </div>
 
 <script type="module">
@@ -1002,8 +1013,43 @@ function getDefaultAvatarDataUrl() {
 }
 
 /* =========================================================================
+   Web Audio API Chat Message Notification Sound (Plays on Send / New Message)
+   ========================================================================= */
+let czSharedAudioCtx = null;
+function playChatMessageSound(isOwnSend) {
+  try {
+    if (typeof state !== "undefined" && state && state.chatSoundEnabled === false) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!czSharedAudioCtx || czSharedAudioCtx.state === "closed") {
+      czSharedAudioCtx = new AudioCtx();
+    }
+    if (czSharedAudioCtx.state === "suspended") {
+      czSharedAudioCtx.resume().catch(() => {});
+    }
+    const now = czSharedAudioCtx.currentTime;
+    const osc = czSharedAudioCtx.createOscillator();
+    const gain = czSharedAudioCtx.createGain();
+    osc.type = "sine";
+    if (isOwnSend) {
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+    } else {
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(czSharedAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } catch (e) {}
+}
+
+/* =========================================================================
    Single-Button English "Tamil FM" Player inside Chat Rooms (Above Online List)
-   Stream URL: http://media2.lankasri.fm/;stream.mp3
    ========================================================================= */
 const TAMIL_FM_STREAM_URL = "http://media2.lankasri.fm/;stream.mp3";
 let czFmPlaying = false;
@@ -1252,12 +1298,12 @@ function defaultRolePermissions() {
       canAssignRoles: false, canDeleteUsers: false, canBoldUnderline: true
     },
     Moderator: {
-      canAccessCp: true, canKick: true, canBan: true, canDeleteMsg: false,
+      canAccessCp: true, canKick: true, canBan: true, canDeleteMsg: true,
       canClearRoom: true, canPostUpdates: true, canManageRooms: false,
       canAssignRoles: false, canDeleteUsers: false, canBoldUnderline: true
     },
     "Super Moderator": {
-      canAccessCp: true, canKick: true, canBan: true, canDeleteMsg: false,
+      canAccessCp: true, canKick: true, canBan: true, canDeleteMsg: true,
       canClearRoom: true, canPostUpdates: true, canManageRooms: false,
       canAssignRoles: false, canDeleteUsers: false, canBoldUnderline: true
     },
@@ -1377,21 +1423,21 @@ function getActiveHiddenBotUsers() {
 
 function generateSeedUsers(ownerIp) {
   return [
-    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120, czVerified: true },
+    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120, czVerified: true },
     ...ALWAYS_ONLINE_BOTS.filter(b => b.username.toLowerCase() !== "chatzone").map((b, idx) => ({
       username: b.username, password: "123", realName: b.realName,
       email: `${b.username.toLowerCase()}@chatzone.local`, gender: b.gender, dob: b.dob,
       location: b.location, mobile: String(9000000010 + idx), about: b.about,
-      role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
+      role: b.role, online: true, currentRoom: "", bannedUntil: 0, kickedUntil: 0,
       ip: `10.0.1.${idx + 1}`, regDate: b.regDate, lastSeen: "Online Now",
       chatPosts: 45 + idx * 12, isBot: true, czVerified: Boolean(b.czVerified)
     })),
-    { username: "Vijay", password: "123", realName: "Vijay", email: "vijay@chatzone.local", gender: "Male", dob: "12-04-1998", location: "Chennai", mobile: "9000000007", about: "ChatZone Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.7", regDate: "10-06-2024", lastSeen: "Online Now", chatPosts: 34 },
-    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2", regDate: "05-01-2024", lastSeen: "Today, 10:30 AM", chatPosts: 88 },
-    { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3", regDate: "12-02-2024", lastSeen: "Yesterday", chatPosts: 64 },
-    { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4", regDate: "19-03-2024", lastSeen: "2 days ago", chatPosts: 51 },
-    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5", regDate: "25-04-2024", lastSeen: "Today, 09:15 AM", chatPosts: 39 },
-    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6", regDate: "01-06-2024", lastSeen: "Today, 11:05 AM", chatPosts: 27 }
+    { username: "Vijay", password: "123", realName: "Vijay", email: "vijay@chatzone.local", gender: "Male", dob: "12-04-1998", location: "Chennai", mobile: "9000000007", about: "ChatZone Member", role: "Member", online: true, currentRoom: "Tamil", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.7", regDate: "10-06-2024", lastSeen: "Online Now", chatPosts: 34 },
+    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2", regDate: "05-01-2024", lastSeen: "Today, 10:30 AM", chatPosts: 88 },
+    { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3", regDate: "12-02-2024", lastSeen: "Yesterday", chatPosts: 64 },
+    { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4", regDate: "19-03-2024", lastSeen: "2 days ago", chatPosts: 51 },
+    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5", regDate: "25-04-2024", lastSeen: "Today, 09:15 AM", chatPosts: 39 },
+    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6", regDate: "01-06-2024", lastSeen: "Today, 11:05 AM", chatPosts: 27 }
   ];
 }
 
@@ -1767,7 +1813,7 @@ function ensureAlwaysOnlineBotsInState() {
         username: b.username, password: "123", realName: b.realName,
         email: `${b.username.toLowerCase()}@chatzone.local`, gender: b.gender, dob: b.dob,
         location: b.location, mobile: String(9000000010 + idx), about: b.about,
-        role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
+        role: b.role, online: true, currentRoom: "", bannedUntil: 0, kickedUntil: 0,
         ip: `10.0.1.${idx + 1}`, regDate: b.regDate, lastSeen: "Online Now",
         chatPosts: 45 + idx * 12, isBot: true, czVerified: Boolean(b.czVerified)
       };
@@ -1806,7 +1852,7 @@ function getUser(username) {
 
 function canModerateTarget(actor, target) {
   if (!actor || !target) return false;
-  if (actor.username === target.username) return false;
+  if (actor.username.toLowerCase() === target.username.toLowerCase()) return false;
   if (actor.role === "Owner") return true;
   return (ROLE_RANK[actor.role] || 0) > (ROLE_RANK[target.role] || 0);
 }
@@ -1821,11 +1867,11 @@ function isKicked(u) {
 
 function goHomeOrLogin() {
   if (state.currentUser) {
-    state.page = "home";
+    navigate("home");
   } else {
     state.page = "login";
+    render();
   }
-  render();
 }
 
 function navigate(page) {
@@ -1858,6 +1904,10 @@ function getReceivedMessagesForUser(username) {
   const uLow = String(username || "").trim().toLowerCase();
   if (!uLow || !Array.isArray(state.privateMessages)) return [];
   return state.privateMessages.filter(m => m && String(m.to || "").trim().toLowerCase() === uLow);
+}
+
+function getUnreadReceivedMessagesForUser(username) {
+  return getReceivedMessagesForUser(username).filter(m => !m.read);
 }
 
 function isSiteMaintenanceActive() {
@@ -2328,7 +2378,7 @@ function handleRegister(e) {
   const todayStr = now.toLocaleDateString("en-GB").replace(/\//g, "-");
   state.users.push({
     username, password, realName: username, email, gender, dob, location, mobile: "", about,
-    role: "Member", verified: true, online: true, bannedUntil: 0, kickedUntil: 0, ip,
+    role: "Member", verified: true, online: true, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip,
     regDate: todayStr, lastSeen: "Online Now", chatPosts: 0
   });
   ensureWelcomeMessageFromChatZone(username, username);
@@ -2379,6 +2429,7 @@ function ensureRoomWelcomeMessageFromChatZone(roomObj, visitorUser) {
       bold: false,
       underline: false
     });
+    trimRoomMessagesIfNeeded(roomObj);
     saveState();
   }
 }
@@ -2535,10 +2586,21 @@ function toggleMyFriendsPanel() {
   }
 }
 
+function getRoomOnlineUsersList(roomName) {
+  const onlineUsers = getVisibleOnlineUsers();
+  if (roomName === "Hidden Room") {
+    const hiddenHumans = onlineUsers.filter(u => !isBotUsername(u.username) && String(u.currentRoom || "").startsWith("Hidden:"));
+    const activeBots = getActiveHiddenBotUsers().map(b => getUser(b.username) || b);
+    return [...hiddenHumans, ...activeBots];
+  }
+  const lowRoom = String(roomName || "").trim().toLowerCase();
+  return onlineUsers.filter(u => !isBotUsername(u.username) && String(u.currentRoom || "").trim().toLowerCase() === lowRoom);
+}
+
 function renderHome(app, me) {
   const onlineUsers = getVisibleOnlineUsers();
-  const receivedMsgs = getReceivedMessagesForUser(me.username);
-  const receivedCount = receivedMsgs.length;
+  const unreadReceivedMsgs = getUnreadReceivedMessagesForUser(me.username);
+  const unreadCount = unreadReceivedMsgs.length;
   const hasCp = hasPower(me, "canAccessCp");
   const latestUpdate = state.updates[state.updates.length - 1];
   const uploadedApp = getPlayStoreAppRecord();
@@ -2562,8 +2624,8 @@ function renderHome(app, me) {
     </div>
     <div id="myFriendsPanelBox" style="display:none;margin:6px 0;padding:8px;background:#f1f8e9;border:1px solid #c8e6c9;border-radius:4px;"></div>
     <div class="nav-row">
-      <a href="#" onclick="pmActiveThreadUser='';pmComposeOpen=false;state.selectedPmUser='ChatZone';navigate('messages');return false;">
-        ${CZ_ICONS.mail} <span>Message (<span style="color:#d32f2f;font-weight:bold;">${receivedCount}</span>)</span>
+      <a href="#" onclick="pmActiveThreadUser='';pmComposeOpen=false;pmSelectedMessageIds.clear();state.selectedPmUser='ChatZone';navigate('messages');return false;">
+        ${CZ_ICONS.mail} <span>Message (<span style="color:#d32f2f;font-weight:bold;">${unreadCount}</span>)</span>
       </a>
     </div>
 
@@ -2576,13 +2638,7 @@ function renderHome(app, me) {
 
     <div class="section-green" style="color:#000000;display:flex;align-items:center;gap:5px;">${CZ_ICONS.chat} <span>Chat Rooms</span></div>
     ${state.rooms.map(r => {
-      let roomOnline = 0;
-      if (r.name === "Hidden Room") {
-        const hiddenHumanCount = onlineUsers.filter(u => !isBotUsername(u.username) && String(u.currentRoom || "").startsWith("Hidden:")).length;
-        roomOnline = hiddenHumanCount + getActiveHiddenBotUsers().length;
-      } else {
-        roomOnline = onlineUsers.filter(u => !isBotUsername(u.username) && u.currentRoom === r.name).length;
-      }
+      const roomOnline = getRoomOnlineUsersList(r.name).length;
       return `<div class="nav-row">
         <a href="#" onclick="openRoom('${escapeHtml(r.name)}');return false;">${getRoomIconSvg(r.name)} <span>${escapeHtml(r.name)} (${roomOnline})</span></a>
       </div>`;
@@ -2782,7 +2838,7 @@ function renderOnline(app, me) {
       <div class="card-box">
         <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">
         <a href="#" onclick="state.profileReturnPage='home';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
-        <span style="font-size:11px;color:#555;"> - ${escapeHtml(u.role)} (${escapeHtml(u.location)})</span>
+        <span style="font-size:11px;color:#555;"> - ${escapeHtml(u.role)} (${escapeHtml(u.location)})${u.currentRoom ? " · In " + escapeHtml(u.currentRoom) : ""}</span>
       </div>
     `).join("")}
     <div class="cz-bottom-nav-row">
@@ -2901,10 +2957,10 @@ function openSendPmToUser(targetUsername) {
   render();
 }
 
-function openUserProfilePage(username) {
+function openUserProfilePage(username, returnPageOverride) {
   const target = getUser(username);
   state.selectedProfile = target ? target.username : formatFirstCap(username);
-  state.profileReturnPage = state.page || "home";
+  state.profileReturnPage = returnPageOverride || state.page || "home";
   state.page = "profile";
   render();
 }
@@ -2950,6 +3006,9 @@ function renderProfile(app, me) {
   const canEditTarget = isOwner || isSelf;
   const blocked = isUserBlocked(me, target.username);
   const friended = isFriendUser(me, target.username);
+  const canModTarget = canModerateTarget(me, target);
+  const canKick = hasPower(me, "canKick") && canModTarget;
+  const canBan = hasPower(me, "canBan") && canModTarget;
 
   let statusText = "Active Member";
   if (isBanned(target)) {
@@ -2966,10 +3025,12 @@ function renderProfile(app, me) {
   const regDateText = target.regDate || "01-01-2024";
   const lastSeenText = (target.online || isBotUsername(target.username)) ? "Online Now" : (target.lastSeen || "Recently");
   const ipText = target.ip || getClientIp();
+  const fromRoom = state.profileReturnPage === "room";
 
   app.innerHTML = `
     ${renderNoticeHtml()}
     ${renderEditProfileModalHtml(me, target)}
+    ${renderModActionModalHtml()}
     <div class="section-green">User Profile Details</div>
     <div class="card-box">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -3003,12 +3064,31 @@ function renderProfile(app, me) {
         ${isOwner ? `<div><b>Password :</b> <span style="color:#1b5e20;font-weight:bold;">${escapeHtml(target.password)}</span></div>` : ""}
       </div>
 
-      <div class="cz-profile-red-stack">
-        ${canEditTarget ? `<button type="button" class="cz-profile-red-btn" onclick="openEditProfileModal('${escapeHtml(target.username)}')">Edit Profile</button>` : ""}
-        <button type="button" class="cz-profile-red-btn" onclick="openSendPmToUser('${escapeHtml(target.username)}')">Send PM</button>
-        <button type="button" class="cz-profile-red-btn" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "Unblock" : "Block"}</button>
-        <button type="button" class="cz-profile-red-btn" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "Unfriend" : "Add Friend"}</button>
-        <button type="button" class="cz-profile-red-btn" onclick="toggleReportProfileBox()">Report</button>
+      <div class="cz-profile-actions-grid">
+        <div class="cz-profile-red-stack">
+          ${canEditTarget ? `<button type="button" class="cz-profile-red-btn" onclick="openEditProfileModal('${escapeHtml(target.username)}')">Edit Profile</button>` : ""}
+          <button type="button" class="cz-profile-red-btn" onclick="openSendPmToUser('${escapeHtml(target.username)}')">Send PM</button>
+          <button type="button" class="cz-profile-red-btn" onclick="toggleBlockUser('${escapeHtml(target.username)}')">${blocked ? "Unblock" : "Block"}</button>
+          <button type="button" class="cz-profile-red-btn" onclick="toggleFriendRequest('${escapeHtml(target.username)}')">${friended ? "Unfriend" : "Add Friend"}</button>
+          <button type="button" class="cz-profile-red-btn" onclick="toggleReportProfileBox()">Report</button>
+        </div>
+
+        ${(canKick || canBan) ? `
+          <div class="cz-profile-mod-stack">
+            ${canKick ? `
+              ${isKicked(target)
+                ? `<button type="button" class="btn btn-primary" style="width:130px;height:26px;font-size:11px;" onclick="cpUnkick('${escapeHtml(target.username)}')">Un-Kick</button>`
+                : `<button type="button" class="cz-profile-kick-btn" onclick="openModActionModal('kick', '${escapeHtml(target.username)}')">${CZ_ICONS.clock} <span>Kick</span></button>`
+              }
+            ` : ""}
+            ${canBan ? `
+              ${isBanned(target)
+                ? `<button type="button" class="btn btn-primary" style="width:130px;height:26px;font-size:11px;" onclick="cpUnban('${escapeHtml(target.username)}')">Unban</button>`
+                : `<button type="button" class="cz-profile-ban-btn" onclick="openModActionModal('ban', '${escapeHtml(target.username)}')">${CZ_ICONS.ban} <span>Ban</span></button>`
+              }
+            ` : ""}
+          </div>
+        ` : ""}
       </div>
 
       <div id="reportProfileBox" style="display:none;margin-top:8px;padding:8px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:4px;">
@@ -3036,8 +3116,10 @@ function renderProfile(app, me) {
     ` : ""}
 
     <div class="cz-bottom-nav-row">
-      <button type="button" class="btn" onclick="navigate('home')">Back</button>
-      <button type="button" class="btn btn-primary" onclick="navigate('home')">Home</button>
+      ${fromRoom
+        ? `<button type="button" class="btn" onclick="state.profileReturnPage='';navigate('room')">Back to Chat Room</button>`
+        : `<button type="button" class="btn" onclick="navigate('home')">Back</button>`}
+      <button type="button" class="btn btn-primary" onclick="state.profileReturnPage='';navigate('home')">Home</button>
     </div>
   `;
 }
@@ -3496,6 +3578,7 @@ function cpQuickKick(username) {
   if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) return;
   target.kickedUntil = Date.now() + 300 * 1000;
   target.online = false;
+  target.currentRoom = "";
   setNotice("ok", `${target.username} kicked out for 300s.`);
   saveState();
   render();
@@ -3507,6 +3590,7 @@ function cpBanUser(username) {
   if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) return;
   target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
   target.online = false;
+  target.currentRoom = "";
   setNotice("ok", `${target.username} banned.`);
   saveState();
   render();
@@ -3577,7 +3661,7 @@ function cpCreateAccount(e) {
   state.users.push({
     username: u, password: p, realName: u, email: u + "@chatzone.local",
     gender: "Male", dob: "01-01-2000", location: "Tamil Nadu", mobile: "", about: "Created by Admin/Owner",
-    role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "created-" + Date.now()
+    role: "Member", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "created-" + Date.now()
   });
   setNotice("ok", `${u} account created.`);
   saveState();
@@ -3628,6 +3712,7 @@ function openPmThread(partnerName) {
   if (!clean) return;
   pmActiveThreadUser = clean;
   pmComposeOpen = false;
+  pmSelectedMessageIds.clear();
   state.selectedPmUser = clean;
   state.page = "messages";
   render();
@@ -3635,6 +3720,7 @@ function openPmThread(partnerName) {
 
 function backToPmInboxList() {
   pmActiveThreadUser = "";
+  pmSelectedMessageIds.clear();
   state.selectedPmUser = "";
   render();
 }
@@ -3665,6 +3751,7 @@ function deletePmThreadWithPartner(partnerName) {
     return !((fLow === meLow && tLow === pLow) || (fLow === pLow && tLow === meLow));
   });
   pmActiveThreadUser = "";
+  pmSelectedMessageIds.clear();
   saveState();
   render();
 }
@@ -3677,14 +3764,19 @@ function togglePmMessageSelection(msgIdStr, checked) {
   render();
 }
 
-function selectAllVisiblePmMessages(visibleMsgIds) {
-  const ids = Array.isArray(visibleMsgIds) ? visibleMsgIds : [];
-  if (!ids.length) return;
-  const allAlreadySelected = ids.every(id => pmSelectedMessageIds.has(String(id)));
+function selectAllVisiblePmMessagesFromDom() {
+  const checkboxes = Array.from(document.querySelectorAll(".cz-pm-select-cb"));
+  const visibleIds = checkboxes.map(cb => String(cb.getAttribute("data-msg-id") || "")).filter(Boolean);
+  if (!visibleIds.length) {
+    setNotice("err", "No messages available to select.");
+    render();
+    return;
+  }
+  const allAlreadySelected = visibleIds.every(id => pmSelectedMessageIds.has(id));
   if (allAlreadySelected) {
-    ids.forEach(id => pmSelectedMessageIds.delete(String(id)));
+    visibleIds.forEach(id => pmSelectedMessageIds.delete(id));
   } else {
-    ids.forEach(id => pmSelectedMessageIds.add(String(id)));
+    visibleIds.forEach(id => pmSelectedMessageIds.add(id));
   }
   render();
 }
@@ -3776,10 +3868,14 @@ function renderMessages(app, me) {
     const activePartnerName = activePartnerObj ? activePartnerObj.username : formatFirstCap(pmActiveThreadUser);
     const activeKey = activePartnerName.toLowerCase();
     const threadObj = threadMap.get(activeKey) || { partnerName: activePartnerName, partnerObj: activePartnerObj, messages: [] };
+    let changedRead = false;
     threadObj.messages.forEach(m => {
-      if (String(m.to || "").toLowerCase() === myLow) m.read = true;
+      if (String(m.to || "").toLowerCase() === myLow && !m.read) {
+        m.read = true;
+        changedRead = true;
+      }
     });
-    saveState();
+    if (changedRead) saveState();
 
     const qLow = String(pmSearchQuery || "").trim().toLowerCase();
     const filteredThreadMsgs = qLow
@@ -3788,12 +3884,11 @@ function renderMessages(app, me) {
           String(m.from || "").toLowerCase().includes(qLow)
         )
       : threadObj.messages;
-    const visibleThreadMsgIds = filteredThreadMsgs.map(m => String(m.id));
     const pmEmojis = ["😊", "😂", "❤️", "😍", "👍", "🙏", "🔥", "🌹"];
 
     const senderProfileHeader = `
       <div class="card-box" style="background:#f8f9fa;border:1px solid #cfd8dc;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div class="cz-pm-sender-link" onclick="openUserProfilePage('${escapeHtml(activePartnerName)}')">
+        <div class="cz-pm-sender-link" onclick="openUserProfilePage('${escapeHtml(activePartnerName)}', 'messages')">
           <img src="${escapeHtml(getUserAvatarSrc(activePartnerObj || activePartnerName))}" alt="" class="avatar-lg" style="width:36px;height:36px;">
           <div>
             <div>${renderColoredUserName(activePartnerObj || activePartnerName)} ${formatBracketedRoleLabel((activePartnerObj && activePartnerObj.role) || "Member")}</div>
@@ -3812,7 +3907,7 @@ function renderMessages(app, me) {
       <div class="cz-pm-toolbar">
         <input type="text" id="pmSearchInput" value="${escapeHtml(pmSearchQuery)}" placeholder="Search messages..." oninput="pmSearchQuery=this.value;render()">
         <div class="cz-pm-actions-row">
-          <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="selectAllVisiblePmMessages(${JSON.stringify(visibleThreadMsgIds)})">Select All</button>
+          <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="selectAllVisiblePmMessagesFromDom()">Select All</button>
           <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="markSelectedPmMessagesReadStatus(true)">Read</button>
           <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="markSelectedPmMessagesReadStatus(false)">Unread</button>
           <button type="button" class="btn btn-danger" style="font-size:10px;padding:3px 7px;" onclick="deleteSelectedPmMessages()">Delete (${pmSelectedMessageIds.size})</button>
@@ -3839,16 +3934,17 @@ function renderMessages(app, me) {
         ${filteredThreadMsgs.length ? filteredThreadMsgs.map(m => {
           const isMine = String(m.from || "").toLowerCase() === myLow;
           const msgFromObj = getUser(m.from);
-          const isChecked = pmSelectedMessageIds.has(String(m.id));
+          const idStr = String(m.id);
+          const isChecked = pmSelectedMessageIds.has(idStr);
           return `<div style="margin-bottom:7px;padding:6px 8px;border-radius:5px;background:${isMine ? "#e8f5e9" : "#f1f3f5"};">
             <div style="font-size:10px;color:#555;display:flex;justify-content:space-between;align-items:center;gap:4px;">
               <span style="display:inline-flex;align-items:center;gap:4px;">
-                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePmMessageSelection('${escapeHtml(String(m.id))}', this.checked)" style="width:auto;margin:0;cursor:pointer;">
-                <img src="${escapeHtml(getUserAvatarSrc(msgFromObj || m.from))}" alt="" class="avatar-sm" style="margin-right:0;" onclick="openUserProfilePage('${escapeHtml(m.from)}')">
-                <b style="cursor:pointer;" onclick="openUserProfilePage('${escapeHtml(m.from)}')">${escapeHtml(m.from)}</b>
+                <input type="checkbox" class="cz-pm-select-cb" data-msg-id="${escapeHtml(idStr)}" ${isChecked ? "checked" : ""} onchange="togglePmMessageSelection('${escapeHtml(idStr)}', this.checked)" style="width:auto;margin:0;cursor:pointer;">
+                <img src="${escapeHtml(getUserAvatarSrc(msgFromObj || m.from))}" alt="" class="avatar-sm" style="margin-right:0;" onclick="openUserProfilePage('${escapeHtml(m.from)}', 'messages')">
+                <b style="cursor:pointer;" onclick="openUserProfilePage('${escapeHtml(m.from)}', 'messages')">${escapeHtml(m.from)}</b>
                 <span style="padding:1px 4px;border-radius:3px;font-size:9px;font-weight:bold;background:${m.read ? "#e0e0e0" : "#ffcdd2"};color:${m.read ? "#424242" : "#b71c1c"};">${m.read ? "Read" : "Unread"}</span>
               </span>
-              <span>${escapeHtml(m.time || "")} <button type="button" class="btn" style="padding:0 4px;font-size:10px;" onclick="deleteSinglePmMessage('${escapeHtml(String(m.id))}')">✕</button></span>
+              <span>${escapeHtml(m.time || "")} <button type="button" class="btn" style="padding:0 4px;font-size:10px;" onclick="deleteSinglePmMessage('${escapeHtml(idStr)}')">✕</button></span>
             </div>
             <div style="margin-top:3px;white-space:pre-line;">${escapeHtml(m.text)}</div>
           </div>`;
@@ -3879,17 +3975,17 @@ function renderMessages(app, me) {
       return nameMatch || msgMatch;
     });
 
-  const allReceivedMsgIds = getReceivedMessagesForUser(me.username).map(m => String(m.id));
+  const unreadCount = getUnreadReceivedMessagesForUser(me.username).length;
   const allUsersForPm = state.users.filter(u => String(u.username || "").toLowerCase() !== myLow);
 
   app.innerHTML = `
     ${renderNoticeHtml()}
-    <div class="section-green">${CZ_ICONS.mail} <span>Messenger (${allReceivedMsgIds.length})</span></div>
+    <div class="section-green">${CZ_ICONS.mail} <span>Messenger (Unread: ${unreadCount})</span></div>
 
     <div class="cz-pm-toolbar">
       <input type="text" id="pmInboxSearchInput" value="${escapeHtml(pmSearchQuery)}" placeholder="Search sender or message..." oninput="pmSearchQuery=this.value;render()">
       <div class="cz-pm-actions-row">
-        <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="selectAllVisiblePmMessages(${JSON.stringify(allReceivedMsgIds)})">Select All</button>
+        <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="selectAllVisiblePmMessagesFromDom()">Select All</button>
         <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="markSelectedPmMessagesReadStatus(true)">Read</button>
         <button type="button" class="btn" style="font-size:10px;padding:3px 7px;" onclick="markSelectedPmMessagesReadStatus(false)">Unread</button>
         <button type="button" class="btn btn-danger" style="font-size:10px;padding:3px 7px;" onclick="deleteSelectedPmMessages()">Delete (${pmSelectedMessageIds.size})</button>
@@ -3914,13 +4010,13 @@ function renderMessages(app, me) {
       const lastMsg = th.messages[th.messages.length - 1];
       const lastMsgIdStr = lastMsg ? String(lastMsg.id) : "";
       const isChecked = lastMsgIdStr ? pmSelectedMessageIds.has(lastMsgIdStr) : false;
-      const isLastUnread = lastMsg ? !lastMsg.read : th.unreadCount > 0;
+      const isLastUnread = th.unreadCount > 0;
       const pObj = th.partnerObj || getUser(th.partnerName);
       return `<div class="cz-pm-card ${isLastUnread ? "unread" : ""}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-            ${lastMsgIdStr ? `<input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePmMessageSelection('${escapeHtml(lastMsgIdStr)}', this.checked)" style="width:auto;margin:0;cursor:pointer;">` : ""}
-            <span class="cz-pm-sender-link" onclick="openUserProfilePage('${escapeHtml(th.partnerName)}')">
+            ${lastMsgIdStr ? `<input type="checkbox" class="cz-pm-select-cb" data-msg-id="${escapeHtml(lastMsgIdStr)}" ${isChecked ? "checked" : ""} onchange="togglePmMessageSelection('${escapeHtml(lastMsgIdStr)}', this.checked)" style="width:auto;margin:0;cursor:pointer;">` : ""}
+            <span class="cz-pm-sender-link" onclick="openUserProfilePage('${escapeHtml(th.partnerName)}', 'messages')">
               <img src="${escapeHtml(getUserAvatarSrc(pObj || th.partnerName))}" alt="" class="avatar-sm" style="margin-right:0;">
               <span>${renderColoredUserName(pObj || th.partnerName)}</span>
             </span>
@@ -3932,7 +4028,7 @@ function renderMessages(app, me) {
         <div style="font-size:11px;color:#333;margin-top:4px;white-space:pre-line;cursor:pointer;" onclick="openPmThread('${escapeHtml(th.partnerName)}')">${escapeHtml(lastMsg ? lastMsg.text : "")}</div>
         <div style="margin-top:5px;display:flex;gap:6px;align-items:center;">
           <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="openPmThread('${escapeHtml(th.partnerName)}')">Open Chat</button>
-          <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="openUserProfilePage('${escapeHtml(th.partnerName)}')">View Profile</button>
+          <button type="button" class="btn" style="font-size:10px;padding:2px 7px;" onclick="openUserProfilePage('${escapeHtml(th.partnerName)}', 'messages')">View Profile</button>
         </div>
       </div>`;
     }).join("") : `<div class="card-box">No messages found.</div>`}
@@ -3958,6 +4054,14 @@ function sendPmToPartner(e, partnerName) {
   render();
 }
 
+function trimRoomMessagesIfNeeded(room) {
+  if (!room || !Array.isArray(room.messages)) return;
+  // 30 messages per page: whenever total messages exceed 30, automatically delete the oldest 5 messages
+  while (room.messages.length > 30) {
+    room.messages.splice(0, 5);
+  }
+}
+
 function openRoom(roomName) {
   const me = getUser(state.currentUser);
   if (me && !isBotUsername(me.username)) {
@@ -3971,8 +4075,11 @@ function openRoom(roomName) {
   lastRenderedRoomLastMsgId = null;
 
   const targetRoom = state.rooms.find(r => r.name === roomName);
-  if (targetRoom && me && !isBotUsername(me.username)) {
-    ensureRoomWelcomeMessageFromChatZone(targetRoom, me);
+  if (targetRoom) {
+    trimRoomMessagesIfNeeded(targetRoom);
+    if (me && !isBotUsername(me.username)) {
+      ensureRoomWelcomeMessageFromChatZone(targetRoom, me);
+    }
   }
 
   state.page = "room";
@@ -4034,11 +4141,17 @@ function leaveHiddenRoomKey() {
 
 function toggleChatSoundSwitch(checked) {
   state.chatSoundEnabled = Boolean(checked);
+  if (state.chatSoundEnabled) playChatMessageSound(true);
   saveState();
   render();
 }
 
 function renderRoom(app, me) {
+  if (me && !isBotUsername(me.username) && !isHiddenRoomView() && state.activeRoom) {
+    me.online = true;
+    me.currentRoom = state.activeRoom;
+  }
+
   const room = getActiveRoomRecord();
   const kickedNow = isKicked(me);
   const bannedNow = isBanned(me);
@@ -4068,14 +4181,19 @@ function renderRoom(app, me) {
     return;
   }
 
+  if (room) trimRoomMessagesIfNeeded(room);
+
   const emojis = ["😊", "😂", "❤️", "😍", "👍", "🙏", "🔥", "🌹", "🎉", "😢", "😎", "😘"];
   const roomTitleText = isHiddenRoomView() ? `Hidden Room [${escapeHtml(state.activeHiddenKey)}]` : escapeHtml(room.name);
   const roomIconHtml = isHiddenRoomView() ? CZ_ICONS.lock : getRoomIconSvg(room.name);
+  const initialRoomOnlineCount = isHiddenRoomView()
+    ? (state.users.filter(u => u && u.online && !isBanned(u) && !isBotUsername(u.username) && String(u.currentRoom || "") === ("Hidden:" + state.activeHiddenKey)).length + getActiveHiddenBotUsers().length)
+    : getRoomOnlineUsersList(room.name).length;
 
   app.innerHTML = `
     ${renderNoticeHtml()}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-      <div class="section-green" style="margin:0;display:inline-flex;align-items:center;gap:5px;">${roomIconHtml} <span>${roomTitleText}</span></div>
+      <div class="section-green" style="margin:0;display:inline-flex;align-items:center;gap:5px;">${roomIconHtml} <span>${roomTitleText} (<span id="roomHeaderOnlineCount">${initialRoomOnlineCount}</span>)</span></div>
       <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
         <label class="sound-switch-wrap" title="Toggle chat message sound">
           <input type="checkbox" id="roomChatSoundToggle" ${state.chatSoundEnabled !== false ? "checked" : ""} onchange="toggleChatSoundSwitch(this.checked)">
@@ -4183,13 +4301,12 @@ function renderRoomMessagesOnly(forceScrollBottom) {
   const me = getUser(state.currentUser);
   const room = getActiveRoomRecord();
   if (!room) return;
+  trimRoomMessagesIfNeeded(room);
   const canDeleteMsg = hasPower(me, "canDeleteMsg");
-  const canKick = hasPower(me, "canKick");
-  const canBan = hasPower(me, "canBan");
 
   const visibleMessages = (room.messages || []).filter(m => !isUserBlocked(me, m.sender));
   const totalMsgs = visibleMessages.length;
-  const pageSize = 20;
+  const pageSize = 30;
   const totalPages = Math.max(1, Math.ceil(totalMsgs / pageSize));
   if (!roomChatPage || roomChatPage < 1) roomChatPage = totalPages;
   if (roomChatPage > totalPages) roomChatPage = totalPages;
@@ -4198,13 +4315,23 @@ function renderRoomMessagesOnly(forceScrollBottom) {
   const endIdx = Math.min(totalMsgs, startIdx + pageSize);
   const pagedMessages = visibleMessages.slice(startIdx, endIdx);
 
-  lastRenderedRoomMsgCount = totalMsgs;
   const lastMsg = visibleMessages.length ? visibleMessages[visibleMessages.length - 1] : null;
+  if (
+    lastRenderedRoomLastMsgId !== null &&
+    lastMsg &&
+    lastMsg.id !== lastRenderedRoomLastMsgId &&
+    me &&
+    String(lastMsg.sender || "").toLowerCase() !== String(me.username || "").toLowerCase()
+  ) {
+    playChatMessageSound(false);
+  }
+
+  lastRenderedRoomMsgCount = totalMsgs;
   lastRenderedRoomLastMsgId = lastMsg ? lastMsg.id : null;
 
   const pagerHeaderHtml = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 4px 6px 4px;margin-bottom:6px;border-bottom:1px dashed #ccc;font-size:11px;background:#f8f9fa;">
-      <span>Msgs <b>${totalMsgs === 0 ? 0 : startIdx + 1}-${endIdx}</b> of <b>${totalMsgs}</b> (Page ${roomChatPage}/${totalPages})</span>
+      <span>Msgs <b>${totalMsgs === 0 ? 0 : startIdx + 1}-${endIdx}</b> / 30 max (Page ${roomChatPage}/${totalPages})</span>
       <span style="display:inline-flex;gap:4px;">
         <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage <= 1 ? "disabled" : ""} onclick="changeRoomChatPage(-1)">Prev</button>
         <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage >= totalPages ? "disabled" : ""} onclick="changeRoomChatPage(1)">Next+</button>
@@ -4221,27 +4348,22 @@ function renderRoomMessagesOnly(forceScrollBottom) {
     if (m.isKickNotice) {
       return `<div class="msg-item">
         <div class="cz-kick-notice-box">
-          <div style="font-size:11px;margin-bottom:2px;">[${escapeHtml(m.time)}] ${CZ_ICONS.ban} Kick Alert</div>
+          <div style="font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
+            <span>[${escapeHtml(m.time)}] ${CZ_ICONS.ban} Kick Alert</span>
+            ${canDeleteMsg ? `<button type="button" class="cz-msg-del-x" title="Delete message" onclick="deleteRoomMessage(${m.id})">X</button>` : ""}
+          </div>
           <div style="font-size:12px;">${bodyHtml}</div>
         </div>
       </div>`;
     }
 
-    const canModSender = senderObj && canModerateTarget(me, senderObj);
-    const showQuickActions = (!m.isRoomWelcome) && (canDeleteMsg || (canModSender && (canKick || canBan)));
+    const canDeleteThisMsg = canDeleteMsg || (me && String(m.sender || "").toLowerCase() === String(me.username || "").toLowerCase());
 
     return `<div class="msg-item ${mentionRes.mentionsMe ? "cz-msg-mentioned-me" : ""}">
       <span style="color:#666;font-size:10px;">[${escapeHtml(m.time)}]</span>
       <img src="${escapeHtml(getUserAvatarSrc(senderObj || m.sender))}" alt="${escapeHtml(m.sender)}" class="avatar-sm" style="margin-right:2px;" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(m.sender)}';navigate('profile')">
       <a href="#" onclick="insertMentionIntoChat('${escapeHtml(m.sender)}');return false;" title="Click to chat with ${escapeHtml(m.sender)}" style="text-decoration:none;">${renderColoredUserName(senderObj || m.sender, m.role)}</a>:
-      <span>${bodyHtml}</span>
-      ${showQuickActions ? `
-        <div class="cz-room-quick-mod-row">
-          ${canModSender && canKick ? `<button type="button" class="cz-room-quick-btn" onclick="openModActionModal('kick', '${escapeHtml(m.sender)}')">Kick</button>` : ""}
-          ${canModSender && canBan ? `<button type="button" class="cz-room-quick-btn danger" onclick="openModActionModal('ban', '${escapeHtml(m.sender)}')">Ban</button>` : ""}
-          ${canDeleteMsg ? `<button type="button" class="cz-room-quick-btn danger" onclick="deleteRoomMessage(${m.id})">Delete</button>` : ""}
-        </div>
-      ` : ""}
+      <span>${bodyHtml}</span>${canDeleteThisMsg ? `<button type="button" class="cz-msg-del-x" title="Delete message" onclick="deleteRoomMessage(${m.id})">X</button>` : ""}
     </div>`;
   }).join("") : `<div style="color:#666;">No messages yet. Start chatting!</div>`);
 
@@ -4255,7 +4377,7 @@ function changeRoomChatPage(delta) {
   const me = getUser(state.currentUser);
   if (!room) return;
   const visibleMessages = (room.messages || []).filter(m => !isUserBlocked(me, m.sender));
-  const totalPages = Math.max(1, Math.ceil(visibleMessages.length / 20));
+  const totalPages = Math.max(1, Math.ceil(visibleMessages.length / 30));
   roomChatPage = Math.max(1, Math.min(totalPages, (roomChatPage || 1) + delta));
   renderRoomMessagesOnly(true);
 }
@@ -4266,25 +4388,27 @@ function renderRoomChattersOnly() {
   const me = getUser(state.currentUser);
   const room = getActiveRoomRecord();
   if (!room) return;
-  const canKick = hasPower(me, "canKick");
-  const canBan = hasPower(me, "canBan");
 
   const activeBots = getActiveHiddenBotUsers();
   const humanChatters = state.users.filter(u => {
     if (!u || isBanned(u) || isBotUsername(u.username)) return false;
     if (!u.online) return false;
     if (isHiddenRoomView()) return String(u.currentRoom || "") === ("Hidden:" + state.activeHiddenKey);
-    return u.currentRoom === room.name;
+    return String(u.currentRoom || "").trim().toLowerCase() === String(room.name || "").trim().toLowerCase();
   });
 
   const chatters = isHiddenRoomView()
     ? [...humanChatters, ...activeBots.map(b => getUser(b.username) || b)]
     : humanChatters;
 
+  const headerCountEl = document.getElementById("roomHeaderOnlineCount");
+  if (headerCountEl) {
+    headerCountEl.textContent = String(chatters.length);
+  }
+
   wrap.innerHTML = `
     <div style="font-weight:bold;margin-bottom:4px;display:flex;align-items:center;gap:4px;">${CZ_ICONS.users} <span>In this room (${chatters.length}):</span></div>
     ${chatters.map(u => {
-      const canMod = canModerateTarget(me, u);
       const isSelf = me && u.username.toLowerCase() === me.username.toLowerCase();
       return `<div class="card-box" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="display:inline-flex;align-items:center;gap:4px;">
@@ -4297,10 +4421,8 @@ function renderRoomChattersOnly() {
             <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="insertMentionIntoChat('${escapeHtml(u.username)}')">Chat</button>
             <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">Profile</button>
             <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="openSendPmToUser('${escapeHtml(u.username)}')">PM</button>
-            ${canMod && canKick ? `<button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="openModActionModal('kick', '${escapeHtml(u.username)}')">Kick</button>` : ""}
-            ${canMod && canBan ? `<button type="button" class="btn btn-danger" style="font-size:10px;padding:2px 5px;" onclick="openModActionModal('ban', '${escapeHtml(u.username)}')">Ban</button>` : ""}
           </span>
-        ` : ""}
+        ` : `<span style="font-size:10px;color:#2e7d32;font-weight:bold;">(You)</span>`}
       </div>`;
     }).join("")}
   `;
@@ -4376,7 +4498,9 @@ function submitRoomModAction() {
         text: `${target.username} was banned by ${me.username} (${reason}).`,
         bold: true, underline: false, isKickNotice: true
       });
+      trimRoomMessagesIfNeeded(room);
     }
+    setNotice("ok", `${target.username} has been banned.`);
   } else {
     const sec = parseInt(document.getElementById("modalKickDurationSel")?.value || "300", 10);
     target.kickedUntil = Date.now() + sec * 1000;
@@ -4389,7 +4513,9 @@ function submitRoomModAction() {
         text: `${target.username} was kicked out for ${sec}s by ${me.username} (${reason}).`,
         bold: true, underline: false, isKickNotice: true
       });
+      trimRoomMessagesIfNeeded(room);
     }
+    setNotice("ok", `${target.username} has been kicked out for ${sec}s.`);
   }
   closeModActionModal();
   saveState();
@@ -4432,19 +4558,30 @@ function sendRoomMessage(e) {
     time: formatIndianTime12h(new Date()),
     sender: me.username, role: me.role, text, bold, underline
   });
+
+  // Auto-trim oldest 5 messages whenever total messages exceed 30
+  trimRoomMessagesIfNeeded(room);
+
   me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
   inp.value = "";
-  const totalPages = Math.max(1, Math.ceil(room.messages.length / 20));
+  const totalPages = Math.max(1, Math.ceil(room.messages.length / 30));
   roomChatPage = totalPages;
+
+  // Play chat room send sound
+  playChatMessageSound(true);
+
   saveState();
   renderRoomMessagesOnly(true);
 }
 
 function deleteRoomMessage(msgId) {
   const me = getUser(state.currentUser);
-  if (!hasPower(me, "canDeleteMsg")) return;
   const room = getActiveRoomRecord();
-  if (!room) return;
+  if (!room || !me) return;
+  const targetMsg = room.messages.find(m => m.id === msgId);
+  if (!targetMsg) return;
+  const canDel = hasPower(me, "canDeleteMsg") || String(targetMsg.sender || "").toLowerCase() === String(me.username || "").toLowerCase();
+  if (!canDel) return;
   room.messages = room.messages.filter(m => m.id !== msgId);
   saveState();
   renderRoomMessagesOnly(false);
@@ -4520,45 +4657,6 @@ function render() {
   else if (state.page === "room") renderRoom(app, me);
   else renderHome(app, me);
 }
-
-function triggerSecurityShield() {
-  const shield = document.getElementById("czSecurityShield");
-  if (shield) shield.classList.add("active");
-}
-
-function clearSecurityShield() {
-  const shield = document.getElementById("czSecurityShield");
-  if (shield) shield.classList.remove("active");
-}
-
-document.addEventListener("contextmenu", function(e) { e.preventDefault(); triggerSecurityShield(); }, true);
-document.addEventListener("copy", function(e) { e.preventDefault(); triggerSecurityShield(); }, true);
-document.addEventListener("cut", function(e) { e.preventDefault(); triggerSecurityShield(); }, true);
-document.addEventListener("selectstart", function(e) {
-  const t = e.target;
-  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
-  e.preventDefault();
-}, true);
-
-document.addEventListener("keydown", function(e) {
-  const key = String(e.key || "").toLowerCase();
-  if (e.key === "PrintScreen" || key === "printscreen") { e.preventDefault(); triggerSecurityShield(); return; }
-  if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === "i" || key === "j" || key === "c" || key === "s")) || ((e.ctrlKey || e.metaKey) && (key === "u" || key === "s" || key === "p" || key === "c" || key === "x" || key === "a"))) {
-    e.preventDefault(); triggerSecurityShield(); return;
-  }
-}, true);
-
-window.addEventListener("keyup", function(e) {
-  if (e.key === "PrintScreen" || String(e.key || "").toLowerCase() === "printscreen") triggerSecurityShield();
-}, true);
-
-document.addEventListener("visibilitychange", function() {
-  if (document.hidden) triggerSecurityShield();
-  else setTimeout(clearSecurityShield, 250);
-});
-
-window.addEventListener("blur", function() { triggerSecurityShield(); });
-window.addEventListener("focus", function() { setTimeout(clearSecurityShield, 200); });
 
 (function initPullToRefresh() {
   let startY = 0, pulling = false, triggered = false;
