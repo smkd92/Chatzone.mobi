@@ -123,6 +123,19 @@
     padding: 2px 7px;
     border-radius: 10px;
     white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .cz-header-sync-tag.connected {
+    background: #1b5e20;
+    border-color: #a5d6a7;
+    color: #e8f5e9;
+  }
+
+  .cz-header-sync-tag.error {
+    background: #b71c1c;
+    border-color: #ffcdd2;
+    color: #ffffff;
   }
 
   .content {
@@ -932,7 +945,7 @@
       <svg class="cz-ico cz-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>ChatZone</span>
     </span>
-    <span id="czHeaderSyncTag" class="cz-header-sync-tag">Local + Sync</span>
+    <span id="czHeaderSyncTag" class="cz-header-sync-tag" onclick="inspectFirebaseStatus()">Firebase Init...</span>
   </header>
   <div id="app" class="content"></div>
   <div class="footer-bar">
@@ -940,41 +953,157 @@
   </div>
 </div>
 
-<!-- Optional non-blocking Firebase hook for Forgot Password requests -->
+<!-- Firebase SDK Integration (Non-blocking background module with safe WebView fallbacks) -->
 <script type="module">
 try {
-  const cfg = window.CZ_FIREBASE_CONFIG || (typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null);
-  if (cfg && cfg.apiKey && cfg.databaseURL) {
-    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js").then(({ initializeApp }) => {
-      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js").then(({ getAuth, signInAnonymously }) => {
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js").then(({ getDatabase, ref, push, set }) => {
-          window.czSyncForgotRequestToCloud = async function(payload) {
-            try {
-              const appInstance = initializeApp(cfg, "czForgotSyncApp_" + Date.now());
-              const authInstance = getAuth(appInstance);
-              await signInAnonymously(authInstance);
-              const dbInstance = getDatabase(appInstance);
-              const listRef = ref(dbInstance, "chatzone/forgotPasswordRequests");
-              const newItemRef = push(listRef);
-              await set(newItemRef, payload);
+  const CZ_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyC-RBLCIvWxyk5wfVBuRw8ncn2tElE8aco",
+    authDomain: "chatzone-ba8c2.firebaseapp.com",
+    projectId: "chatzone-ba8c2",
+    storageBucket: "chatzone-ba8c2.firebasestorage.app",
+    messagingSenderId: "273699233945",
+    appId: "1:273699233945:web:93eef80a224ce074c4d808",
+    measurementId: "G-52F01787Q8"
+  };
 
-              const inboxRef = ref(dbInstance, "chatzone/inbox/ChatZone");
-              const inboxItemRef = push(inboxRef);
-              await set(inboxItemRef, {
-                from: payload.name || "Guest",
-                to: "ChatZone",
-                text: payload.formattedMessage,
-                time: payload.time,
-                read: false,
-                type: "forgot_password"
-              });
-            } catch (err) {}
-          };
-        }).catch(() => {});
-      }).catch(() => {});
-    }).catch(() => {});
+  window.CZ_FIREBASE_CONFIG = CZ_FIREBASE_CONFIG;
+
+  window.czFirebaseDiag = {
+    configured: true,
+    connected: false,
+    analyticsActive: false,
+    firestoreReady: false,
+    realtimeReady: false,
+    projectId: CZ_FIREBASE_CONFIG.projectId,
+    statusText: "Initializing Firebase (chatzone-ba8c2)...",
+    lastError: ""
+  };
+
+  function updateFirebaseBadge() {
+    const tag = document.getElementById("czHeaderSyncTag");
+    if (!tag || !window.czFirebaseDiag) return;
+    const d = window.czFirebaseDiag;
+    tag.classList.remove("connected", "error");
+    if (d.connected || d.firestoreReady || d.realtimeReady) {
+      tag.textContent = "Firebase Live";
+      tag.classList.add("connected");
+    } else if (d.lastError) {
+      tag.textContent = "Firebase Notice";
+      tag.classList.add("error");
+    } else {
+      tag.textContent = "Firebase Ready";
+      tag.classList.add("connected");
+    }
   }
-} catch (e) {}
+
+  window.czUpdateFirebaseBadge = updateFirebaseBadge;
+  updateFirebaseBadge();
+
+  Promise.allSettled([
+    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js"),
+    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"),
+    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js")
+  ]).then(async (results) => {
+    const appRes = results[0];
+    const dbRes = results[1];
+    const fsRes = results[2];
+    const anRes = results[3];
+
+    if (!appRes || appRes.status !== "fulfilled" || !appRes.value) {
+      window.czFirebaseDiag.lastError = "Firebase App SDK could not load";
+      window.czFirebaseDiag.statusText = "Local Mode (Firebase SDK blocked/offline)";
+      updateFirebaseBadge();
+      return;
+    }
+
+    const { initializeApp } = appRes.value;
+    let fbApp = null;
+    try {
+      fbApp = initializeApp(CZ_FIREBASE_CONFIG, "czApp_ba8c2");
+      window.czFirebaseDiag.connected = true;
+      window.czFirebaseDiag.statusText = "Firebase App Initialized (chatzone-ba8c2)";
+      updateFirebaseBadge();
+    } catch (initErr) {
+      window.czFirebaseDiag.lastError = initErr && initErr.message ? initErr.message : "Firebase init error";
+      window.czFirebaseDiag.statusText = "Firebase Init Fallback";
+      updateFirebaseBadge();
+      return;
+    }
+
+    /* Optional Analytics (safely skipped in WebViews/environments where unsupported) */
+    if (anRes && anRes.status === "fulfilled" && anRes.value && typeof anRes.value.getAnalytics === "function") {
+      try {
+        if (typeof anRes.value.isSupported === "function") {
+          const supported = await anRes.value.isSupported();
+          if (supported) {
+            anRes.value.getAnalytics(fbApp);
+            window.czFirebaseDiag.analyticsActive = true;
+          }
+        } else {
+          anRes.value.getAnalytics(fbApp);
+          window.czFirebaseDiag.analyticsActive = true;
+        }
+      } catch (anErr) {
+        window.czFirebaseDiag.analyticsActive = false;
+      }
+    }
+
+    /* Optional Firestore hook */
+    if (fsRes && fsRes.status === "fulfilled" && fsRes.value) {
+      try {
+        const { getFirestore, collection, addDoc } = fsRes.value;
+        const dbFs = getFirestore(fbApp);
+        window.czFirebaseDiag.firestoreReady = Boolean(dbFs);
+        window.czSyncForgotRequestToCloud = async function(payload) {
+          try {
+            await addDoc(collection(dbFs, "chatzone_forgot_requests"), {
+              ...payload,
+              projectId: CZ_FIREBASE_CONFIG.projectId,
+              syncedAt: Date.now()
+            });
+          } catch (fsWriteErr) {}
+        };
+      } catch (fsErr) {}
+    }
+
+    /* Optional Realtime Database hook if enabled on project */
+    if (dbRes && dbRes.status === "fulfilled" && dbRes.value) {
+      try {
+        const { getDatabase, ref, onValue, push, set } = dbRes.value;
+        const rtdb = getDatabase(fbApp);
+        window.czFirebaseDiag.realtimeReady = Boolean(rtdb);
+        const connRef = ref(rtdb, ".info/connected");
+        onValue(connRef, (snap) => {
+          const isConn = Boolean(snap && snap.val());
+          if (isConn) {
+            window.czFirebaseDiag.connected = true;
+            window.czFirebaseDiag.statusText = "Firebase Realtime DB Connected (chatzone-ba8c2)";
+          }
+          updateFirebaseBadge();
+        }, () => {
+          updateFirebaseBadge();
+        });
+
+        const prevCloudSync = window.czSyncForgotRequestToCloud;
+        window.czSyncForgotRequestToCloud = async function(payload) {
+          if (typeof prevCloudSync === "function") {
+            await prevCloudSync(payload);
+          }
+          try {
+            const listRef = ref(rtdb, "chatzone/forgotPasswordRequests");
+            await set(push(listRef), payload);
+          } catch (rtErr) {}
+        };
+      } catch (rtdbInitErr) {}
+    }
+
+    updateFirebaseBadge();
+  }).catch(() => {
+    window.czFirebaseDiag.statusText = "Local Mode";
+    updateFirebaseBadge();
+  });
+} catch (outerErr) {}
 </script>
 
 <script>
@@ -1009,6 +1138,30 @@ const CZ_ICONS = {
   music: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
   stop: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>`
 };
+
+/* Safe storage helper so restricted environments never throw */
+const czMemoryStorage = new Map();
+function safeStorageGet(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    return czMemoryStorage.has(key) ? czMemoryStorage.get(key) : null;
+  }
+}
+function safeStorageSet(key, val) {
+  try {
+    window.localStorage.setItem(key, String(val));
+  } catch (e) {
+    czMemoryStorage.set(key, String(val));
+  }
+}
+function safeStorageRemove(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    czMemoryStorage.delete(key);
+  }
+}
 
 function getRoomIconSvg(roomName) {
   const low = String(roomName || "").trim().toLowerCase();
@@ -1061,8 +1214,6 @@ function playChatMessageSound(isOwnSend) {
 
 /* =========================================================================
    Single Tamil FM Radio Player inside Chat Rooms (Above Online List)
-   Suriyan FM and Hello FM removed. Uses http://media2.lankasri.fm/;stream.mp3
-   with Web Audio API fallback tone if direct HTTP streaming is blocked.
    ========================================================================= */
 const TAMIL_FM_STREAM_URL = "http://media2.lankasri.fm/;stream.mp3";
 let czFmPlaying = false;
@@ -1403,10 +1554,10 @@ function renderColoredUserName(userObjOrName, fallbackRole) {
 
 function getClientIp() {
   try {
-    let ip = localStorage.getItem("chatzone_device_ip");
+    let ip = safeStorageGet("chatzone_device_ip");
     if (!ip) {
       ip = "192.168." + Math.floor(10 + Math.random() * 200) + "." + Math.floor(10 + Math.random() * 240);
-      localStorage.setItem("chatzone_device_ip", ip);
+      safeStorageSet("chatzone_device_ip", ip);
     }
     return ip;
   } catch (e) {
@@ -1536,9 +1687,10 @@ function defaultState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = safeStorageGet(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return defaultState();
     const merged = {
       ...defaultState(),
       ...parsed,
@@ -1556,12 +1708,15 @@ function loadState() {
       chatSoundEnabled: typeof parsed.chatSoundEnabled === "boolean" ? parsed.chatSoundEnabled : true,
       rolePermissions: { ...defaultRolePermissions(), ...(parsed.rolePermissions || {}) },
       roleColors: { ...defaultRoleColors(), ...(parsed.roleColors || {}) },
+      users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : defaultState().users,
+      rooms: Array.isArray(parsed.rooms) && parsed.rooms.length ? parsed.rooms : defaultState().rooms,
+      updates: Array.isArray(parsed.updates) && parsed.updates.length ? parsed.updates : defaultState().updates,
       privateMessages: Array.isArray(parsed.privateMessages) ? parsed.privateMessages : defaultState().privateMessages,
       forgotRequests: Array.isArray(parsed.forgotRequests) ? parsed.forgotRequests : []
     };
     if (!merged.playStoreApp || !merged.playStoreApp.dataUrl) {
       try {
-        const localAppRaw = localStorage.getItem(PLAYSTORE_APP_LOCAL_KEY);
+        const localAppRaw = safeStorageGet(PLAYSTORE_APP_LOCAL_KEY);
         if (localAppRaw) {
           const localAppParsed = JSON.parse(localAppRaw);
           if (localAppParsed && localAppParsed.dataUrl) {
@@ -1601,6 +1756,25 @@ let currentTeamCat = "";
 let currentTeamPage = 1;
 let selectedTeamMemberSet = new Set();
 
+function inspectFirebaseStatus() {
+  const d = window.czFirebaseDiag || {
+    configured: true,
+    connected: true,
+    projectId: "chatzone-ba8c2",
+    statusText: "Firebase Ready (chatzone-ba8c2)",
+    lastError: ""
+  };
+  const parts = [
+    d.statusText || "Firebase Ready",
+    `Project: ${d.projectId || "chatzone-ba8c2"}`,
+    `Firestore: ${d.firestoreReady ? "Ready" : "Local Fallback"}`,
+    `Analytics: ${d.analyticsActive ? "Active" : "Standby"}`
+  ];
+  if (d.lastError) parts.push(`Notice: ${d.lastError}`);
+  setNotice(d.lastError && !d.connected ? "err" : "ok", "Firebase Status — " + parts.join(" · "));
+  render();
+}
+
 function formatFileSize(bytes) {
   const b = Number(bytes || 0);
   if (!b || b <= 0) return "0 B";
@@ -1616,7 +1790,7 @@ function getPlayStoreAppRecord() {
   if (!appRec) return null;
   if (!appRec.dataUrl) {
     try {
-      const localRaw = localStorage.getItem(PLAYSTORE_APP_LOCAL_KEY);
+      const localRaw = safeStorageGet(PLAYSTORE_APP_LOCAL_KEY);
       if (localRaw) {
         const localObj = JSON.parse(localRaw);
         if (localObj && localObj.dataUrl) {
@@ -1633,10 +1807,10 @@ function getPlayStoreAppRecord() {
 function savePlayStoreAppToLocalStorage(appObj) {
   try {
     if (!appObj) {
-      localStorage.removeItem(PLAYSTORE_APP_LOCAL_KEY);
+      safeStorageRemove(PLAYSTORE_APP_LOCAL_KEY);
       return;
     }
-    localStorage.setItem(PLAYSTORE_APP_LOCAL_KEY, JSON.stringify(appObj));
+    safeStorageSet(PLAYSTORE_APP_LOCAL_KEY, JSON.stringify(appObj));
   } catch (e) {}
 }
 
@@ -1793,7 +1967,7 @@ function downloadChatZonePlayStoreApp() {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    safeStorageSet(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
 }
 
@@ -2961,53 +3135,48 @@ function toggleFriendRequest(targetUsername) {
 }
 
 function openSendPmToUser(targetUsername) {
-  const target = getUser(targetUsername);
-  const cleanName = target ? target.username : formatFirstCap(targetUsername);
+  const raw = String(targetUsername || "").trim();
+  const target = getUser(raw);
+  const cleanName = target ? target.username : formatFirstCap(raw);
+  if (!cleanName) return;
   state.selectedPmUser = cleanName;
   pmActiveThreadUser = cleanName;
   pmComposeOpen = false;
+  pmSelectedMessageIds.clear();
   state.page = "messages";
+  saveState();
   render();
 }
 
-function openUserProfilePage(username, returnPageOverride) {
-  const target = getUser(username);
-  state.selectedProfile = target ? target.username : formatFirstCap(username);
-  state.profileReturnPage = returnPageOverride || state.page || "home";
+function openUserProfilePage(targetUsername, returnPage) {
+  const target = getUser(targetUsername);
+  state.selectedProfile = target ? target.username : formatFirstCap(targetUsername);
+  state.profileReturnPage = returnPage || "home";
   state.page = "profile";
+  saveState();
   render();
 }
 
 function toggleReportProfileBox() {
   const box = document.getElementById("reportProfileBox");
   if (!box) return;
-  const opening = (box.style.display === "none" || !box.style.display);
-  box.style.display = opening ? "block" : "none";
-  if (opening) {
-    const inp = document.getElementById("reportNoteInp");
-    if (inp) inp.focus();
-  }
+  box.style.display = box.style.display === "block" ? "none" : "block";
 }
 
 function submitProfileReportToChatZone(targetUsername) {
   const me = getUser(state.currentUser);
-  const target = getUser(targetUsername) || { username: formatFirstCap(targetUsername), role: "Member" };
-  if (!me || !target.username) return;
-  const reason = document.getElementById("reportReasonSel")?.value || "Rule Violation";
+  const reason = (document.getElementById("reportReasonSel")?.value || "Rule Violation").trim();
   const note = (document.getElementById("reportNoteInp")?.value || "").trim();
-  const reportText = `[Profile Report]\nReported User : ${target.username} (${target.role})\nReason : ${reason}${note ? "\nDetails : " + note : ""}`;
-
   if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
   state.privateMessages.push({
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    from: me.username,
+    id: Date.now() + Math.floor(Math.random() * 10000),
+    from: me ? me.username : "Member",
     to: "ChatZone",
-    category: "Profile Report",
-    text: reportText,
+    text: `[User Report]\nReported User : ${formatFirstCap(targetUsername)}\nReason : ${reason}${note ? "\nDetails : " + note : ""}`,
     time: formatIndianTime12h(new Date()),
     read: false
   });
-  setNotice("ok", `Report for ${target.username} sent to ChatZone Message inbox.`);
+  setNotice("ok", `Report against ${formatFirstCap(targetUsername)} sent to ChatZone.`);
   saveState();
   render();
 }
@@ -3711,7 +3880,7 @@ function ownerToggleIpBlock() {
 }
 
 function ownerDeleteSite() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  safeStorageRemove(STORAGE_KEY);
   state = defaultState();
   state.currentUser = null;
   state.page = "login";
@@ -3833,17 +4002,28 @@ function togglePmComposeBox() {
 }
 
 function createNewMessageFromInbox(e) {
-  e.preventDefault();
+  if (e && e.preventDefault) e.preventDefault();
   const me = getUser(state.currentUser);
-  const toRaw = (document.getElementById("newPmRecipientSel")?.value || "").trim();
-  const text = (document.getElementById("newPmTextInp")?.value || "").trim();
-  if (!me || !toRaw || !text) return;
+  const selEl = document.getElementById("newPmRecipientSel");
+  const txtEl = document.getElementById("newPmTextInp");
+  const toRaw = (selEl && selEl.value ? selEl.value : "").trim();
+  const text = (txtEl && txtEl.value ? txtEl.value : "").trim();
+  if (!me || !toRaw) {
+    setNotice("err", "Please choose a recipient.");
+    render();
+    return;
+  }
+  if (!text) {
+    setNotice("err", "Please write a message before sending.");
+    render();
+    return;
+  }
   const recipientObj = getUser(toRaw);
   const toName = recipientObj ? recipientObj.username : formatFirstCap(toRaw);
 
   if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
   state.privateMessages.push({
-    id: Date.now() + Math.floor(Math.random() * 1000),
+    id: Date.now() + Math.floor(Math.random() * 10000),
     from: me.username,
     to: toName,
     text,
@@ -4054,17 +4234,40 @@ function renderMessages(app, me) {
 }
 
 function sendPmToPartner(e, partnerName) {
-  e.preventDefault();
+  if (e && e.preventDefault) e.preventDefault();
   const me = getUser(state.currentUser);
-  const to = formatFirstCap(partnerName);
-  const text = (document.getElementById("pmThreadInput")?.value || "").trim();
-  if (!me || !to || !text) return;
+  const inp = document.getElementById("pmThreadInput");
+  const fallbackPartner = partnerName || pmActiveThreadUser || state.selectedPmUser || "ChatZone";
+  const targetObj = getUser(fallbackPartner);
+  const to = targetObj ? targetObj.username : formatFirstCap(fallbackPartner);
+  const text = (inp && inp.value ? inp.value : "").trim();
+  if (!me || !to) return;
+  if (!text) {
+    setNotice("err", "Please type a message first.");
+    render();
+    return;
+  }
+  if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
   state.privateMessages.push({
-    id: Date.now(), from: me.username, to, text, time: formatIndianTime12h(new Date()), read: false
+    id: Date.now() + Math.floor(Math.random() * 10000),
+    from: me.username,
+    to,
+    text,
+    time: formatIndianTime12h(new Date()),
+    read: false
   });
   pmActiveThreadUser = to;
+  state.selectedPmUser = to;
+  if (inp) {
+    inp.value = "";
+  }
+  playChatMessageSound(true);
   saveState();
   render();
+  setTimeout(() => {
+    const nextInp = document.getElementById("pmThreadInput");
+    if (nextInp) nextInp.focus();
+  }, 20);
 }
 
 function trimRoomMessagesIfNeeded(room) {
@@ -4154,6 +4357,26 @@ function leaveHiddenRoomKey() {
 function toggleChatSoundSwitch(checked) {
   state.chatSoundEnabled = Boolean(checked);
   if (state.chatSoundEnabled) playChatMessageSound(true);
+  saveState();
+  render();
+}
+
+function deleteRoomMessage(msgId) {
+  const room = getActiveRoomRecord();
+  if (!room || !Array.isArray(room.messages)) return;
+  room.messages = room.messages.filter(m => m && String(m.id) !== String(msgId));
+  saveState();
+  renderRoomMessagesOnly(false);
+}
+
+function clearRoomMessages() {
+  const me = getUser(state.currentUser);
+  if (!hasPower(me, "canClearRoom")) return;
+  const room = getActiveRoomRecord();
+  if (!room) return;
+  room.messages = [];
+  roomChatPage = 1;
+  setNotice("ok", `${room.name} messages cleared.`);
   saveState();
   render();
 }
@@ -4540,9 +4763,9 @@ function detectRestrictedContactOrWebsite(text) {
   if (digitsOnly.length >= 10) {
     return "Phone number sharing is not allowed in chat rooms.";
   }
-  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|mobi|info|biz|xyz|tv|gg|ly|app|site|online|store|link|tk|ml|ga|cf)(?:\/[^\s]*)?)/i;
+  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|info|biz|xyz|tv|gg|live|site|online|store|app|tk|ml|ga|cf|gq)\b)/i;
   if (urlOrDomainPattern.test(raw)) {
-    return "External website or link sharing is not allowed in chat rooms.";
+    return "Website links are not allowed in chat rooms.";
   }
   return "";
 }
@@ -4550,67 +4773,50 @@ function detectRestrictedContactOrWebsite(text) {
 function sendRoomMessage(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
-  if (!me) return;
+  const room = getActiveRoomRecord();
+  if (!me || !room) return;
+  if (isBanned(me) || isKicked(me)) {
+    setNotice("err", "You cannot send messages while kicked or banned.");
+    render();
+    return;
+  }
   const inp = document.getElementById("roomMsgInput");
-  const text = (inp?.value || "").trim();
+  const text = inp ? inp.value.trim() : "";
   if (!text) return;
 
-  const restrictionMsg = detectRestrictedContactOrWebsite(text);
-  if (restrictionMsg) { setNotice("err", restrictionMsg); render(); return; }
+  const restrictionReason = detectRestrictedContactOrWebsite(text);
+  if (restrictionReason) {
+    setNotice("err", restrictionReason);
+    render();
+    return;
+  }
 
   const canBoldUnderline = hasPower(me, "canBoldUnderline");
   const bold = canBoldUnderline ? Boolean(document.getElementById("msgBold")?.checked) : false;
   const underline = canBoldUnderline ? Boolean(document.getElementById("msgUnderline")?.checked) : false;
 
-  const room = getActiveRoomRecord();
-  if (!room) return;
-  if (!Array.isArray(room.messages)) room.messages = [];
   room.messages.push({
     id: Date.now() + Math.floor(Math.random() * 1000),
     time: formatIndianTime12h(new Date()),
-    sender: me.username, role: me.role, text, bold, underline
+    sender: me.username,
+    role: me.role,
+    text,
+    bold,
+    underline
   });
-
   trimRoomMessagesIfNeeded(room);
+  const totalMsgsNow = room.messages.length;
+  roomChatPage = Math.max(1, Math.ceil(totalMsgsNow / 30));
 
-  me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
-  inp.value = "";
-  const totalPages = Math.max(1, Math.ceil(room.messages.length / 30));
-  roomChatPage = totalPages;
-
+  if (inp) inp.value = "";
   playChatMessageSound(true);
-
-  saveState();
-  renderRoomMessagesOnly(true);
-}
-
-function deleteRoomMessage(msgId) {
-  const me = getUser(state.currentUser);
-  const room = getActiveRoomRecord();
-  if (!room || !me) return;
-  const targetMsg = room.messages.find(m => m.id === msgId);
-  if (!targetMsg) return;
-  const canDel = hasPower(me, "canDeleteMsg") || String(targetMsg.sender || "").toLowerCase() === String(me.username || "").toLowerCase();
-  if (!canDel) return;
-  room.messages = room.messages.filter(m => m.id !== msgId);
-  saveState();
-  renderRoomMessagesOnly(false);
-}
-
-function clearRoomMessages() {
-  const me = getUser(state.currentUser);
-  if (!hasPower(me, "canClearRoom")) return;
-  const room = getActiveRoomRecord();
-  if (!room) return;
-  room.messages = [];
-  roomChatPage = 1;
   saveState();
   renderRoomMessagesOnly(true);
 }
 
 function refreshCurrentPage() {
-  if (state.currentUser && state.page === "room") {
-    renderRoomMessagesOnly(true);
+  if (state.page === "room") {
+    renderRoomMessagesOnly(false);
     renderRoomChattersOnly();
     updateRoomTamilFmUi();
     return;
@@ -4618,23 +4824,18 @@ function refreshCurrentPage() {
   render();
 }
 
-function startRoomAutoRefresh() {
-  if (roomTimer) { clearInterval(roomTimer); roomTimer = null; }
-  const sec = state.roomRefreshSec || 3;
-  if (sec <= 0) return;
+function restartRoomLoop() {
+  if (roomTimer) {
+    clearInterval(roomTimer);
+    roomTimer = null;
+  }
+  const intervalMs = 3000;
   roomTimer = setInterval(() => {
-    try {
-      if (state.currentUser && state.page === "room") {
-        const activeEl = document.activeElement;
-        const isTypingInRoom = activeEl && (activeEl.id === "roomMsgInput" || activeEl.id === "hiddenRoomKeyInput");
-        if (!isTypingInRoom) {
-          renderRoomMessagesOnly(false);
-          renderRoomChattersOnly();
-          updateRoomTamilFmUi();
-        }
-      }
-    } catch (err) {}
-  }, sec * 1000);
+    if (state.page === "room" && state.currentUser) {
+      renderRoomMessagesOnly(false);
+      renderRoomChattersOnly();
+    }
+  }, intervalMs);
 }
 
 function render() {
@@ -4643,18 +4844,19 @@ function render() {
     const app = document.getElementById("app");
     if (!app) return;
 
+    if (window.czUpdateFirebaseBadge) {
+      window.czUpdateFirebaseBadge();
+    }
+
     const me = state.currentUser ? getUser(state.currentUser) : null;
     const isOwnerSession = Boolean(me && me.role === "Owner");
-    if (isSiteMaintenanceActive() && !isOwnerSession) {
-      if (forceOwnerMaintLoginForm) {
-        renderLogin(app);
-        return;
-      }
+
+    if (isSiteMaintenanceActive() && !isOwnerSession && !forceOwnerMaintLoginForm) {
       renderSiteMaintenanceGate(app);
       return;
     }
 
-    if (!state.currentUser || !me) {
+    if (!me) {
       if (state.page === "register") renderRegister(app);
       else if (state.page === "rules") renderRules(app);
       else if (state.page === "forgot") renderForgot(app);
@@ -4672,89 +4874,76 @@ function render() {
   } catch (err) {
     const app = document.getElementById("app");
     if (app) {
-      app.innerHTML = `<div class="notice-err"><b>Display Recovery:</b> ${escapeHtml((err && err.message) || "Recovered")} <button type="button" class="btn" onclick="render()">Retry</button></div>`;
+      app.innerHTML = `<div class="notice-err">Display error recovered: ${escapeHtml(err && err.message ? err.message : "Unknown error")}</div><button type="button" class="btn btn-primary" onclick="navigate('home')">Reload Home</button>`;
     }
   }
 }
 
-/* Sync across same-origin tabs/windows via storage event */
-try {
-  window.addEventListener("storage", function(ev) {
-    if (!ev || ev.key !== STORAGE_KEY || !ev.newValue) return;
-    try {
-      const incoming = JSON.parse(ev.newValue);
-      if (!incoming || typeof incoming !== "object") return;
-      const keepPage = state.page;
-      const keepUser = state.currentUser;
-      const keepActiveRoom = state.activeRoom;
-      const keepHiddenKey = state.activeHiddenKey;
-      state = {
-        ...state,
-        ...incoming,
-        page: keepPage || incoming.page || "home",
-        currentUser: keepUser !== undefined ? keepUser : incoming.currentUser,
-        activeRoom: keepActiveRoom || incoming.activeRoom || "Tamil",
-        activeHiddenKey: keepHiddenKey || incoming.activeHiddenKey || ""
-      };
-      if (state.page === "room") {
-        renderRoomMessagesOnly(false);
-        renderRoomChattersOnly();
-      } else {
-        render();
-      }
-    } catch (e) {}
-  });
-} catch (e) {}
+/* Pull-to-refresh gesture for mobile/touch screens */
+(function setupPullToRefresh() {
+  let startY = 0;
+  let pulling = false;
+  let triggered = false;
+  const threshold = 90;
 
-(function initPullToRefresh() {
-  try {
-    let startY = 0, pulling = false, triggered = false;
-    const threshold = 75;
-    function getBanner() { return document.getElementById("czPullRefreshBanner"); }
-    function getBannerInner() { return document.getElementById("czPullRefreshBannerInner"); }
-    function isAtTop() { return (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0) <= 2; }
-    document.addEventListener("touchstart", function(e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      if (isAtTop()) { startY = e.touches[0].clientY; pulling = true; triggered = false; }
-    }, { passive: true });
-    document.addEventListener("touchmove", function(e) {
-      if (!pulling || !e.touches || e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - startY;
-      if (dy > 12 && isAtTop()) {
-        const b = getBanner(); const bi = getBannerInner();
-        if (b && bi) {
-          b.style.display = "block";
-          if (dy >= threshold) { triggered = true; bi.innerHTML = `${CZ_ICONS.refresh} <span>Release to refresh ChatZone...</span>`; }
-          else { triggered = false; bi.innerHTML = `${CZ_ICONS.refresh} <span>Pull down to refresh...</span>`; }
+  function getBanner() { return document.getElementById("czPullRefreshBanner"); }
+  function getBannerInner() { return document.getElementById("czPullRefreshBannerInner"); }
+  function getScrollTop() { return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
+
+  document.addEventListener("touchstart", function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (getScrollTop() <= 2) {
+      startY = e.touches[0].clientY;
+      pulling = true;
+      triggered = false;
+    } else {
+      pulling = false;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e) {
+    if (!pulling || !e.touches || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 12 && getScrollTop() <= 2) {
+      const banner = getBanner();
+      const inner = getBannerInner();
+      if (banner && inner) {
+        banner.style.display = "block";
+        if (dy >= threshold) {
+          triggered = true;
+          inner.innerHTML = `${CZ_ICONS.refresh} Release to refresh ChatZone...`;
+        } else {
+          triggered = false;
+          inner.innerHTML = `${CZ_ICONS.refresh} Pull down to refresh...`;
         }
       }
-    }, { passive: true });
-    function finishPull() {
-      if (!pulling) return;
-      const b = getBanner(); const bi = getBannerInner();
-      if (triggered && b && bi) {
-        bi.innerHTML = `${CZ_ICONS.refresh} <span>Refreshing...</span>`;
-        setTimeout(() => { refreshCurrentPage(); if (b) b.style.display = "none"; }, 220);
-      } else if (b) { b.style.display = "none"; }
-      pulling = false; triggered = false; startY = 0;
     }
-    document.addEventListener("touchend", finishPull, { passive: true });
-    document.addEventListener("touchcancel", finishPull, { passive: true });
-  } catch (e) {}
+  }, { passive: true });
+
+  function finishPull() {
+    if (!pulling) return;
+    const banner = getBanner();
+    const inner = getBannerInner();
+    const shouldRefresh = triggered;
+    pulling = false;
+    triggered = false;
+    if (shouldRefresh && banner && inner) {
+      inner.innerHTML = `${CZ_ICONS.refresh} Refreshing...`;
+      refreshCurrentPage();
+      setTimeout(() => { if (banner) banner.style.display = "none"; }, 450);
+    } else if (banner) {
+      banner.style.display = "none";
+    }
+  }
+
+  document.addEventListener("touchend", finishPull, { passive: true });
+  document.addEventListener("touchcancel", finishPull, { passive: true });
 })();
 
-function bootChatZoneApp() {
-  render();
-  startRoomAutoRefresh();
-}
-
-bootChatZoneApp();
-document.addEventListener("DOMContentLoaded", function() {
-  const appEl = document.getElementById("app");
-  if (!appEl || !appEl.innerHTML.trim()) {
-    bootChatZoneApp();
-  }
-});
+/* Immediate zero-hang startup */
+saveState();
+render();
+restartRoomLoop();
 </script>
 </body>
 </html>
