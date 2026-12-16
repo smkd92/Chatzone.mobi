@@ -4763,9 +4763,9 @@ function detectRestrictedContactOrWebsite(text) {
   if (digitsOnly.length >= 10) {
     return "Phone number sharing is not allowed in chat rooms.";
   }
-  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|info|biz|xyz|tv|gg|live|site|online|store|app|tk|ml|ga|cf|gq)\b)/i;
-  if (urlOrDomainPattern.test(raw)) {
-    return "Website links are not allowed in chat rooms.";
+  const websitePattern = /(?:https?:\/\/|www\.|[a-z0-9-]+\.(?:com|in|net|org|co|io|xyz|me|info|biz|tv|online|site|website|app|tech|store|shop|live|club|uk|us|ca|au|de|fr|jp|ru|br|cn)(?:\/|\b))/i;
+  if (websitePattern.test(raw)) {
+    return "Website URLs / links are not allowed in chat rooms.";
   }
   return "";
 }
@@ -4774,176 +4774,136 @@ function sendRoomMessage(e) {
   e.preventDefault();
   const me = getUser(state.currentUser);
   const room = getActiveRoomRecord();
-  if (!me || !room) return;
-  if (isBanned(me) || isKicked(me)) {
-    setNotice("err", "You cannot send messages while kicked or banned.");
-    render();
-    return;
-  }
   const inp = document.getElementById("roomMsgInput");
-  const text = inp ? inp.value.trim() : "";
-  if (!text) return;
+  const text = (inp?.value || "").trim();
+  if (!text || !me || !room) return;
+  if (isBanned(me) || isKicked(me)) return;
 
-  const restrictionReason = detectRestrictedContactOrWebsite(text);
-  if (restrictionReason) {
-    setNotice("err", restrictionReason);
-    render();
-    return;
+  if (me.role !== "Owner") {
+    const violationMsg = detectRestrictedContactOrWebsite(text);
+    if (violationMsg) {
+      setNotice("err", violationMsg);
+      render();
+      return;
+    }
   }
 
   const canBoldUnderline = hasPower(me, "canBoldUnderline");
-  const bold = canBoldUnderline ? Boolean(document.getElementById("msgBold")?.checked) : false;
-  const underline = canBoldUnderline ? Boolean(document.getElementById("msgUnderline")?.checked) : false;
+  const bold = canBoldUnderline && Boolean(document.getElementById("msgBold")?.checked);
+  const underline = canBoldUnderline && Boolean(document.getElementById("msgUnderline")?.checked);
 
   room.messages.push({
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    time: formatIndianTime12h(new Date()),
-    sender: me.username,
-    role: me.role,
-    text,
-    bold,
-    underline
+    id: Date.now(), time: formatIndianTime12h(new Date()), sender: me.username, role: me.role,
+    text, bold, underline
   });
-  trimRoomMessagesIfNeeded(room);
-  const totalMsgsNow = room.messages.length;
-  roomChatPage = Math.max(1, Math.ceil(totalMsgsNow / 30));
 
-  if (inp) inp.value = "";
+  trimRoomMessagesIfNeeded(room);
+
   playChatMessageSound(true);
+
+  const visibleAfterSend = room.messages.filter(m => !isUserBlocked(me, m.sender));
+  roomChatPage = Math.max(1, Math.ceil(visibleAfterSend.length / 30));
+
+  inp.value = "";
   saveState();
   renderRoomMessagesOnly(true);
+  inp.focus();
 }
 
 function refreshCurrentPage() {
   if (state.page === "room") {
-    renderRoomMessagesOnly(false);
+    renderRoomMessagesOnly(true);
     renderRoomChattersOnly();
-    updateRoomTamilFmUi();
     return;
   }
   render();
 }
 
-function restartRoomLoop() {
-  if (roomTimer) {
-    clearInterval(roomTimer);
-    roomTimer = null;
-  }
-  const intervalMs = 3000;
-  roomTimer = setInterval(() => {
-    if (state.page === "room" && state.currentUser) {
+function syncRoomAutoTimer() {
+  if (roomTimer) { clearInterval(roomTimer); roomTimer = null; }
+  if (state.page === "room" && state.currentUser && state.roomRefreshSec > 0) {
+    roomTimer = setInterval(() => {
+      const inp = document.getElementById("roomMsgInput");
+      if (inp && document.activeElement === inp && inp.value.trim().length > 0) return;
       renderRoomMessagesOnly(false);
       renderRoomChattersOnly();
-    }
-  }, intervalMs);
+    }, state.roomRefreshSec * 1000);
+  }
 }
 
 function render() {
-  try {
-    normalizeAllNamesInState();
-    const app = document.getElementById("app");
-    if (!app) return;
+  const app = document.getElementById("app");
+  if (!app) return;
+  normalizeAllNamesInState();
 
-    if (window.czUpdateFirebaseBadge) {
-      window.czUpdateFirebaseBadge();
-    }
+  const loggedUser = state.currentUser ? getUser(state.currentUser) : null;
+  const isOwnerLogged = Boolean(loggedUser && loggedUser.role === "Owner");
 
-    const me = state.currentUser ? getUser(state.currentUser) : null;
-    const isOwnerSession = Boolean(me && me.role === "Owner");
-
-    if (isSiteMaintenanceActive() && !isOwnerSession && !forceOwnerMaintLoginForm) {
-      renderSiteMaintenanceGate(app);
-      return;
-    }
-
-    if (!me) {
-      if (state.page === "register") renderRegister(app);
-      else if (state.page === "rules") renderRules(app);
-      else if (state.page === "forgot") renderForgot(app);
-      else if (state.page === "verify") renderVerify(app);
-      else renderLogin(app);
-      return;
-    }
-
-    if (state.page === "online") renderOnline(app, me);
-    else if (state.page === "profile") renderProfile(app, me);
-    else if (state.page === "cp") renderControlPanel(app, me);
-    else if (state.page === "messages") renderMessages(app, me);
-    else if (state.page === "room") renderRoom(app, me);
-    else renderHome(app, me);
-  } catch (err) {
-    const app = document.getElementById("app");
-    if (app) {
-      app.innerHTML = `<div class="notice-err">Display error recovered: ${escapeHtml(err && err.message ? err.message : "Unknown error")}</div><button type="button" class="btn btn-primary" onclick="navigate('home')">Reload Home</button>`;
-    }
+  if (isSiteMaintenanceActive() && !isOwnerLogged && !forceOwnerMaintLoginForm) {
+    renderSiteMaintenanceGate(app);
+    return;
   }
+
+  if (!loggedUser) {
+    state.currentUser = null;
+    if (!["login", "register", "rules", "forgot", "verify"].includes(state.page)) state.page = "login";
+    if (state.page === "register") renderRegister(app);
+    else if (state.page === "rules") renderRules(app);
+    else if (state.page === "forgot") renderForgot(app);
+    else if (state.page === "verify") renderVerify(app);
+    else renderLogin(app);
+    return;
+  }
+
+  if (!isBotUsername(loggedUser.username)) loggedUser.online = true;
+
+  if (state.page === "online") renderOnline(app, loggedUser);
+  else if (state.page === "profile") renderProfile(app, loggedUser);
+  else if (state.page === "cp") renderControlPanel(app, loggedUser);
+  else if (state.page === "messages") renderMessages(app, loggedUser);
+  else if (state.page === "room") renderRoom(app, loggedUser);
+  else renderHome(app, loggedUser);
+
+  syncRoomAutoTimer();
 }
 
-/* Pull-to-refresh gesture for mobile/touch screens */
-(function setupPullToRefresh() {
+/* Pull-to-refresh at the very top of page */
+(function initChatZonePullToRefresh() {
   let startY = 0;
   let pulling = false;
-  let triggered = false;
-  const threshold = 90;
-
-  function getBanner() { return document.getElementById("czPullRefreshBanner"); }
-  function getBannerInner() { return document.getElementById("czPullRefreshBannerInner"); }
-  function getScrollTop() { return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0); }
-
-  document.addEventListener("touchstart", function(e) {
-    if (!e.touches || e.touches.length !== 1) return;
-    if (getScrollTop() <= 2) {
+  window.addEventListener("touchstart", function(e) {
+    if (window.scrollY <= 0 && e.touches && e.touches.length === 1) {
       startY = e.touches[0].clientY;
       pulling = true;
-      triggered = false;
     } else {
       pulling = false;
     }
   }, { passive: true });
 
-  document.addEventListener("touchmove", function(e) {
-    if (!pulling || !e.touches || e.touches.length !== 1) return;
+  window.addEventListener("touchmove", function(e) {
+    if (!pulling || !e.touches || !e.touches.length) return;
     const dy = e.touches[0].clientY - startY;
-    if (dy > 12 && getScrollTop() <= 2) {
-      const banner = getBanner();
-      const inner = getBannerInner();
-      if (banner && inner) {
-        banner.style.display = "block";
-        if (dy >= threshold) {
-          triggered = true;
-          inner.innerHTML = `${CZ_ICONS.refresh} Release to refresh ChatZone...`;
-        } else {
-          triggered = false;
-          inner.innerHTML = `${CZ_ICONS.refresh} Pull down to refresh...`;
-        }
-      }
+    const banner = document.getElementById("czPullRefreshBanner");
+    const inner = document.getElementById("czPullRefreshBannerInner");
+    if (dy > 45 && window.scrollY <= 0 && banner && inner) {
+      banner.style.display = "block";
+      inner.innerHTML = dy > 95 ? `${CZ_ICONS.refresh} Release to Refresh Page` : `${CZ_ICONS.refresh} Pull down to Refresh`;
     }
   }, { passive: true });
 
-  function finishPull() {
+  window.addEventListener("touchend", function(e) {
+    const banner = document.getElementById("czPullRefreshBanner");
+    if (banner) banner.style.display = "none";
     if (!pulling) return;
-    const banner = getBanner();
-    const inner = getBannerInner();
-    const shouldRefresh = triggered;
     pulling = false;
-    triggered = false;
-    if (shouldRefresh && banner && inner) {
-      inner.innerHTML = `${CZ_ICONS.refresh} Refreshing...`;
+    const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
+    if (endY - startY > 95 && window.scrollY <= 0) {
       refreshCurrentPage();
-      setTimeout(() => { if (banner) banner.style.display = "none"; }, 450);
-    } else if (banner) {
-      banner.style.display = "none";
     }
-  }
-
-  document.addEventListener("touchend", finishPull, { passive: true });
-  document.addEventListener("touchcancel", finishPull, { passive: true });
+  }, { passive: true });
 })();
 
-/* Immediate zero-hang startup */
-saveState();
 render();
-restartRoomLoop();
 </script>
 </body>
 </html>
