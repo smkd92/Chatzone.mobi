@@ -102,56 +102,27 @@
     font-weight: bold;
     font-size: 13px;
     border-radius: 0px !important;
+    -webkit-border-radius: 0px !important;
+    -moz-border-radius: 0px !important;
     border: none;
     border-top: 1px solid #57a352;
     border-bottom: 2px solid #2e6b2a;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     box-shadow: none;
   }
 
-  .cz-sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+  .cz-header-sync-tag {
     font-size: 10px;
     font-weight: bold;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.18);
     color: #ffffff;
-    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 2px 7px;
+    border-radius: 10px;
     white-space: nowrap;
-  }
-
-  .cz-sync-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ffeb3b;
-    display: inline-block;
-  }
-
-  .cz-sync-pill.live .cz-sync-dot {
-    background: #69f0ae;
-    box-shadow: 0 0 6px #69f0ae;
-  }
-
-  .cz-sync-pill.syncing .cz-sync-dot {
-    background: #40c4ff;
-    animation: czPulseDot 0.7s infinite alternate;
-  }
-
-  .cz-sync-pill.err .cz-sync-dot {
-    background: #ff5252;
-    box-shadow: 0 0 6px #ff5252;
-  }
-
-  @keyframes czPulseDot {
-    from { opacity: 0.35; transform: scale(0.85); }
-    to { opacity: 1; transform: scale(1.2); }
   }
 
   .content {
@@ -262,7 +233,7 @@
     background: #b71c1c;
   }
 
-  /* Multi-station FM player inside Chat Rooms (above online list) */
+  /* Single Tamil FM player inside Chat Rooms (above online list) */
   .cz-fm-banner {
     margin-top: 10px;
     margin-bottom: 8px;
@@ -296,30 +267,6 @@
     color: #37474f;
     font-weight: bold;
     line-height: 1.35;
-  }
-
-  .cz-fm-stations-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 7px;
-  }
-
-  .cz-fm-station-chip {
-    padding: 4px 9px;
-    font-size: 11px;
-    font-weight: bold;
-    border-radius: 14px;
-    border: 1px solid #81c784;
-    background: #ffffff;
-    color: #1b5e20;
-    cursor: pointer;
-  }
-
-  .cz-fm-station-chip.active {
-    background: #1b5e20;
-    color: #ffffff;
-    border-color: #1b5e20;
   }
 
   .cz-fm-controls-row {
@@ -393,11 +340,6 @@
     font-size: 11px;
     color: #444444;
     border-radius: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
   }
 
   .footer-bar .cz-chat-red {
@@ -449,6 +391,7 @@
     font-size: 12px;
   }
 
+  /* Chatzone Play Store section */
   .cz-playstore-box {
     margin-top: 12px;
     padding: 8px 9px;
@@ -485,6 +428,10 @@
     cursor: pointer;
   }
 
+  .cz-app-download-link:hover {
+    color: #0d47a1;
+  }
+
   .cz-new-badge {
     display: inline-block;
     background: #d32f2f;
@@ -500,10 +447,17 @@
   }
 
   @keyframes czNewBlink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.25; transform: scale(0.95); }
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.25;
+      transform: scale(0.95);
+    }
   }
 
+  /* Separate sub-menus inside Owner Tools */
   .cz-owner-submenu-bar {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -657,6 +611,7 @@
     font-weight: bold;
   }
 
+  /* Bottom logout bar WITHOUT any "(New)" badge */
   .logout-bottom-wrap {
     margin-top: 12px;
     padding-top: 8px;
@@ -837,6 +792,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 1px 2px rgba(142, 0, 0, 0.2);
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .cz-profile-red-btn:hover {
+    background: #b71c1c;
+  }
+
+  .cz-profile-red-btn:active {
+    background: #8e0000;
+    transform: translateY(1px);
   }
 
   .cz-profile-kick-btn {
@@ -856,6 +822,10 @@
     gap: 4px;
   }
 
+  .cz-profile-kick-btn:hover {
+    background: #e65100;
+  }
+
   .cz-profile-ban-btn {
     width: 130px;
     height: 26px;
@@ -871,6 +841,10 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
+  }
+
+  .cz-profile-ban-btn:hover {
+    background: #8e0000;
   }
 
   .cz-edit-profile-modal-backdrop {
@@ -953,1022 +927,54 @@
 <body>
 <div class="wap-wrap">
   <div id="czPullRefreshBanner"><span id="czPullRefreshBannerInner"></span></div>
-  <div id="czLivePingToast" style="display:none;position:fixed;top:42px;left:50%;transform:translateX(-50%);z-index:99999;background:#1b5e20;color:#ffffff;border:2px solid #a5d6a7;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,0.35);max-width:92%;text-align:center;"></div>
   <header class="top-bar cz-header-rect" role="banner">
     <span onclick="goHomeOrLogin()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
       <svg class="cz-ico cz-ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>ChatZone</span>
     </span>
-    <span id="czLiveSyncPill" class="cz-sync-pill" onclick="openCloudSyncSettingsFromPill()" title="Multi-Mobile Live Sync Status">
-      <span class="cz-sync-dot"></span>
-      <span id="czLiveSyncLabel">Connecting...</span>
-    </span>
+    <span id="czHeaderSyncTag" class="cz-header-sync-tag">Local + Sync</span>
   </header>
-  <div id="app" class="content"><div style="padding:10px;color:#37474f;">Loading ChatZone...</div></div>
+  <div id="app" class="content"></div>
   <div class="footer-bar">
     <b>Powered by <span class="cz-chat-red">Chat</span><span class="cz-zone-green">Zone</span></b>
-    <span id="czFooterSyncInfo" style="font-size:10px;color:#555;">Live Multi-Mobile Sync</span>
   </div>
 </div>
 
-<!-- Granular Cross-Device Real-Time Cloud Sync Engine (Firebase Firestore + Zero-Config Cloud Relay + Retry Queue) -->
+<!-- Optional non-blocking Firebase hook for Forgot Password requests -->
 <script type="module">
-const CUSTOM_FB_CFG_KEY = "chatzone_custom_firebase_cfg_v1";
-const SYNC_CHANNEL_STORAGE_KEY = "chatzone_sync_channel_id_v1";
-const DEFAULT_PUBLIC_SYNC_CHANNEL = "chatzone-wap-global-live-sync-2026";
-const DEVICE_UID = "cz_mob_" + Math.random().toString(36).slice(2, 9) + "_" + Date.now().toString(36);
+try {
+  const cfg = window.CZ_FIREBASE_CONFIG || (typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null);
+  if (cfg && cfg.apiKey && cfg.databaseURL) {
+    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js").then(({ initializeApp }) => {
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js").then(({ getAuth, signInAnonymously }) => {
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js").then(({ getDatabase, ref, push, set }) => {
+          window.czSyncForgotRequestToCloud = async function(payload) {
+            try {
+              const appInstance = initializeApp(cfg, "czForgotSyncApp_" + Date.now());
+              const authInstance = getAuth(appInstance);
+              await signInAnonymously(authInstance);
+              const dbInstance = getDatabase(appInstance);
+              const listRef = ref(dbInstance, "chatzone/forgotPasswordRequests");
+              const newItemRef = push(listRef);
+              await set(newItemRef, payload);
 
-let syncEngineState = {
-  mode: "initializing", // "firestore" | "cloud-relay" | "offline"
-  connected: false,
-  syncing: false,
-  lastSyncedAt: 0,
-  lastSentAt: 0,
-  lastReceivedAt: 0,
-  sentPacketsCount: 0,
-  receivedPacketsCount: 0,
-  channelId: localStorage.getItem(SYNC_CHANNEL_STORAGE_KEY) || DEFAULT_PUBLIC_SYNC_CHANNEL,
-  firestoreConfigured: false,
-  firestoreStatus: "Not configured (Using Built-in Cloud Relay)",
-  relayStatus: "Connecting...",
-  error: "",
-  activeDevices: {}
-};
-
-let firestoreDb = null;
-let firestoreModules = null;
-let firestoreUnsubs = [];
-let sseSource = null;
-let relayPollTimer = null;
-let heartbeatTimer = null;
-let retryQueueTimer = null;
-let debouncePushTimer = null;
-let isApplyingRemote = false;
-
-const processedPacketIds = new Set();
-const retryOutboundQueue = [];
-let lastKnownSnapshots = {
-  roomMsgKeys: new Set(),
-  pmMsgIds: new Set(),
-  updateIds: new Set(),
-  userHashes: new Map(),
-  settingsHash: ""
-};
-
-function showLivePingBanner(text, isError) {
-  const el = document.getElementById("czLivePingToast");
-  if (!el) return;
-  el.style.background = isError ? "#b71c1c" : "#1b5e20";
-  el.style.borderColor = isError ? "#ffcdd2" : "#a5d6a7";
-  el.textContent = text;
-  el.style.display = "block";
-  clearTimeout(window.__czPingToastTimer);
-  window.__czPingToastTimer = setTimeout(() => {
-    el.style.display = "none";
-  }, 5500);
-}
-
-function getActiveDeviceCount() {
-  const now = Date.now();
-  let count = 1; // Current device
-  Object.keys(syncEngineState.activeDevices).forEach(devId => {
-    if (devId === DEVICE_UID) return;
-    const info = syncEngineState.activeDevices[devId];
-    if (info && (now - (info.ts || 0)) < 50000) {
-      count++;
-    }
-  });
-  return count;
-}
-
-function updateSyncBadgeUI() {
-  const pill = document.getElementById("czLiveSyncPill");
-  const label = document.getElementById("czLiveSyncLabel");
-  const footerInfo = document.getElementById("czFooterSyncInfo");
-  const activeCount = getActiveDeviceCount();
-
-  if (pill && label) {
-    let cls = "cz-sync-pill";
-    let text = "Connecting...";
-    if (syncEngineState.syncing) {
-      cls += " syncing";
-      text = "Syncing...";
-    } else if (syncEngineState.connected) {
-      cls += " live";
-      text = syncEngineState.mode === "firestore"
-        ? `Cloud Connected (${activeCount})`
-        : `Cloud Connected (${activeCount})`;
-    } else if (syncEngineState.error) {
-      cls += " err";
-      text = "Retry Sync...";
-    }
-    pill.className = cls;
-    label.textContent = text;
-  }
-
-  if (footerInfo) {
-    const timeStr = syncEngineState.lastSyncedAt
-      ? new Date(syncEngineState.lastSyncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      : "Ready";
-    const engineShort = syncEngineState.mode === "firestore" ? "Firestore" : "Cloud Relay";
-    footerInfo.textContent = `${engineShort} · Devices: ${activeCount} · ${timeStr}`;
-  }
-
-  const diagContainer = document.getElementById("czLiveSyncDiagBox");
-  if (diagContainer && typeof window.renderOwnerSyncDiagnosticsInner === "function") {
-    diagContainer.innerHTML = window.renderOwnerSyncDiagnosticsInner();
-  }
-}
-
-function getEffectiveFirebaseConfig() {
-  try {
-    if (typeof __firebase_config !== "undefined" && __firebase_config) {
-      const parsed = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
-      if (parsed && parsed.projectId && parsed.apiKey) return parsed;
-    }
-  } catch (e) {}
-  try {
-    if (window.CZ_FIREBASE_CONFIG && window.CZ_FIREBASE_CONFIG.projectId && window.CZ_FIREBASE_CONFIG.apiKey) {
-      return window.CZ_FIREBASE_CONFIG;
-    }
-  } catch (e) {}
-  try {
-    const saved = localStorage.getItem(CUSTOM_FB_CFG_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && parsed.projectId && parsed.apiKey) return parsed;
-    }
-  } catch (e) {}
-  return null;
-}
-
-function sanitizeUserForSync(u) {
-  if (!u || !u.username) return null;
-  const copy = { ...u };
-  if (typeof copy.avatar === "string" && copy.avatar.length > 65000) {
-    delete copy.avatar;
-  }
-  return copy;
-}
-
-function getSafeChannelTopic() {
-  const raw = String(syncEngineState.channelId || DEFAULT_PUBLIC_SYNC_CHANNEL).trim() || DEFAULT_PUBLIC_SYNC_CHANNEL;
-  return raw.replace(/[^a-zA-Z0-9_-]/g, "_");
-}
-
-function persistLocalStateQuietly() {
-  try {
-    if (window.state) {
-      localStorage.setItem("chatzone_wap_en_v1", JSON.stringify(window.state));
-    }
-  } catch (e) {}
-}
-
-function triggerUiRefreshAfterRemotePacket(packetType) {
-  if (typeof window.render !== "function" || !window.state) return;
-  const st = window.state;
-  const activeEl = document.activeElement;
-  const isUserTyping = activeEl && (
-    activeEl.tagName === "INPUT" ||
-    activeEl.tagName === "TEXTAREA" ||
-    activeEl.tagName === "SELECT"
-  );
-
-  if (st.page === "room") {
-    if (typeof window.renderRoomMessagesOnly === "function") window.renderRoomMessagesOnly(false);
-    if (typeof window.renderRoomChattersOnly === "function") window.renderRoomChattersOnly();
-  } else if (!isUserTyping) {
-    window.render();
-  }
-}
-
-/* =========================================================================
-   Granular Packet Receiver & Conflict-Free State Merger
-   ========================================================================= */
-function applyGranularPacket(packet) {
-  if (!packet || typeof packet !== "object") return;
-  if (!packet.pid || processedPacketIds.has(packet.pid)) return;
-  processedPacketIds.add(packet.pid);
-  if (processedPacketIds.size > 1500) {
-    const firstKey = processedPacketIds.values().next().value;
-    processedPacketIds.delete(firstKey);
-  }
-
-  if (packet.dev && packet.dev !== DEVICE_UID) {
-    syncEngineState.activeDevices[packet.dev] = {
-      user: packet.by || "Guest",
-      ts: packet.ts || Date.now()
-    };
-  }
-
-  if (packet.dev === DEVICE_UID) {
-    updateSyncBadgeUI();
-    return;
-  }
-
-  if (!window.state) return;
-
-  isApplyingRemote = true;
-  try {
-    syncEngineState.lastReceivedAt = Date.now();
-    syncEngineState.lastSyncedAt = Date.now();
-    syncEngineState.receivedPacketsCount++;
-    syncEngineState.connected = true;
-    syncEngineState.error = "";
-
-    const st = window.state;
-    const type = packet.type;
-    const data = packet.data || {};
-
-    if (type === "ping") {
-      const fromUser = packet.by || "Another Mobile";
-      showLivePingBanner(`Live Sync Verified! Ping received from ${fromUser} (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`, false);
-    } else if (type === "heartbeat") {
-      if (data.user && data.user.username) {
-        mergeSingleUserRecord(data.user);
-      }
-    } else if (type === "room_msg") {
-      const targetRoomName = data.roomName;
-      const hiddenKey = data.hiddenKey || "";
-      const msg = data.msg;
-      if (msg && msg.id) {
-        let roomObj = null;
-        if (hiddenKey) {
-          if (!st.hiddenRooms || typeof st.hiddenRooms !== "object") st.hiddenRooms = {};
-          if (!st.hiddenRooms[hiddenKey]) {
-            st.hiddenRooms[hiddenKey] = { name: "Hidden Room (" + hiddenKey + ")", key: hiddenKey, messages: [] };
-          }
-          roomObj = st.hiddenRooms[hiddenKey];
-        } else if (targetRoomName) {
-          roomObj = (st.rooms || []).find(r => r.name.toLowerCase() === String(targetRoomName).toLowerCase());
-          if (!roomObj) {
-            roomObj = { name: targetRoomName, icon: "chat", messages: [] };
-            st.rooms.push(roomObj);
-          }
-        }
-        if (roomObj) {
-          if (!Array.isArray(roomObj.messages)) roomObj.messages = [];
-          if (!roomObj.messages.some(m => String(m.id) === String(msg.id))) {
-            roomObj.messages.push(msg);
-            if (roomObj.messages.length > 35) {
-              roomObj.messages = roomObj.messages.slice(-30);
-            }
-            lastKnownSnapshots.roomMsgKeys.add(`${hiddenKey ? "H:" + hiddenKey : roomObj.name}:${msg.id}`);
-          }
-        }
-      }
-    } else if (type === "room_delete_msg") {
-      const roomObj = data.hiddenKey
-        ? (st.hiddenRooms && st.hiddenRooms[data.hiddenKey])
-        : (st.rooms || []).find(r => r.name.toLowerCase() === String(data.roomName || "").toLowerCase());
-      if (roomObj && Array.isArray(roomObj.messages)) {
-        roomObj.messages = roomObj.messages.filter(m => String(m.id) !== String(data.msgId));
-      }
-    } else if (type === "room_clear") {
-      const roomObj = data.hiddenKey
-        ? (st.hiddenRooms && st.hiddenRooms[data.hiddenKey])
-        : (st.rooms || []).find(r => r.name.toLowerCase() === String(data.roomName || "").toLowerCase());
-      if (roomObj) roomObj.messages = [];
-    } else if (type === "pm_msg") {
-      const pm = data.pm;
-      if (pm && pm.id) {
-        if (!Array.isArray(st.privateMessages)) st.privateMessages = [];
-        if (!st.privateMessages.some(m => String(m.id) === String(pm.id))) {
-          st.privateMessages.push(pm);
-          lastKnownSnapshots.pmMsgIds.add(String(pm.id));
-        }
-      }
-    } else if (type === "user_upsert") {
-      if (data.user && data.user.username) {
-        mergeSingleUserRecord(data.user);
-      }
-    } else if (type === "user_delete") {
-      if (data.username) {
-        const low = String(data.username).toLowerCase();
-        st.users = (st.users || []).filter(u => String(u.username || "").toLowerCase() !== low);
-      }
-    } else if (type === "cz_update_sync") {
-      if (Array.isArray(data.updates)) {
-        st.updates = data.updates;
-        lastKnownSnapshots.updateIds = new Set(st.updates.map(u => String(u.id)));
-      }
-    } else if (type === "settings_sync") {
-      if (Array.isArray(data.rooms)) {
-        const existingMap = new Map((st.rooms || []).map(r => [r.name.toLowerCase(), r]));
-        st.rooms = data.rooms.map(rMeta => {
-          const prev = existingMap.get(String(rMeta.name || "").toLowerCase());
-          return {
-            name: rMeta.name,
-            icon: rMeta.icon || "chat",
-            messages: prev && Array.isArray(prev.messages) ? prev.messages : []
+              const inboxRef = ref(dbInstance, "chatzone/inbox/ChatZone");
+              const inboxItemRef = push(inboxRef);
+              await set(inboxItemRef, {
+                from: payload.name || "Guest",
+                to: "ChatZone",
+                text: payload.formattedMessage,
+                time: payload.time,
+                read: false,
+                type: "forgot_password"
+              });
+            } catch (err) {}
           };
-        });
-      }
-      if (typeof data.ipBlockEnabled === "boolean") st.ipBlockEnabled = data.ipBlockEnabled;
-      if (data.siteMaintenance) st.siteMaintenance = data.siteMaintenance;
-      if (data.playStoreApp !== undefined) st.playStoreApp = data.playStoreApp;
-      if (data.rolePermissions) st.rolePermissions = data.rolePermissions;
-      if (data.roleColors) st.roleColors = data.roleColors;
-    } else if (type === "full_snapshot") {
-      mergeFullSnapshotSafely(data);
-    }
-
-    persistLocalStateQuietly();
-    triggerUiRefreshAfterRemotePacket(type);
-  } finally {
-    isApplyingRemote = false;
-    updateSyncBadgeUI();
+        }).catch(() => {});
+      }).catch(() => {});
+    }).catch(() => {});
   }
-}
-
-function mergeSingleUserRecord(remoteUser) {
-  if (!remoteUser || !remoteUser.username || !window.state) return;
-  const st = window.state;
-  if (!Array.isArray(st.users)) st.users = [];
-  const low = String(remoteUser.username).toLowerCase();
-  const myLow = st.currentUser ? String(st.currentUser).toLowerCase() : "";
-  const idx = st.users.findIndex(u => u && String(u.username || "").toLowerCase() === low);
-
-  if (idx >= 0) {
-    const localU = st.users[idx];
-    const merged = { ...localU, ...remoteUser };
-    // Never let another device overwrite our own local online/room presence unless we were banned/kicked
-    if (myLow && low === myLow) {
-      const bannedNow = merged.bannedUntil && merged.bannedUntil > Date.now();
-      const kickedNow = merged.kickedUntil && merged.kickedUntil > Date.now();
-      if (!bannedNow && !kickedNow) {
-        merged.online = true;
-        merged.lastSeen = "Online Now";
-        if (st.page === "room" && st.activeRoom) {
-          merged.currentRoom = st.activeRoom === "Hidden Room" && st.activeHiddenKey
-            ? ("Hidden:" + st.activeHiddenKey)
-            : st.activeRoom;
-        }
-      }
-    }
-    st.users[idx] = merged;
-    lastKnownSnapshots.userHashes.set(low, JSON.stringify(sanitizeUserForSync(merged)));
-  } else {
-    st.users.push(remoteUser);
-    lastKnownSnapshots.userHashes.set(low, JSON.stringify(sanitizeUserForSync(remoteUser)));
-  }
-}
-
-function mergeFullSnapshotSafely(snap) {
-  if (!snap || !window.state) return;
-  const st = window.state;
-  if (Array.isArray(snap.users)) {
-    snap.users.forEach(ru => mergeSingleUserRecord(ru));
-  }
-  if (Array.isArray(snap.rooms)) {
-    snap.rooms.forEach(rr => {
-      let lr = (st.rooms || []).find(r => r.name.toLowerCase() === String(rr.name || "").toLowerCase());
-      if (!lr) {
-        lr = { name: rr.name, icon: rr.icon || "chat", messages: [] };
-        st.rooms.push(lr);
-      }
-      const existingIds = new Set((lr.messages || []).map(m => String(m.id)));
-      (rr.messages || []).forEach(rm => {
-        if (rm && rm.id && !existingIds.has(String(rm.id))) {
-          lr.messages.push(rm);
-          existingIds.add(String(rm.id));
-        }
-      });
-      if (lr.messages.length > 35) lr.messages = lr.messages.slice(-30);
-    });
-  }
-  if (Array.isArray(snap.updates)) {
-    st.updates = snap.updates;
-  }
-  if (Array.isArray(snap.privateMessages)) {
-    const existingPmIds = new Set((st.privateMessages || []).map(m => String(m.id)));
-    snap.privateMessages.forEach(rpm => {
-      if (rpm && rpm.id && !existingPmIds.has(String(rpm.id))) {
-        st.privateMessages.push(rpm);
-        existingPmIds.add(String(rpm.id));
-      }
-    });
-  }
-  if (typeof snap.ipBlockEnabled === "boolean") st.ipBlockEnabled = snap.ipBlockEnabled;
-  if (snap.siteMaintenance) st.siteMaintenance = snap.siteMaintenance;
-  if (snap.playStoreApp !== undefined) st.playStoreApp = snap.playStoreApp;
-  if (snap.rolePermissions) st.rolePermissions = snap.rolePermissions;
-  if (snap.roleColors) st.roleColors = snap.roleColors;
-}
-
-/* =========================================================================
-   Outbound Granular Packet Dispatcher + Retry Queue
-   ========================================================================= */
-function createPacket(type, data) {
-  const byUser = (window.state && window.state.currentUser) || "Guest";
-  const pid = `${DEVICE_UID}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  processedPacketIds.add(pid);
-  return {
-    pid,
-    dev: DEVICE_UID,
-    by: byUser,
-    ts: Date.now(),
-    type,
-    data
-  };
-}
-
-async function sendPacketToRelay(packet) {
-  const topic = encodeURIComponent(getSafeChannelTopic());
-  const bodyStr = JSON.stringify(packet);
-  if (bodyStr.length > 94000) return true; // Skip oversized binary blobs on public relay
-
-  const resp = await fetch(`https://ntfy.sh/${topic}`, {
-    method: "POST",
-    headers: {
-      "Title": "cz_pkt",
-      "Priority": "low",
-      "Content-Type": "text/plain; charset=utf-8"
-    },
-    body: bodyStr
-  });
-  if (!resp.ok) {
-    throw new Error(`Relay HTTP ${resp.status}`);
-  }
-  syncEngineState.relayStatus = "Connected (Live SSE + HTTP)";
-  syncEngineState.connected = true;
-  syncEngineState.lastSentAt = Date.now();
-  syncEngineState.lastSyncedAt = Date.now();
-  syncEngineState.sentPacketsCount++;
-  return true;
-}
-
-async function sendPacketToFirestore(packet) {
-  if (!firestoreDb || !firestoreModules) return false;
-  const { doc, setDoc, deleteDoc } = firestoreModules;
-  const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "default-app-id";
-  const channel = getSafeChannelTopic();
-
-  // Store every granular packet in Firestore packets collection for real-time listeners
-  const pktDocRef = doc(firestoreDb, "artifacts", appId, "public", "data", `cz_${channel}_packets`, packet.pid);
-  await setDoc(pktDocRef, packet);
-
-  // Also maintain persistent state documents in Firestore so newly joining mobiles get full state immediately
-  if (packet.type === "user_upsert" && packet.data && packet.data.user) {
-    const uKey = String(packet.data.user.username).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-    const uRef = doc(firestoreDb, "artifacts", appId, "public", "data", `cz_${channel}_users`, uKey);
-    await setDoc(uRef, packet.data.user);
-  } else if (packet.type === "user_delete" && packet.data && packet.data.username) {
-    const uKey = String(packet.data.username).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-    const uRef = doc(firestoreDb, "artifacts", appId, "public", "data", `cz_${channel}_users`, uKey);
-    await deleteDoc(uRef).catch(() => {});
-  } else if (packet.type === "settings_sync" || packet.type === "cz_update_sync" || packet.type === "full_snapshot") {
-    const metaRef = doc(firestoreDb, "artifacts", appId, "public", "data", `cz_${channel}_meta`, "global_state");
-    await setDoc(metaRef, buildCompactSnapshot(), { merge: true });
-  }
-
-  syncEngineState.firestoreStatus = "Connected (Real-time onSnapshot)";
-  syncEngineState.mode = "firestore";
-  syncEngineState.connected = true;
-  syncEngineState.lastSentAt = Date.now();
-  syncEngineState.lastSyncedAt = Date.now();
-  return true;
-}
-
-async function dispatchPacketNow(packet, allowQueueOnFail = true) {
-  syncEngineState.syncing = true;
-  updateSyncBadgeUI();
-  let delivered = false;
-
-  try {
-    if (firestoreDb) {
-      await sendPacketToFirestore(packet);
-      delivered = true;
-    }
-  } catch (fbErr) {
-    syncEngineState.firestoreStatus = "Error: " + ((fbErr && fbErr.message) || "Firestore write failed");
-  }
-
-  try {
-    await sendPacketToRelay(packet);
-    delivered = true;
-    syncEngineState.error = "";
-  } catch (relayErr) {
-    syncEngineState.relayStatus = "Error: " + ((relayErr && relayErr.message) || "Network offline");
-    if (!delivered) {
-      syncEngineState.error = syncEngineState.relayStatus;
-    }
-  }
-
-  if (!delivered && allowQueueOnFail) {
-    if (retryQueueTimer === null && retryOutboundQueue.length < 60) {
-      retryOutboundQueue.push(packet);
-    } else if (retryOutboundQueue.length < 60) {
-      retryOutboundQueue.push(packet);
-    }
-  }
-
-  syncEngineState.syncing = false;
-  updateSyncBadgeUI();
-  return delivered;
-}
-
-function flushRetryQueue() {
-  if (!retryOutboundQueue.length) return;
-  const nextPkt = retryOutboundQueue.shift();
-  if (!nextPkt) return;
-  dispatchPacketNow(nextPkt, false).then(ok => {
-    if (!ok && retryOutboundQueue.length < 60) {
-      retryOutboundQueue.unshift(nextPkt);
-    }
-  });
-}
-
-function buildCompactSnapshot() {
-  const st = window.state || {};
-  return {
-    _ts: Date.now(),
-    _dev: DEVICE_UID,
-    users: (st.users || []).map(sanitizeUserForSync).filter(Boolean),
-    rooms: (st.rooms || []).map(r => ({
-      name: r.name,
-      icon: r.icon || "chat",
-      messages: Array.isArray(r.messages) ? r.messages.slice(-25) : []
-    })),
-    updates: Array.isArray(st.updates) ? st.updates : [],
-    privateMessages: Array.isArray(st.privateMessages) ? st.privateMessages.slice(-80) : [],
-    ipBlockEnabled: typeof st.ipBlockEnabled === "boolean" ? st.ipBlockEnabled : true,
-    siteMaintenance: st.siteMaintenance || null,
-    playStoreApp: st.playStoreApp || null,
-    rolePermissions: st.rolePermissions || null,
-    roleColors: st.roleColors || null
-  };
-}
-
-/* =========================================================================
-   Diff Detector: Automatically Detects Any State Mutation & Emits Granular Packets
-   ========================================================================= */
-function scanAndBroadcastStateChanges(forceFullSnapshot) {
-  if (isApplyingRemote || !window.state) return;
-  const st = window.state;
-
-  if (forceFullSnapshot) {
-    dispatchPacketNow(createPacket("full_snapshot", buildCompactSnapshot()));
-    seedKnownSnapshots();
-    return;
-  }
-
-  // 1. Check new Room Messages
-  (st.rooms || []).forEach(r => {
-    (r.messages || []).forEach(m => {
-      if (!m || !m.id) return;
-      const key = `${r.name}:${m.id}`;
-      if (!lastKnownSnapshots.roomMsgKeys.has(key)) {
-        lastKnownSnapshots.roomMsgKeys.add(key);
-        dispatchPacketNow(createPacket("room_msg", { roomName: r.name, hiddenKey: "", msg: m }));
-      }
-    });
-  });
-
-  // 2. Check new Hidden Room Messages
-  if (st.hiddenRooms && typeof st.hiddenRooms === "object") {
-    Object.keys(st.hiddenRooms).forEach(hKey => {
-      const hr = st.hiddenRooms[hKey];
-      (hr && hr.messages ? hr.messages : []).forEach(m => {
-        if (!m || !m.id) return;
-        const key = `H:${hKey}:${m.id}`;
-        if (!lastKnownSnapshots.roomMsgKeys.has(key)) {
-          lastKnownSnapshots.roomMsgKeys.add(key);
-          dispatchPacketNow(createPacket("room_msg", { roomName: "Hidden Room", hiddenKey: hKey, msg: m }));
-        }
-      });
-    });
-  }
-
-  // 3. Check new Private Messages
-  (st.privateMessages || []).forEach(pm => {
-    if (!pm || !pm.id) return;
-    const idStr = String(pm.id);
-    if (!lastKnownSnapshots.pmMsgIds.has(idStr)) {
-      lastKnownSnapshots.pmMsgIds.add(idStr);
-      dispatchPacketNow(createPacket("pm_msg", { pm }));
-    }
-  });
-
-  // 4. Check CZ Updates changes
-  const curUpdateIds = new Set((st.updates || []).map(u => String(u.id)));
-  if (curUpdateIds.size !== lastKnownSnapshots.updateIds.size || [...curUpdateIds].some(id => !lastKnownSnapshots.updateIds.has(id))) {
-    lastKnownSnapshots.updateIds = curUpdateIds;
-    dispatchPacketNow(createPacket("cz_update_sync", { updates: st.updates || [] }));
-  }
-
-  // 5. Check User Profile / Online / Role / Kick / Ban mutations
-  const currentUserKeys = new Set();
-  (st.users || []).forEach(u => {
-    if (!u || !u.username) return;
-    const low = String(u.username).toLowerCase();
-    currentUserKeys.add(low);
-    const cleanU = sanitizeUserForSync(u);
-    const hash = JSON.stringify(cleanU);
-    if (lastKnownSnapshots.userHashes.get(low) !== hash) {
-      lastKnownSnapshots.userHashes.set(low, hash);
-      dispatchPacketNow(createPacket("user_upsert", { user: cleanU }));
-    }
-  });
-  for (const oldLow of Array.from(lastKnownSnapshots.userHashes.keys())) {
-    if (!currentUserKeys.has(oldLow)) {
-      lastKnownSnapshots.userHashes.delete(oldLow);
-      dispatchPacketNow(createPacket("user_delete", { username: oldLow }));
-    }
-  }
-
-  // 6. Check Global Settings / Maintenance / Role Powers / Colors / Rooms list
-  const settingsObj = {
-    rooms: (st.rooms || []).map(r => ({ name: r.name, icon: r.icon || "chat" })),
-    ipBlockEnabled: st.ipBlockEnabled,
-    siteMaintenance: st.siteMaintenance,
-    playStoreApp: st.playStoreApp,
-    rolePermissions: st.rolePermissions,
-    roleColors: st.roleColors
-  };
-  const sHash = JSON.stringify(settingsObj);
-  if (sHash !== lastKnownSnapshots.settingsHash) {
-    lastKnownSnapshots.settingsHash = sHash;
-    dispatchPacketNow(createPacket("settings_sync", settingsObj));
-  }
-}
-
-function seedKnownSnapshots() {
-  if (!window.state) return;
-  const st = window.state;
-  lastKnownSnapshots.roomMsgKeys.clear();
-  (st.rooms || []).forEach(r => {
-    (r.messages || []).forEach(m => {
-      if (m && m.id) lastKnownSnapshots.roomMsgKeys.add(`${r.name}:${m.id}`);
-    });
-  });
-  if (st.hiddenRooms && typeof st.hiddenRooms === "object") {
-    Object.keys(st.hiddenRooms).forEach(hKey => {
-      (st.hiddenRooms[hKey]?.messages || []).forEach(m => {
-        if (m && m.id) lastKnownSnapshots.roomMsgKeys.add(`H:${hKey}:${m.id}`);
-      });
-    });
-  }
-  lastKnownSnapshots.pmMsgIds = new Set((st.privateMessages || []).map(m => String(m.id)));
-  lastKnownSnapshots.updateIds = new Set((st.updates || []).map(u => String(u.id)));
-  lastKnownSnapshots.userHashes.clear();
-  (st.users || []).forEach(u => {
-    if (u && u.username) {
-      lastKnownSnapshots.userHashes.set(String(u.username).toLowerCase(), JSON.stringify(sanitizeUserForSync(u)));
-    }
-  });
-  lastKnownSnapshots.settingsHash = JSON.stringify({
-    rooms: (st.rooms || []).map(r => ({ name: r.name, icon: r.icon || "chat" })),
-    ipBlockEnabled: st.ipBlockEnabled,
-    siteMaintenance: st.siteMaintenance,
-    playStoreApp: st.playStoreApp,
-    rolePermissions: st.rolePermissions,
-    roleColors: st.roleColors
-  });
-}
-
-/* =========================================================================
-   Transport 1: Built-in Zero-Config Cloud Relay (ntfy.sh SSE + HTTP Catch-up)
-   ========================================================================= */
-async function catchUpRecentRelayMessages() {
-  const topic = encodeURIComponent(getSafeChannelTopic());
-  try {
-    const resp = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=30m`, { cache: "no-store" });
-    if (!resp.ok) return;
-    const rawText = await resp.text();
-    const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
-    lines.forEach(line => {
-      try {
-        const env = JSON.parse(line);
-        if (env && env.event === "message" && typeof env.message === "string") {
-          const pkt = JSON.parse(env.message);
-          applyGranularPacket(pkt);
-        }
-      } catch (e) {}
-    });
-    syncEngineState.relayStatus = "Connected (Live SSE + HTTP)";
-    syncEngineState.connected = true;
-    syncEngineState.error = "";
-    updateSyncBadgeUI();
-  } catch (e) {}
-}
-
-function startPublicRelayTransport() {
-  if (sseSource) {
-    try { sseSource.close(); } catch (e) {}
-    sseSource = null;
-  }
-  if (relayPollTimer) {
-    clearInterval(relayPollTimer);
-    relayPollTimer = null;
-  }
-
-  const topic = encodeURIComponent(getSafeChannelTopic());
-  const sseUrl = `https://ntfy.sh/${topic}/sse?since=15m`;
-  syncEngineState.relayStatus = "Connecting SSE...";
-  updateSyncBadgeUI();
-
-  // Immediate HTTP catch-up so joining mobile immediately receives recent messages/users
-  catchUpRecentRelayMessages();
-
-  try {
-    sseSource = new EventSource(sseUrl);
-    sseSource.onopen = () => {
-      if (syncEngineState.mode !== "firestore") {
-        syncEngineState.mode = "cloud-relay";
-      }
-      syncEngineState.relayStatus = "Connected (Live SSE)";
-      syncEngineState.connected = true;
-      syncEngineState.error = "";
-      updateSyncBadgeUI();
-    };
-    sseSource.onmessage = (ev) => {
-      if (!ev || !ev.data) return;
-      try {
-        const envelope = JSON.parse(ev.data);
-        if (envelope && envelope.event === "message" && typeof envelope.message === "string") {
-          const pkt = JSON.parse(envelope.message);
-          applyGranularPacket(pkt);
-        }
-      } catch (parseErr) {}
-    };
-    sseSource.onerror = () => {
-      syncEngineState.relayStatus = "SSE reconnecting (HTTP fallback active)";
-      if (syncEngineState.mode !== "firestore") {
-        syncEngineState.connected = false;
-      }
-      updateSyncBadgeUI();
-    };
-  } catch (err) {
-    syncEngineState.relayStatus = "Error: " + ((err && err.message) || "SSE blocked");
-    updateSyncBadgeUI();
-  }
-
-  // Backup poll every 6 seconds in case mobile WebView suspends EventSource in background
-  relayPollTimer = setInterval(() => {
-    if (!document.hidden) {
-      catchUpRecentRelayMessages();
-    }
-  }, 6000);
-}
-
-/* =========================================================================
-   Transport 2: Firebase Firestore Real-Time Engine (onSnapshot)
-   ========================================================================= */
-function stopFirestoreListeners() {
-  firestoreUnsubs.forEach(fn => {
-    try { if (typeof fn === "function") fn(); } catch (e) {}
-  });
-  firestoreUnsubs = [];
-  firestoreDb = null;
-}
-
-async function initFirestoreTransport() {
-  stopFirestoreListeners();
-  const cfg = getEffectiveFirebaseConfig();
-  if (!cfg || !cfg.projectId || !cfg.apiKey) {
-    syncEngineState.firestoreConfigured = false;
-    syncEngineState.firestoreStatus = "Not configured (Using Built-in Cloud Relay)";
-    updateSyncBadgeUI();
-    return false;
-  }
-
-  syncEngineState.firestoreConfigured = true;
-  syncEngineState.firestoreStatus = "Authenticating with Firebase...";
-  updateSyncBadgeUI();
-
-  try {
-    const appMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-    const authMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
-    const fsMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-    firestoreModules = fsMod;
-
-    const appName = "czFirestoreLiveEngineV2";
-    const existingApp = appMod.getApps().find(a => a.name === appName);
-    const fbApp = existingApp ? appMod.getApp(appName) : appMod.initializeApp(cfg, appName);
-    const auth = authMod.getAuth(fbApp);
-
-    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-      await authMod.signInWithCustomToken(auth, __initial_auth_token);
-    } else {
-      await authMod.signInAnonymously(auth);
-    }
-
-    if (!auth.currentUser) {
-      throw new Error("Anonymous Firebase Auth returned no user");
-    }
-
-    const db = fsMod.getFirestore(fbApp);
-    firestoreDb = db;
-    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "default-app-id";
-    const channel = getSafeChannelTopic();
-
-    // 1. Listen to real-time granular packets collection
-    const pktsCol = fsMod.collection(db, "artifacts", appId, "public", "data", `cz_${channel}_packets`);
-    const unsubPkts = fsMod.onSnapshot(pktsCol, (snapshot) => {
-      syncEngineState.mode = "firestore";
-      syncEngineState.firestoreStatus = "Connected (Real-time onSnapshot)";
-      syncEngineState.connected = true;
-      syncEngineState.error = "";
-      snapshot.docChanges().forEach(change => {
-        if (change.type === "added" || change.type === "modified") {
-          const pkt = change.doc.data();
-          if (pkt && (Date.now() - (pkt.ts || 0)) < 3600000) {
-            applyGranularPacket(pkt);
-          }
-        }
-      });
-      updateSyncBadgeUI();
-    }, (err) => {
-      syncEngineState.firestoreStatus = "Firestore Error: " + ((err && err.message) || "Permission/Network error");
-      syncEngineState.error = syncEngineState.firestoreStatus;
-      updateSyncBadgeUI();
-    });
-    firestoreUnsubs.push(unsubPkts);
-
-    // 2. Listen to users collection for immediate profile/online updates
-    const usersCol = fsMod.collection(db, "artifacts", appId, "public", "data", `cz_${channel}_users`);
-    const unsubUsers = fsMod.onSnapshot(usersCol, (snapshot) => {
-      snapshot.docChanges().forEach(change => {
-        if (change.type === "added" || change.type === "modified") {
-          isApplyingRemote = true;
-          try {
-            mergeSingleUserRecord(change.doc.data());
-            persistLocalStateQuietly();
-            triggerUiRefreshAfterRemotePacket("user_upsert");
-          } finally {
-            isApplyingRemote = false;
-          }
-        }
-      });
-    }, () => {});
-    firestoreUnsubs.push(unsubUsers);
-
-    // 3. Listen to global meta doc
-    const metaRef = fsMod.doc(db, "artifacts", appId, "public", "data", `cz_${channel}_meta`, "global_state");
-    const unsubMeta = fsMod.onSnapshot(metaRef, (docSnap) => {
-      if (docSnap.exists()) {
-        const remoteMeta = docSnap.data();
-        if (remoteMeta && remoteMeta._dev !== DEVICE_UID) {
-          isApplyingRemote = true;
-          try {
-            mergeFullSnapshotSafely(remoteMeta);
-            persistLocalStateQuietly();
-            triggerUiRefreshAfterRemotePacket("full_snapshot");
-          } finally {
-            isApplyingRemote = false;
-          }
-        }
-      }
-    }, () => {});
-    firestoreUnsubs.push(unsubMeta);
-
-    syncEngineState.mode = "firestore";
-    syncEngineState.firestoreStatus = "Connected (Real-time onSnapshot)";
-    syncEngineState.connected = true;
-    syncEngineState.error = "";
-    updateSyncBadgeUI();
-    return true;
-  } catch (err) {
-    firestoreDb = null;
-    syncEngineState.firestoreStatus = "Firebase Error: " + ((err && err.message) || "Check Firebase Config & Rules");
-    syncEngineState.error = syncEngineState.firestoreStatus;
-    updateSyncBadgeUI();
-    return false;
-  }
-}
-
-/* =========================================================================
-   15-Second Presence Heartbeat & Public API Hooks
-   ========================================================================= */
-function sendPresenceHeartbeat() {
-  if (!window.state) return;
-  const me = typeof window.getUser === "function" ? window.getUser(window.state.currentUser) : null;
-  if (me && window.state.currentUser) {
-    me.online = true;
-    me.lastSeen = "Online Now";
-    if (window.state.page === "room" && window.state.activeRoom) {
-      me.currentRoom = window.state.activeRoom === "Hidden Room" && window.state.activeHiddenKey
-        ? ("Hidden:" + window.state.activeHiddenKey)
-        : window.state.activeRoom;
-    }
-  }
-  const pkt = createPacket("heartbeat", {
-    user: me ? sanitizeUserForSync(me) : null
-  });
-  dispatchPacketNow(pkt, false);
-}
-
-window.czBroadcastStateNow = function(immediate) {
-  if (isApplyingRemote || !window.state) return;
-  if (immediate) {
-    if (debouncePushTimer) { clearTimeout(debouncePushTimer); debouncePushTimer = null; }
-    scanAndBroadcastStateChanges(false);
-  } else {
-    if (debouncePushTimer) clearTimeout(debouncePushTimer);
-    debouncePushTimer = setTimeout(() => {
-      debouncePushTimer = null;
-      scanAndBroadcastStateChanges(false);
-    }, 150);
-  }
-};
-
-window.czBroadcastRoomMessagePacket = function(roomName, hiddenKey, msgObj) {
-  if (isApplyingRemote || !msgObj) return;
-  const key = `${hiddenKey ? "H:" + hiddenKey : roomName}:${msgObj.id}`;
-  lastKnownSnapshots.roomMsgKeys.add(key);
-  dispatchPacketNow(createPacket("room_msg", { roomName, hiddenKey: hiddenKey || "", msg: msgObj }));
-};
-
-window.czBroadcastRoomDeletePacket = function(roomName, hiddenKey, msgId) {
-  if (isApplyingRemote) return;
-  dispatchPacketNow(createPacket("room_delete_msg", { roomName, hiddenKey: hiddenKey || "", msgId }));
-};
-
-window.czBroadcastRoomClearPacket = function(roomName, hiddenKey) {
-  if (isApplyingRemote) return;
-  dispatchPacketNow(createPacket("room_clear", { roomName, hiddenKey: hiddenKey || "" }));
-};
-
-window.czSendTestPingToAllMobiles = async function() {
-  const pkt = createPacket("ping", { note: "Cross-device sync test ping" });
-  const ok = await dispatchPacketNow(pkt, true);
-  if (ok) {
-    showLivePingBanner("Test Ping sent! Check your other mobile now.", false);
-  } else {
-    showLivePingBanner("Test Ping queued (check internet connection).", true);
-  }
-  return ok;
-};
-
-window.czPushFullSnapshotNow = function() {
-  scanAndBroadcastStateChanges(true);
-};
-
-window.czSetSyncChannelAndConfig = async function(newChannelId, customFirebaseJsonStr) {
-  const cleanChannel = String(newChannelId || "").trim() || DEFAULT_PUBLIC_SYNC_CHANNEL;
-  syncEngineState.channelId = cleanChannel;
-  localStorage.setItem(SYNC_CHANNEL_STORAGE_KEY, cleanChannel);
-
-  if (typeof customFirebaseJsonStr === "string") {
-    const trimmed = customFirebaseJsonStr.trim();
-    if (trimmed) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        if (!parsed || !parsed.projectId || !parsed.apiKey) {
-          return { ok: false, error: "Firebase Config JSON must include both apiKey and projectId." };
-        }
-        localStorage.setItem(CUSTOM_FB_CFG_KEY, JSON.stringify(parsed));
-      } catch (e) {
-        return { ok: false, error: "Invalid JSON format in Firebase Config." };
-      }
-    } else {
-      localStorage.removeItem(CUSTOM_FB_CFG_KEY);
-    }
-  }
-
-  startPublicRelayTransport();
-  const fbOk = await initFirestoreTransport();
-  scanAndBroadcastStateChanges(true);
-  updateSyncBadgeUI();
-  return {
-    ok: true,
-    firestoreConnected: fbOk,
-    firestoreStatus: syncEngineState.firestoreStatus,
-    relayStatus: syncEngineState.relayStatus
-  };
-};
-
-window.czGetLiveSyncDiagnostics = function() {
-  let savedFb = "";
-  try { savedFb = localStorage.getItem(CUSTOM_FB_CFG_KEY) || ""; } catch (e) {}
-  return {
-    ...syncEngineState,
-    activeDevicesCount: getActiveDeviceCount(),
-    queuedRetries: retryOutboundQueue.length,
-    deviceUid: DEVICE_UID,
-    savedFirebaseJson: savedFb
-  };
-};
-
-window.czSyncForgotRequestToCloud = async function() {
-  scanAndBroadcastStateChanges(false);
-};
-
-// Boot sync engine cleanly
-seedKnownSnapshots();
-startPublicRelayTransport();
-initFirestoreTransport().then(() => {
-  sendPresenceHeartbeat();
-});
-heartbeatTimer = setInterval(sendPresenceHeartbeat, 15000);
-retryQueueTimer = setInterval(flushRetryQueue, 4000);
-window.addEventListener("online", () => {
-  flushRetryQueue();
-  catchUpRecentRelayMessages();
-  sendPresenceHeartbeat();
-});
-updateSyncBadgeUI();
+} catch (e) {}
 </script>
 
 <script>
@@ -2001,8 +1007,7 @@ const CZ_ICONS = {
   upload: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
   download: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   music: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-  stop: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>`,
-  cloud: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`
+  stop: `<svg class="cz-ico cz-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>`
 };
 
 function getRoomIconSvg(roomName) {
@@ -2019,7 +1024,7 @@ function getDefaultAvatarDataUrl() {
 }
 
 /* =========================================================================
-   Web Audio API Chat Message Notification Sound
+   Web Audio API Chat Message Notification Sound (Plays on Send / New Message)
    ========================================================================= */
 let czSharedAudioCtx = null;
 function playChatMessageSound(isOwnSend) {
@@ -2055,40 +1060,17 @@ function playChatMessageSound(isOwnSend) {
 }
 
 /* =========================================================================
-   Multi-Station FM Radio Player (Suriyan FM, Hello FM, Tamil FM)
+   Single Tamil FM Radio Player inside Chat Rooms (Above Online List)
+   Suriyan FM and Hello FM removed. Uses http://media2.lankasri.fm/;stream.mp3
+   with Web Audio API fallback tone if direct HTTP streaming is blocked.
    ========================================================================= */
-const FM_RADIO_STATIONS = [
-  {
-    id: "suriyan",
-    name: "Suriyan FM",
-    streamUrl: "https://stream.zeno.fm/suriyanfm",
-    notes: [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63]
-  },
-  {
-    id: "hello",
-    name: "Hello FM",
-    streamUrl: "https://stream.zeno.fm/hellofm",
-    notes: [329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66]
-  },
-  {
-    id: "tamil",
-    name: "Tamil FM",
-    streamUrl: "http://media2.lankasri.fm/;stream.mp3",
-    notes: [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66]
-  }
-];
-
-let czSelectedFmStationId = "tamil";
+const TAMIL_FM_STREAM_URL = "http://media2.lankasri.fm/;stream.mp3";
 let czFmPlaying = false;
 let czFmAudioEl = null;
-let czFmStatusMessage = "Ready — Select FM station & tap Play";
+let czFmStatusMessage = "Ready — Click Tamil FM to play";
 let czFmFallbackActive = false;
 let czFmSynthCtx = null;
 let czFmSynthTimer = null;
-
-function getSelectedFmStation() {
-  return FM_RADIO_STATIONS.find(s => s.id === czSelectedFmStationId) || FM_RADIO_STATIONS[2];
-}
 
 function stopFmFallbackSynth() {
   czFmFallbackActive = false;
@@ -2102,7 +1084,7 @@ function stopFmFallbackSynth() {
   }
 }
 
-function startFmFallbackSynth(stationObj) {
+function startFmFallbackSynth() {
   stopFmFallbackSynth();
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2112,7 +1094,7 @@ function startFmFallbackSynth(stationObj) {
     czFmSynthCtx = ctx;
     czFmFallbackActive = true;
 
-    const melodyNotes = (stationObj && Array.isArray(stationObj.notes)) ? stationObj.notes : [261.63, 293.66, 329.63, 392.00];
+    const melodyNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
     let step = 0;
 
     const playStepTone = () => {
@@ -2149,31 +1131,28 @@ function ensureTamilFmAudioElement() {
     czFmAudioEl.volume = 0.9;
 
     czFmAudioEl.addEventListener("playing", function() {
-      const st = getSelectedFmStation();
       stopFmFallbackSynth();
       czFmPlaying = true;
-      czFmStatusMessage = `Playing ${st.name} (Live)`;
+      czFmStatusMessage = "Playing Tamil FM (Live)";
       updateRoomTamilFmUi();
     });
 
     czFmAudioEl.addEventListener("pause", function() {
-      const st = getSelectedFmStation();
       if (!czFmAudioEl.ended && !czFmFallbackActive) {
         czFmPlaying = false;
-        czFmStatusMessage = `Stopped ${st.name} — Tap Play`;
+        czFmStatusMessage = "Stopped — Click Tamil FM to play";
         updateRoomTamilFmUi();
       }
     });
 
     czFmAudioEl.addEventListener("error", function() {
-      const st = getSelectedFmStation();
       if (!czFmPlaying) return;
-      const synthStarted = startFmFallbackSynth(st);
+      const synthStarted = startFmFallbackSynth();
       if (synthStarted) {
-        czFmStatusMessage = `${st.name}: Playing preview tone (Browser blocked HTTP stream)`;
+        czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
       } else {
         czFmPlaying = false;
-        czFmStatusMessage = `${st.name}: Stream unavailable in this browser`;
+        czFmStatusMessage = "Use Direct Stream link to open Tamil FM in browser";
       }
       updateRoomTamilFmUi();
     });
@@ -2182,22 +1161,14 @@ function ensureTamilFmAudioElement() {
 }
 
 function updateRoomTamilFmUi() {
-  const st = getSelectedFmStation();
-  FM_RADIO_STATIONS.forEach(s => {
-    const chip = document.getElementById("czFmStationChip_" + s.id);
-    if (chip) {
-      chip.className = `cz-fm-station-chip ${s.id === st.id ? "active" : ""}`;
-    }
-  });
-
   const btn = document.getElementById("czTamilFmToggleBtn");
   const statusEl = document.getElementById("czFmStatusText");
 
   if (btn) {
     btn.className = `cz-fm-play-btn ${czFmPlaying ? "playing" : ""}`;
     btn.innerHTML = czFmPlaying
-      ? `${CZ_ICONS.stop} <span>Stop ${escapeHtml(st.name)}</span>`
-      : `${CZ_ICONS.music} <span>Play ${escapeHtml(st.name)}</span>`;
+      ? `${CZ_ICONS.stop} <span>Stop Tamil FM</span>`
+      : `${CZ_ICONS.music} <span>Tamil FM</span>`;
   }
 
   if (statusEl) {
@@ -2205,29 +1176,15 @@ function updateRoomTamilFmUi() {
   }
 }
 
-function selectRoomFmStation(stationId) {
-  const found = FM_RADIO_STATIONS.find(s => s.id === stationId);
-  if (!found) return;
-  const wasPlaying = czFmPlaying;
-  czSelectedFmStationId = found.id;
-  if (wasPlaying) {
-    startTamilFmPlayback();
-  } else {
-    czFmStatusMessage = `Selected ${found.name} — Tap Play`;
-    updateRoomTamilFmUi();
-  }
-}
-
 function startTamilFmPlayback() {
-  const st = getSelectedFmStation();
   const audio = ensureTamilFmAudioElement();
   czFmPlaying = true;
-  czFmStatusMessage = `Connecting to ${st.name}...`;
+  czFmStatusMessage = "Connecting to Tamil FM...";
   updateRoomTamilFmUi();
 
   try {
     audio.pause();
-    audio.src = st.streamUrl;
+    audio.src = TAMIL_FM_STREAM_URL;
     audio.muted = false;
     audio.volume = 0.9;
     audio.load();
@@ -2237,35 +1194,34 @@ function startTamilFmPlayback() {
       playPromise.then(() => {
         stopFmFallbackSynth();
         czFmPlaying = true;
-        czFmStatusMessage = `Playing ${st.name} (Live)`;
+        czFmStatusMessage = "Playing Tamil FM (Live)";
         updateRoomTamilFmUi();
       }).catch(() => {
-        const synthStarted = startFmFallbackSynth(st);
+        const synthStarted = startFmFallbackSynth();
         if (synthStarted) {
-          czFmStatusMessage = `${st.name}: Playing preview tone (Browser restricted direct stream)`;
+          czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
         } else {
           czFmPlaying = false;
-          czFmStatusMessage = `${st.name}: Stream unavailable`;
+          czFmStatusMessage = "Use Direct Stream link to open Tamil FM";
         }
         updateRoomTamilFmUi();
       });
     }
   } catch (e) {
-    const synthStarted = startFmFallbackSynth(st);
+    const synthStarted = startFmFallbackSynth();
     if (synthStarted) {
-      czFmStatusMessage = `${st.name}: Playing preview tone`;
+      czFmStatusMessage = "Playing preview tone (Browser restricted direct HTTP stream)";
     } else {
       czFmPlaying = false;
-      czFmStatusMessage = `${st.name}: Stream unavailable`;
+      czFmStatusMessage = "Use Direct Stream link to open Tamil FM";
     }
     updateRoomTamilFmUi();
   }
 }
 
 function stopTamilFmPlayback() {
-  const st = getSelectedFmStation();
   czFmPlaying = false;
-  czFmStatusMessage = `Stopped ${st.name} — Tap Play`;
+  czFmStatusMessage = "Stopped — Click Tamil FM to play";
   stopFmFallbackSynth();
   if (czFmAudioEl) {
     try {
@@ -2286,25 +1242,17 @@ function toggleTamilFmPlayback() {
 }
 
 function renderRoomTamilFmPlayerHtml() {
-  const st = getSelectedFmStation();
   return `
     <div id="czRoomTamilFmBanner" class="cz-fm-banner">
       <div class="cz-fm-banner-hdr">
         <span class="cz-fm-title">${CZ_ICONS.music} <span>Tamil FM Radio</span></span>
         <span id="czFmStatusText" class="cz-fm-status">${escapeHtml(czFmStatusMessage)}</span>
       </div>
-      <div class="cz-fm-stations-row">
-        ${FM_RADIO_STATIONS.map(item => `
-          <button type="button" id="czFmStationChip_${item.id}" class="cz-fm-station-chip ${item.id === st.id ? "active" : ""}" onclick="selectRoomFmStation('${item.id}')">
-            ${escapeHtml(item.name)}
-          </button>
-        `).join("")}
-      </div>
       <div class="cz-fm-controls-row">
         <button type="button" id="czTamilFmToggleBtn" class="cz-fm-play-btn ${czFmPlaying ? "playing" : ""}" onclick="toggleTamilFmPlayback()">
           ${czFmPlaying
-            ? `${CZ_ICONS.stop} <span>Stop ${escapeHtml(st.name)}</span>`
-            : `${CZ_ICONS.music} <span>Play ${escapeHtml(st.name)}</span>`
+            ? `${CZ_ICONS.stop} <span>Stop Tamil FM</span>`
+            : `${CZ_ICONS.music} <span>Tamil FM</span>`
           }
         </button>
       </div>
@@ -2632,12 +1580,10 @@ function loadState() {
 }
 
 let state = loadState();
-window.state = state;
-
 let expandedCpUserActions = new Set();
 let cpUserSearchQuery = "";
 let cpSubTab = "rooms";
-let ownerSubMenu = "cloud_sync";
+let ownerSubMenu = "app_upload";
 let powerSelectedRole = "Staff";
 let colorSelectedUser = "";
 let pmActiveThreadUser = "";
@@ -2727,8 +1673,8 @@ function ownerUploadPlayStoreApp(e) {
       uploadedAt: formatIndianTime12h(new Date()) + " · " + new Date().toLocaleDateString("en-GB").replace(/\//g, "-")
     };
     savePlayStoreAppToLocalStorage(null);
-    setNotice("ok", `ChatZone App Update (${versionText}) published for all mobiles!`);
-    saveState(true);
+    setNotice("ok", `ChatZone App Update (${versionText}) published for download!`);
+    saveState();
     render();
     return;
   }
@@ -2761,8 +1707,8 @@ function ownerUploadPlayStoreApp(e) {
         storedLocally: true
       };
     }
-    setNotice("ok", `Uploaded "${appRecord.fileName}" (${versionText})! Synced across mobiles.`);
-    saveState(true);
+    setNotice("ok", `Uploaded "${appRecord.fileName}" (${versionText})! Users can now download it from Chatzone Play Store.`);
+    saveState();
     render();
   };
   reader.onerror = function() {
@@ -2778,7 +1724,7 @@ function ownerRemovePlayStoreApp() {
   state.playStoreApp = null;
   savePlayStoreAppToLocalStorage(null);
   setNotice("ok", "Uploaded ChatZone application has been removed.");
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -2845,30 +1791,22 @@ function downloadChatZonePlayStoreApp() {
   }
 }
 
-function saveState(immediateCloudPush) {
-  window.state = state;
+function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
-  if (typeof window.czBroadcastStateNow === "function") {
-    window.czBroadcastStateNow(Boolean(immediateCloudPush));
-  }
 }
 
 function setNotice(type, text) {
   state.notice = { type, text };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
+  saveState();
 }
 
 function consumeNotice() {
   const n = state.notice;
   if (n) {
     state.notice = null;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+    saveState();
   }
   return n;
 }
@@ -2949,29 +1887,12 @@ function goHomeOrLogin() {
   }
 }
 
-function openCloudSyncSettingsFromPill() {
-  const me = getUser(state.currentUser);
-  if (me && me.role === "Owner") {
-    state.cpTab = "owner_tools";
-    ownerSubMenu = "cloud_sync";
-    state.page = "cp";
-    render();
-  } else {
-    if (typeof window.czBroadcastStateNow === "function") {
-      window.czBroadcastStateNow(true);
-    }
-    const diag = typeof window.czGetLiveSyncDiagnostics === "function" ? window.czGetLiveSyncDiagnostics() : {};
-    setNotice("ok", `Live Sync Channel (${diag.channelId || "global"}) synced across devices!`);
-    render();
-  }
-}
-
 function navigate(page) {
   if (page === "home" && state.currentUser) {
     const me = getUser(state.currentUser);
     if (me && !isBotUsername(me.username)) {
       me.currentRoom = "";
-      saveState(true);
+      saveState();
     }
   }
   state.page = page;
@@ -3008,7 +1929,7 @@ function isSiteMaintenanceActive() {
   if (sm.endTime && Number(sm.endTime) > 0 && Date.now() >= Number(sm.endTime)) {
     sm.enabled = false;
     sm.endTime = 0;
-    saveState(true);
+    saveState();
     return false;
   }
   return true;
@@ -3063,8 +1984,8 @@ function ownerEnableMaintenance(e) {
     endTime: Date.now() + minsVal * 60 * 1000
   };
   forceOwnerMaintLoginForm = false;
-  setNotice("ok", `Site Maintenance enabled for ${minsVal} minute(s) across all mobiles!`);
-  saveState(true);
+  setNotice("ok", `Site Maintenance enabled for ${minsVal} minute(s). Only Owner can enter now.`);
+  saveState();
   render();
 }
 
@@ -3077,8 +1998,8 @@ function ownerDisableMaintenance() {
     durationMinutes: (state.siteMaintenance && state.siteMaintenance.durationMinutes) || 15,
     endTime: 0
   };
-  setNotice("ok", "Site Maintenance turned OFF across all mobiles.");
-  saveState(true);
+  setNotice("ok", "Site Maintenance turned OFF. All users can access the site now.");
+  saveState();
   render();
 }
 
@@ -3105,8 +2026,8 @@ function ownerBroadcastMessageToAll(e) {
     });
     sentCount++;
   });
-  setNotice("ok", `Broadcast message sent to all ${sentCount} member(s) across all mobiles!`);
-  saveState(true);
+  setNotice("ok", `Broadcast message sent to all ${sentCount} member(s) via Message!`);
+  saveState();
   render();
 }
 
@@ -3219,7 +2140,7 @@ function renderEditProfileModalHtml(me, target) {
             </label>
           ` : ""}
           <div style="margin-top:12px;display:flex;gap:8px;">
-            <button type="submit" class="btn btn-primary" style="flex:1;padding:6px 10px;">Save &amp; Sync</button>
+            <button type="submit" class="btn btn-primary" style="flex:1;padding:6px 10px;">Save Changes</button>
             <button type="button" class="btn" style="padding:6px 12px;" onclick="closeEditProfileModal()">Cancel</button>
           </div>
         </form>
@@ -3301,13 +2222,13 @@ function saveProfileModalEdit(e, targetUsername) {
     if (String(state.selectedProfile || "").toLowerCase() === oldName.toLowerCase()) state.selectedProfile = newUsername;
 
     editProfileModalOpenFor = "";
-    setNotice("ok", `Owner updated & synced full profile for ${newUsername}!`);
+    setNotice("ok", `Owner updated full profile for ${newUsername}!`);
   } else {
     editProfileModalOpenFor = "";
-    setNotice("ok", `Updated & synced profile for ${target.username}.`);
+    setNotice("ok", `Updated Age, Gender, Location, Email, Password, and About for ${target.username}.`);
   }
 
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -3387,7 +2308,7 @@ function handleLogin(e) {
   state.currentUser = u.username;
   state.page = "home";
   normalizeAllNamesInState();
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -3477,8 +2398,8 @@ function handleRegister(e) {
   state.captcha = String(Math.floor(10000 + Math.random() * 90000));
   state.currentUser = username;
   state.page = "home";
-  setNotice("ok", "Registration successful & synced across all mobiles!");
-  saveState(true);
+  setNotice("ok", "Registration successful!");
+  saveState();
   render();
 }
 
@@ -3522,7 +2443,7 @@ function ensureRoomWelcomeMessageFromChatZone(roomObj, visitorUser) {
       underline: false
     });
     trimRoomMessagesIfNeeded(roomObj);
-    saveState(true);
+    saveState();
   }
 }
 
@@ -3614,8 +2535,8 @@ function handleForgot(e) {
     try { window.czSyncForgotRequestToCloud(reqRecord); } catch (err) {}
   }
 
-  setNotice("ok", "Forgot password request sent to ChatZone Message inbox across all mobiles.");
-  saveState(true);
+  setNotice("ok", "Forgot password request sent to ChatZone Message inbox.");
+  saveState();
   render();
 }
 
@@ -3826,8 +2747,8 @@ function deleteSelectedTeamMembers() {
   state.users = state.users.filter(u => !toDeleteLow.has(String(u.username || "").toLowerCase()));
   selectedTeamMemberSet.clear();
   const deletedCount = Math.max(0, beforeCount - state.users.length);
-  setNotice("ok", `Deleted ${deletedCount} Member account(s) across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `Deleted ${deletedCount} Member account(s) completely.`);
+  saveState();
   render();
 }
 
@@ -3908,7 +2829,7 @@ function handleLogout() {
   state.currentUser = null;
   state.activeHiddenKey = "";
   state.page = "login";
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -3959,11 +2880,11 @@ function handleAvatarFileChange(event, targetUsername) {
     const img = new Image();
     img.onload = function() {
       const canvas = document.createElement("canvas");
-      canvas.width = 96; canvas.height = 96;
-      canvas.getContext("2d").drawImage(img, 0, 0, 96, 96);
-      target.avatar = canvas.toDataURL("image/jpeg", 0.65);
-      setNotice("ok", `Profile photo updated & synced for ${target.username}.`);
-      saveState(true);
+      canvas.width = 120; canvas.height = 120;
+      canvas.getContext("2d").drawImage(img, 0, 0, 120, 120);
+      target.avatar = canvas.toDataURL("image/jpeg", 0.72);
+      setNotice("ok", `Profile photo updated for ${target.username}.`);
+      saveState();
       render();
     };
     img.src = ev.target.result;
@@ -4011,7 +2932,7 @@ function toggleBlockUser(targetUsername) {
   const idx = me.blockedUsers.findIndex(x => String(x).toLowerCase() === target.username.toLowerCase());
   if (idx >= 0) { me.blockedUsers.splice(idx, 1); setNotice("ok", `Unblocked ${target.username}.`); }
   else { me.blockedUsers.push(target.username); setNotice("ok", `Blocked ${target.username}.`); }
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -4035,7 +2956,7 @@ function toggleFriendRequest(targetUsername) {
     me.friends.push(target.username);
     setNotice("ok", `Friend Request sent to ${target.username}.`);
   }
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -4087,7 +3008,7 @@ function submitProfileReportToChatZone(targetUsername) {
     read: false
   });
   setNotice("ok", `Report for ${target.username} sent to ChatZone Message inbox.`);
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -4262,75 +3183,16 @@ function selectOwnerSubMenu(menuKey) {
   render();
 }
 
-function renderOwnerSyncDiagnosticsInner() {
-  const diag = typeof window.czGetLiveSyncDiagnostics === "function" ? window.czGetLiveSyncDiagnostics() : {};
-  const lastSyncText = diag.lastSyncedAt
-    ? new Date(diag.lastSyncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-    : "Waiting...";
-  const fbColor = String(diag.firestoreStatus || "").startsWith("Connected")
-    ? "#1b5e20"
-    : (String(diag.firestoreStatus || "").includes("Error") ? "#c62828" : "#455a64");
-  const relayColor = String(diag.relayStatus || "").startsWith("Connected") ? "#1b5e20" : "#ef6c00";
-
-  return `
-    <div><b>Active Sync Mode:</b> <span style="color:#1b5e20;">${diag.mode === "firestore" ? "Firebase Firestore + Cloud Relay" : "Built-in Cloud Relay (Zero-Config)"}</span></div>
-    <div><b>Firebase Status:</b> <span style="color:${fbColor};">${escapeHtml(diag.firestoreStatus || "Checking...")}</span></div>
-    <div><b>Built-in Relay Status:</b> <span style="color:${relayColor};">${escapeHtml(diag.relayStatus || "Connecting...")}</span></div>
-    <div><b>Connected Mobiles / Tabs:</b> <b>${diag.activeDevicesCount || 1}</b> · <b>Last Sync:</b> ${escapeHtml(lastSyncText)}</div>
-    <div><b>Packets Sent / Received:</b> ${diag.sentPacketsCount || 0} / ${diag.receivedPacketsCount || 0}${diag.queuedRetries ? ` · <b>Retry Queue:</b> ${diag.queuedRetries}` : ""}</div>
-    <div><b>Shared Channel ID:</b> <code>${escapeHtml(diag.channelId || "chatzone-wap-global-live-sync-2026")}</code></div>
-    ${diag.error ? `<div style="color:#c62828;margin-top:3px;"><b>Diagnostic Alert:</b> ${escapeHtml(diag.error)}</div>` : ""}
-  `;
-}
-window.renderOwnerSyncDiagnosticsInner = renderOwnerSyncDiagnosticsInner;
-
-async function handleSaveCloudSyncSettings(e) {
-  e.preventDefault();
-  const me = getUser(state.currentUser);
-  if (!me || me.role !== "Owner") return;
-  const channelInput = document.getElementById("ownerSyncChannelInput")?.value || "";
-  const fbJsonInput = document.getElementById("ownerFirebaseJsonInput")?.value || "";
-  if (typeof window.czSetSyncChannelAndConfig === "function") {
-    const res = await window.czSetSyncChannelAndConfig(channelInput, fbJsonInput);
-    if (res && res.ok) {
-      const extraMsg = res.firestoreConnected
-        ? "Firebase Firestore & Cloud Relay both connected!"
-        : `Cloud Relay connected! (${res.firestoreStatus})`;
-      setNotice("ok", "Live Multi-Mobile Sync updated! " + extraMsg);
-    } else {
-      setNotice("err", (res && res.error) || "Could not update sync settings.");
-    }
-    render();
-  }
-}
-
-function handleManualSyncNow() {
-  if (typeof window.czPushFullSnapshotNow === "function") {
-    window.czPushFullSnapshotNow();
-  } else if (typeof window.czBroadcastStateNow === "function") {
-    window.czBroadcastStateNow(true);
-  }
-  setNotice("ok", "Full snapshot pushed to all connected mobiles!");
-  render();
-}
-
-async function handleOwnerTestPingClick() {
-  if (typeof window.czSendTestPingToAllMobiles === "function") {
-    await window.czSendTestPingToAllMobiles();
-  }
-}
-
 function renderOwnerToolsBody(me) {
   const isOwner = me && me.role === "Owner";
   if (!isOwner) {
     return `<div class="card-box">Only Owner can access Owner Tools.</div>`;
   }
 
-  const validOwnerMenus = ["cloud_sync", "app_upload", "maintenance", "broadcast", "role_powers", "name_colors", "security_reset"];
-  if (!validOwnerMenus.includes(ownerSubMenu)) ownerSubMenu = "cloud_sync";
+  const validOwnerMenus = ["app_upload", "maintenance", "broadcast", "role_powers", "name_colors", "security_reset"];
+  if (!validOwnerMenus.includes(ownerSubMenu)) ownerSubMenu = "app_upload";
 
   const subMenuButtons = [
-    { key: "cloud_sync", label: "Live Sync", icon: CZ_ICONS.cloud },
     { key: "app_upload", label: "App Upload", icon: CZ_ICONS.upload },
     { key: "maintenance", label: "Maintenance", icon: CZ_ICONS.wrench },
     { key: "broadcast", label: "Broadcast", icon: CZ_ICONS.megaphone },
@@ -4351,40 +3213,13 @@ function renderOwnerToolsBody(me) {
 
   let activeMenuHtml = "";
 
-  if (ownerSubMenu === "cloud_sync") {
-    const diag = typeof window.czGetLiveSyncDiagnostics === "function" ? window.czGetLiveSyncDiagnostics() : {};
-    activeMenuHtml = `
-      <div class="cz-owner-panel-card" style="background:#f1f8e9;border-color:#2e7d32;">
-        <div class="cz-owner-panel-title">${CZ_ICONS.cloud} <span>Multi-Mobile Live Sync &amp; Firebase Diagnostics</span></div>
-        <div id="czLiveSyncDiagBox" style="font-size:11px;color:#111;margin-bottom:8px;line-height:1.55;background:#ffffff;border:1px solid #c8e6c9;padding:8px;border-radius:4px;">
-          ${renderOwnerSyncDiagnosticsInner()}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;">
-          <button type="button" class="btn btn-primary" style="flex:1;padding:6px;" onclick="handleOwnerTestPingClick()">
-            ${CZ_ICONS.bolt} <span>Send Test Ping to Other Mobiles</span>
-          </button>
-          <button type="button" class="btn" style="flex:1;padding:6px;" onclick="handleManualSyncNow()">
-            ${CZ_ICONS.refresh} <span>Push Full Sync Now</span>
-          </button>
-        </div>
-        <form onsubmit="handleSaveCloudSyncSettings(event)">
-          <label class="field-lbl" style="font-weight:bold;">Shared Sync Channel ID (Same on all mobiles):</label>
-          <input type="text" id="ownerSyncChannelInput" value="${escapeHtml(diag.channelId || "chatzone-wap-global-live-sync-2026")}" required style="margin-bottom:7px;">
-
-          <label class="field-lbl" style="font-weight:bold;">Firebase Config JSON (Optional — leave blank to use Built-in Cloud Relay):</label>
-          <textarea id="ownerFirebaseJsonInput" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' style="margin-bottom:8px;">${escapeHtml(diag.savedFirebaseJson || "")}</textarea>
-
-          <button type="submit" class="btn btn-primary" style="width:100%;">Save &amp; Test Connection</button>
-        </form>
-      </div>
-    `;
-  } else if (ownerSubMenu === "app_upload") {
+  if (ownerSubMenu === "app_upload") {
     const currentApp = getPlayStoreAppRecord();
     activeMenuHtml = `
       <div class="cz-owner-panel-card" style="background:#f4f9f4;border-color:#a5d6a7;">
         <div class="cz-owner-panel-title">${CZ_ICONS.upload} <span>Upload ChatZone App (Play Store Link)</span></div>
         <div style="font-size:11px;color:#455a64;margin-bottom:8px;line-height:1.45;">
-          Select an application file (.apk, .zip, etc.) or direct download link. All mobiles will immediately see the updated download.
+          Select an application file (.apk, .zip, etc.) from your device. When users tap <b>Chatzone App Update! (New)</b> on the Home page, this uploaded file will download automatically.
         </div>
 
         ${currentApp ? `
@@ -4408,7 +3243,7 @@ function renderOwnerToolsBody(me) {
           <label class="field-lbl" style="font-weight:bold;">App Version / Tag:</label>
           <input type="text" id="ownerAppVersionInput" value="${escapeHtml((currentApp && currentApp.version) || "v1.0")}" placeholder="e.g. v2.0" style="margin-bottom:7px;">
 
-          <label class="field-lbl" style="font-weight:bold;">Optional Direct Download URL (Recommended for all mobiles):</label>
+          <label class="field-lbl" style="font-weight:bold;">Optional Direct Download URL (Fallback):</label>
           <input type="text" id="ownerAppDirectUrlInput" value="${escapeHtml((currentApp && currentApp.directUrl) || "")}" placeholder="https://... (optional if file is selected)" style="margin-bottom:8px;">
 
           <button type="submit" class="btn btn-primary" style="width:100%;padding:7px 10px;">
@@ -4722,8 +3557,8 @@ function ownerSaveRolePermissions(roleName) {
     updated[p.key] = Boolean(document.getElementById("rolePerm_" + p.key)?.checked);
   });
   state.rolePermissions[roleName] = updated;
-  setNotice("ok", `${roleName} powers updated across all mobiles!`);
-  saveState(true);
+  setNotice("ok", `${roleName} powers updated!`);
+  saveState();
   render();
 }
 
@@ -4734,8 +3569,8 @@ function ownerSaveRoleColor(roleName) {
   if (!sel) return;
   if (!state.roleColors) state.roleColors = defaultRoleColors();
   state.roleColors[roleName] = sel.value;
-  setNotice("ok", `Default color for ${roleName} updated across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `Default color for ${roleName} updated.`);
+  saveState();
   render();
 }
 
@@ -4745,8 +3580,8 @@ function ownerApplyUserColor(username, hexColor) {
   const target = getUser(username);
   if (!target) return;
   target.nameColor = String(hexColor || "").trim();
-  setNotice("ok", `Name color updated across all mobiles for ${target.username}.`);
-  saveState(true);
+  setNotice("ok", `Name color updated for ${target.username}.`);
+  saveState();
   render();
 }
 
@@ -4757,8 +3592,8 @@ function cpQuickKick(username) {
   target.kickedUntil = Date.now() + 300 * 1000;
   target.online = false;
   target.currentRoom = "";
-  setNotice("ok", `${target.username} kicked out for 300s across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${target.username} kicked out for 300s.`);
+  saveState();
   render();
 }
 
@@ -4769,24 +3604,24 @@ function cpBanUser(username) {
   target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
   target.online = false;
   target.currentRoom = "";
-  setNotice("ok", `${target.username} banned across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${target.username} banned.`);
+  saveState();
   render();
 }
 
 function cpUnban(username) {
   const target = getUser(username);
   if (target) target.bannedUntil = 0;
-  setNotice("ok", `${username} unbanned across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${username} unbanned.`);
+  saveState();
   render();
 }
 
 function cpUnkick(username) {
   const target = getUser(username);
   if (target) target.kickedUntil = 0;
-  setNotice("ok", `${username} un-kicked across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${username} un-kicked.`);
+  saveState();
   render();
 }
 
@@ -4796,19 +3631,20 @@ function cpDeleteUser(username) {
   if (!target || target.username === me.username) return;
   if (hasPower(me, "canDeleteUsers") && canModerateTarget(me, target)) {
     state.users = state.users.filter(u => u.username !== username);
-    setNotice("ok", `${username} account deleted across all mobiles.`);
-    saveState(true);
+    setNotice("ok", `${username} account deleted.`);
+    saveState();
     render();
   }
 }
 
 function cpChangeRole(username) {
+  const me = getUser(state.currentUser);
   const target = getUser(username);
   const newRole = document.getElementById("roleSel_" + username)?.value;
   if (!target || !newRole) return;
   target.role = newRole;
-  setNotice("ok", `${username} role updated to ${newRole} across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${username} role updated to ${newRole}.`);
+  saveState();
   render();
 }
 
@@ -4818,15 +3654,15 @@ function cpAddUpdate(e) {
   const txt = document.getElementById("czUpdateText").value.trim();
   if (!txt) return;
   state.updates.push({ id: Date.now(), title: "CZ Update", text: txt, by: me.username });
-  setNotice("ok", "New CZ Update posted across all mobiles.");
-  saveState(true);
+  setNotice("ok", "New CZ Update posted.");
+  saveState();
   render();
 }
 
 function cpDeleteUpdate(id) {
   state.updates = state.updates.filter(u => u.id !== id);
-  setNotice("ok", "CZ Update deleted across all mobiles.");
-  saveState(true);
+  setNotice("ok", "CZ Update deleted.");
+  saveState();
   render();
 }
 
@@ -4840,8 +3676,8 @@ function cpCreateAccount(e) {
     gender: "Male", dob: "01-01-2000", location: "Tamil Nadu", mobile: "", about: "Created by Admin/Owner",
     role: "Member", online: false, currentRoom: "", bannedUntil: 0, kickedUntil: 0, ip: "created-" + Date.now()
   });
-  setNotice("ok", `${u} account created & synced across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${u} account created.`);
+  saveState();
   render();
 }
 
@@ -4850,8 +3686,8 @@ function cpCreateRoom(e) {
   const name = document.getElementById("newRoomName").value.trim();
   if (!name || state.rooms.some(r => r.name.toLowerCase() === name.toLowerCase())) return;
   state.rooms.push({ name, icon: "chat", messages: [] });
-  setNotice("ok", `${name} room created & synced across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${name} room created.`);
+  saveState();
   render();
 }
 
@@ -4862,15 +3698,15 @@ function setCpSubTab(subName) {
 
 function cpDeleteRoom(name) {
   state.rooms = state.rooms.filter(r => r.name !== name);
-  setNotice("ok", `${name} room deleted across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `${name} room deleted.`);
+  saveState();
   render();
 }
 
 function ownerToggleIpBlock() {
   state.ipBlockEnabled = !state.ipBlockEnabled;
-  setNotice("ok", `IP Block is now ${state.ipBlockEnabled ? "ON" : "OFF"} across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `IP Block is now ${state.ipBlockEnabled ? "ON" : "OFF"}.`);
+  saveState();
   render();
 }
 
@@ -4879,8 +3715,8 @@ function ownerDeleteSite() {
   state = defaultState();
   state.currentUser = null;
   state.page = "login";
-  setNotice("ok", "Site reset completed & synced.");
-  saveState(true);
+  setNotice("ok", "Site reset completed.");
+  saveState();
   render();
 }
 
@@ -4912,7 +3748,7 @@ function deleteSinglePmMessage(pmId) {
   if (idx >= 0) {
     state.privateMessages.splice(idx, 1);
     pmSelectedMessageIds.delete(String(pmId));
-    saveState(true);
+    saveState();
     render();
   }
 }
@@ -4929,7 +3765,7 @@ function deletePmThreadWithPartner(partnerName) {
   });
   pmActiveThreadUser = "";
   pmSelectedMessageIds.clear();
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -4969,7 +3805,7 @@ function deleteSelectedPmMessages() {
   const deletedCount = Math.max(0, beforeLen - state.privateMessages.length);
   pmSelectedMessageIds.clear();
   setNotice("ok", `Deleted ${deletedCount} selected message(s).`);
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -4987,7 +3823,7 @@ function markSelectedPmMessagesReadStatus(markAsRead) {
     }
   });
   setNotice("ok", `Marked ${updatedCount} message(s) as ${markAsRead ? "Read" : "Unread"}.`);
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -5017,8 +3853,8 @@ function createNewMessageFromInbox(e) {
   pmComposeOpen = false;
   pmActiveThreadUser = toName;
   state.selectedPmUser = toName;
-  setNotice("ok", `Message sent to ${toName} across all mobiles.`);
-  saveState(true);
+  setNotice("ok", `Message sent to ${toName}.`);
+  saveState();
   render();
 }
 
@@ -5052,7 +3888,7 @@ function renderMessages(app, me) {
         changedRead = true;
       }
     });
-    if (changedRead) saveState(false);
+    if (changedRead) saveState();
 
     const qLow = String(pmSearchQuery || "").trim().toLowerCase();
     const filteredThreadMsgs = qLow
@@ -5227,7 +4063,7 @@ function sendPmToPartner(e, partnerName) {
     id: Date.now(), from: me.username, to, text, time: formatIndianTime12h(new Date()), read: false
   });
   pmActiveThreadUser = to;
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -5259,7 +4095,7 @@ function openRoom(roomName) {
   }
 
   state.page = "room";
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -5302,7 +4138,7 @@ function enterHiddenRoomKey(e) {
   state.activeHiddenKey = key;
   if (me && !isBotUsername(me.username)) { me.online = true; me.currentRoom = "Hidden:" + key; }
   roomChatPage = 1;
-  saveState(true);
+  saveState();
   render();
 }
 
@@ -5311,14 +4147,14 @@ function leaveHiddenRoomKey() {
   state.activeHiddenKey = "";
   if (me && !isBotUsername(me.username)) me.currentRoom = "Hidden Room";
   roomChatPage = 1;
-  saveState(true);
+  saveState();
   render();
 }
 
 function toggleChatSoundSwitch(checked) {
   state.chatSoundEnabled = Boolean(checked);
   if (state.chatSoundEnabled) playChatMessageSound(true);
-  saveState(false);
+  saveState();
   render();
 }
 
@@ -5403,7 +4239,7 @@ function renderRoom(app, me) {
       </form>
     `}
 
-    <!-- Multi-Station Tamil FM Radio Player -->
+    <!-- Single Tamil FM radio player placed right above the room online list -->
     ${renderRoomTamilFmPlayerHtml()}
 
     <div id="roomChattersWrapper" style="margin-top:8px;"></div>
@@ -5430,37 +4266,45 @@ function formatMessageWithMentions(rawText, senderName) {
   const meName = String(state.currentUser || "").trim();
   const meLow = meName.toLowerCase();
   const senderLow = String(senderName || "").trim().toLowerCase();
-  const knownUsers = new Map();
-  (state.users || []).forEach(u => {
-    if (u && u.username) knownUsers.set(String(u.username).trim().toLowerCase(), u);
-  });
+  const allKnownUsers = (state.users || []).map(u => u && u.username ? String(u.username).trim() : "").filter(Boolean);
+  const nameByLow = new Map();
+  allKnownUsers.forEach(n => { if (!nameByLow.has(n.toLowerCase())) nameByLow.set(n.toLowerCase(), n); });
+  const sortedNames = Array.from(nameByLow.values()).sort((a, b) => b.length - a.length);
 
-  const tokenRegex = /(@?[A-Za-z0-9_]{2,24})/g;
-  let result = "";
+  if (!sortedNames.length) return { html: escapeHtml(text), mentionsMe: false };
+
+  const escapedNames = sortedNames.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const mentionRegex = new RegExp(`(^|[^A-Za-z0-9_])(${escapedNames.join("|")})(?=$|[^A-Za-z0-9_])`, "gi");
+
+  let mentionsMe = false;
   let lastIndex = 0;
+  let outHtml = "";
   let match;
-  while ((match = tokenRegex.exec(text)) !== null) {
-    result += escapeHtml(text.slice(lastIndex, match.index));
-    const token = match[0];
-    const cleanName = token.startsWith("@") ? token.slice(1) : token;
-    const cleanLow = cleanName.toLowerCase();
-    const userObj = knownUsers.get(cleanLow);
-    const shouldHighlight = userObj && (token.startsWith("@") || cleanLow !== senderLow);
 
-    if (shouldHighlight) {
-      if (meLow && cleanLow === meLow) {
-        result += `<span class="cz-mention-me" onclick="insertMentionIntoChat('${escapeHtml(userObj.username)}')" style="cursor:pointer;">${escapeHtml(token)}</span>`;
-      } else {
-        const mentionColor = getUserNameColor(userObj);
-        result += `<span class="cz-mention-other" onclick="insertMentionIntoChat('${escapeHtml(userObj.username)}')" style="color:${escapeHtml(mentionColor)};cursor:pointer;">${escapeHtml(token)}</span>`;
-      }
+  while ((match = mentionRegex.exec(text)) !== null) {
+    const prefix = match[1] || "";
+    const token = match[2] || "";
+    const cleanName = token;
+    const cleanLow = cleanName.toLowerCase();
+    const matchStart = match.index + prefix.length;
+
+    if (matchStart > lastIndex) outHtml += escapeHtml(text.slice(lastIndex, matchStart));
+
+    const isRecipientOfMention = Boolean(meLow && cleanLow === meLow && senderLow !== meLow);
+    const matchedUserObj = getUser(cleanName);
+    const targetColor = matchedUserObj ? getUserNameColor(matchedUserObj) : "#1565c0";
+
+    if (isRecipientOfMention) {
+      mentionsMe = true;
+      outHtml += `<span class="cz-mention-me" style="color:${escapeHtml(targetColor)};">${escapeHtml(cleanName)}</span>`;
     } else {
-      result += escapeHtml(token);
+      outHtml += `<span class="cz-mention-other" style="color:${escapeHtml(targetColor)};">${escapeHtml(cleanName)}</span>`;
     }
-    lastIndex = tokenRegex.lastIndex;
+    lastIndex = matchStart + token.length;
   }
-  result += escapeHtml(text.slice(lastIndex));
-  return result;
+
+  if (lastIndex < text.length) outHtml += escapeHtml(text.slice(lastIndex));
+  return { html: outHtml, mentionsMe };
 }
 
 function renderRoomMessagesOnly(forceScrollBottom) {
@@ -5470,80 +4314,84 @@ function renderRoomMessagesOnly(forceScrollBottom) {
   const room = getActiveRoomRecord();
   if (!room) return;
   trimRoomMessagesIfNeeded(room);
-  const canDeleteAnyMsg = hasPower(me, "canDeleteMsg");
-  const blockedList = (me && Array.isArray(me.blockedUsers)) ? me.blockedUsers.map(x => String(x).toLowerCase()) : [];
+  const canDeleteMsg = hasPower(me, "canDeleteMsg");
 
-  const allMsgs = room.messages || [];
-  const visibleMsgs = allMsgs.filter(m => {
-    const sLow = String(m.sender || "").toLowerCase();
-    return !blockedList.includes(sLow);
-  });
-
-  const latestVisibleMsg = visibleMsgs.length ? visibleMsgs[visibleMsgs.length - 1] : null;
-  const latestMsgId = latestVisibleMsg ? latestVisibleMsg.id : null;
-  if (lastRenderedRoomLastMsgId !== null && latestMsgId !== null && latestMsgId !== lastRenderedRoomLastMsgId) {
-    const senderLow = String(latestVisibleMsg.sender || "").toLowerCase();
-    const myLow = me ? String(me.username || "").toLowerCase() : "";
-    if (senderLow !== myLow) {
-      playChatMessageSound(false);
-    }
-  }
-  lastRenderedRoomLastMsgId = latestMsgId;
-
-  const perPage = 30;
-  const totalPages = Math.max(1, Math.ceil(visibleMsgs.length / perPage));
+  const visibleMessages = (room.messages || []).filter(m => !isUserBlocked(me, m.sender));
+  const totalMsgs = visibleMessages.length;
+  const pageSize = 30;
+  const totalPages = Math.max(1, Math.ceil(totalMsgs / pageSize));
+  if (!roomChatPage || roomChatPage < 1) roomChatPage = totalPages;
   if (roomChatPage > totalPages) roomChatPage = totalPages;
-  if (roomChatPage < 1) roomChatPage = 1;
-  const startIdx = (roomChatPage - 1) * perPage;
-  const pagedMsgs = visibleMsgs.slice(startIdx, startIdx + perPage);
 
-  const pageBarHtml = totalPages > 1 ? `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;margin-bottom:5px;background:#f1f8e9;border:1px solid #c8e6c9;border-radius:3px;font-size:11px;">
-      <span>Chat Page <b>${roomChatPage}/${totalPages}</b> (${visibleMsgs.length} msgs)</span>
-      <span style="display:flex;gap:4px;">
-        <button type="button" class="btn" style="padding:1px 6px;font-size:10px;" ${roomChatPage <= 1 ? "disabled" : ""} onclick="roomChatPage=${roomChatPage - 1};renderRoomMessagesOnly(false)">Prev</button>
-        <button type="button" class="btn" style="padding:1px 6px;font-size:10px;" ${roomChatPage >= totalPages ? "disabled" : ""} onclick="roomChatPage=${roomChatPage + 1};renderRoomMessagesOnly(false)">Next</button>
+  const startIdx = (roomChatPage - 1) * pageSize;
+  const endIdx = Math.min(totalMsgs, startIdx + pageSize);
+  const pagedMessages = visibleMessages.slice(startIdx, endIdx);
+
+  const lastMsg = visibleMessages.length ? visibleMessages[visibleMessages.length - 1] : null;
+  if (
+    lastRenderedRoomLastMsgId !== null &&
+    lastMsg &&
+    lastMsg.id !== lastRenderedRoomLastMsgId &&
+    me &&
+    String(lastMsg.sender || "").toLowerCase() !== String(me.username || "").toLowerCase()
+  ) {
+    playChatMessageSound(false);
+  }
+
+  lastRenderedRoomMsgCount = totalMsgs;
+  lastRenderedRoomLastMsgId = lastMsg ? lastMsg.id : null;
+
+  const pagerHeaderHtml = `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 4px 6px 4px;margin-bottom:6px;border-bottom:1px dashed #ccc;font-size:11px;background:#f8f9fa;">
+      <span>Msgs <b>${totalMsgs === 0 ? 0 : startIdx + 1}-${endIdx}</b> / 30 max (Page ${roomChatPage}/${totalPages})</span>
+      <span style="display:inline-flex;gap:4px;">
+        <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage <= 1 ? "disabled" : ""} onclick="changeRoomChatPage(-1)">Prev</button>
+        <button type="button" class="btn" style="padding:1px 7px;font-size:10px;" ${roomChatPage >= totalPages ? "disabled" : ""} onclick="changeRoomChatPage(1)">Next+</button>
       </span>
     </div>
-  ` : "";
+  `;
 
-  const newHtml = pagedMsgs.length ? pageBarHtml + pagedMsgs.map(m => {
-    const senderLow = String(m.sender || "").toLowerCase();
-    const isOwnMsg = me && senderLow === me.username.toLowerCase();
-    const canDeleteThisMsg = Boolean(canDeleteAnyMsg || isOwnMsg);
-    const deleteXBtn = canDeleteThisMsg
-      ? `<button type="button" class="cz-msg-del-x" title="Delete message" onclick="deleteRoomMessage(${m.id})">X</button>`
-      : "";
-
+  container.innerHTML = pagerHeaderHtml + (pagedMessages.length ? pagedMessages.map(m => {
+    const senderObj = getUser(m.sender);
+    const mentionRes = formatMessageWithMentions(m.text, m.sender);
+    let bodyHtml = mentionRes.html;
+    if (m.bold) bodyHtml = `<b>${bodyHtml}</b>`;
+    if (m.underline) bodyHtml = `<u>${bodyHtml}</u>`;
     if (m.isKickNotice) {
       return `<div class="msg-item">
         <div class="cz-kick-notice-box">
-          <div style="font-size:10px;color:#b71c1c;margin-bottom:2px;display:flex;align-items:center;justify-content:space-between;gap:4px;">
-            <span style="display:inline-flex;align-items:center;gap:4px;">${CZ_ICONS.clock} <span>[${escapeHtml(m.time)}] ROOM KICK NOTICE</span></span>
-            ${deleteXBtn}
+          <div style="font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
+            <span>[${escapeHtml(m.time)}] ${CZ_ICONS.ban} Kick Alert</span>
+            ${canDeleteMsg ? `<button type="button" class="cz-msg-del-x" title="Delete message" onclick="deleteRoomMessage(${m.id})">X</button>` : ""}
           </div>
-          <div>${formatMessageWithMentions(m.text, m.sender)}</div>
+          <div style="font-size:12px;">${bodyHtml}</div>
         </div>
       </div>`;
     }
 
-    let txt = formatMessageWithMentions(m.text, m.sender);
-    if (m.bold) txt = `<b>${txt}</b>`;
-    if (m.underline) txt = `<u>${txt}</u>`;
-    const senderUser = getUser(m.sender);
-    const senderDisplay = senderUser ? senderUser.username : formatFirstCap(m.sender);
-    return `<div class="msg-item">
-      <span style="color:#666;font-size:10px;">[${escapeHtml(m.time)}]</span>
-      <img src="${escapeHtml(getUserAvatarSrc(senderUser || senderDisplay))}" alt="${escapeHtml(senderDisplay)}" class="avatar-sm" style="margin-right:2px;" onclick="openUserProfilePage('${escapeHtml(senderDisplay)}','room')">
-      <a href="#" onclick="insertMentionIntoChat('${escapeHtml(senderDisplay)}');return false;" style="text-decoration:none;">${renderColoredUserName(senderUser || senderDisplay, m.role)}</a>:
-      <span>${txt}</span>${deleteXBtn}
-    </div>`;
-  }).join("") : `<div style="color:#666;">No messages yet. Start chatting!</div>`;
+    const canDeleteThisMsg = canDeleteMsg || (me && String(m.sender || "").toLowerCase() === String(me.username || "").toLowerCase());
 
-  const shouldScroll = forceScrollBottom || (visibleMsgs.length !== lastRenderedRoomMsgCount);
-  container.innerHTML = newHtml;
-  lastRenderedRoomMsgCount = visibleMsgs.length;
-  if (shouldScroll) container.scrollTop = container.scrollHeight;
+    return `<div class="msg-item ${mentionRes.mentionsMe ? "cz-msg-mentioned-me" : ""}">
+      <span style="color:#666;font-size:10px;">[${escapeHtml(m.time)}]</span>
+      <img src="${escapeHtml(getUserAvatarSrc(senderObj || m.sender))}" alt="${escapeHtml(m.sender)}" class="avatar-sm" style="margin-right:2px;" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(m.sender)}';navigate('profile')">
+      <a href="#" onclick="insertMentionIntoChat('${escapeHtml(m.sender)}');return false;" title="Click to chat with ${escapeHtml(m.sender)}" style="text-decoration:none;">${renderColoredUserName(senderObj || m.sender, m.role)}</a>:
+      <span>${bodyHtml}</span>${canDeleteThisMsg ? `<button type="button" class="cz-msg-del-x" title="Delete message" onclick="deleteRoomMessage(${m.id})">X</button>` : ""}
+    </div>`;
+  }).join("") : `<div style="color:#666;">No messages yet. Start chatting!</div>`);
+
+  if (forceScrollBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
+}
+
+function changeRoomChatPage(delta) {
+  const room = getActiveRoomRecord();
+  const me = getUser(state.currentUser);
+  if (!room) return;
+  const visibleMessages = (room.messages || []).filter(m => !isUserBlocked(me, m.sender));
+  const totalPages = Math.max(1, Math.ceil(visibleMessages.length / 30));
+  roomChatPage = Math.max(1, Math.min(totalPages, (roomChatPage || 1) + delta));
+  renderRoomMessagesOnly(true);
 }
 
 function renderRoomChattersOnly() {
@@ -5552,36 +4400,41 @@ function renderRoomChattersOnly() {
   const me = getUser(state.currentUser);
   const room = getActiveRoomRecord();
   if (!room) return;
-  let chatters = [];
-  if (isHiddenRoomView()) {
-    const activeKeyTag = "Hidden:" + (state.activeHiddenKey || "");
-    const hiddenHumans = state.users.filter(u => u && u.online && !isBanned(u) && !isBotUsername(u.username) && String(u.currentRoom || "") === activeKeyTag);
-    const activeBots = getActiveHiddenBotUsers().map(b => getUser(b.username) || b);
-    chatters = [...hiddenHumans, ...activeBots];
-  } else {
-    const roomLow = String(room.name || "").trim().toLowerCase();
-    chatters = state.users.filter(u => u && u.online && !isBanned(u) && !isBotUsername(u.username) && String(u.currentRoom || "").trim().toLowerCase() === roomLow);
+
+  const activeBots = getActiveHiddenBotUsers();
+  const humanChatters = state.users.filter(u => {
+    if (!u || isBanned(u) || isBotUsername(u.username)) return false;
+    if (!u.online) return false;
+    if (isHiddenRoomView()) return String(u.currentRoom || "") === ("Hidden:" + state.activeHiddenKey);
+    return String(u.currentRoom || "").trim().toLowerCase() === String(room.name || "").trim().toLowerCase();
+  });
+
+  const chatters = isHiddenRoomView()
+    ? [...humanChatters, ...activeBots.map(b => getUser(b.username) || b)]
+    : humanChatters;
+
+  const headerCountEl = document.getElementById("roomHeaderOnlineCount");
+  if (headerCountEl) {
+    headerCountEl.textContent = String(chatters.length);
   }
-  const hdrCountEl = document.getElementById("roomHeaderOnlineCount");
-  if (hdrCountEl) hdrCountEl.textContent = String(chatters.length);
 
   wrap.innerHTML = `
     <div style="font-weight:bold;margin-bottom:4px;display:flex;align-items:center;gap:4px;">${CZ_ICONS.users} <span>In this room (${chatters.length}):</span></div>
     ${chatters.map(u => {
-      const isMe = me && u.username.toLowerCase() === me.username.toLowerCase();
-      return `<div class="card-box" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
-        <div>
-          <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="${escapeHtml(u.username)}" class="avatar-sm" onclick="openUserProfilePage('${escapeHtml(u.username)}','room')">
-          <a href="#" onclick="openUserProfilePage('${escapeHtml(u.username)}','room');return false;" style="text-decoration:none;">${renderColoredUserName(u)}</a>
-          <span style="font-size:11px;color:#555;"> (${escapeHtml(u.role)})</span>
-        </div>
-        ${!isMe ? `
-          <div style="display:flex;gap:3px;flex-wrap:wrap;">
+      const isSelf = me && u.username.toLowerCase() === me.username.toLowerCase();
+      return `<div class="card-box" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <img src="${escapeHtml(getUserAvatarSrc(u))}" alt="" class="avatar-sm" style="margin-right:0;" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">
+          <a href="#" onclick="insertMentionIntoChat('${escapeHtml(u.username)}');return false;" title="Click to chat with ${escapeHtml(u.username)}" style="text-decoration:none;">${renderColoredUserName(u)}</a>
+          <span style="font-size:11px;color:#555;">(${escapeHtml(u.role)})</span>
+        </span>
+        ${!isSelf ? `
+          <span style="display:inline-flex;gap:3px;flex-wrap:wrap;">
             <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="insertMentionIntoChat('${escapeHtml(u.username)}')">Chat</button>
-            <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="openUserProfilePage('${escapeHtml(u.username)}','room')">Profile</button>
+            <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="state.profileReturnPage='room';state.selectedProfile='${escapeHtml(u.username)}';navigate('profile')">Profile</button>
             <button type="button" class="btn" style="font-size:10px;padding:2px 5px;" onclick="openSendPmToUser('${escapeHtml(u.username)}')">PM</button>
-          </div>
-        ` : `<span style="font-size:10px;color:#2e7d32;">(You)</span>`}
+          </span>
+        ` : `<span style="font-size:10px;color:#2e7d32;font-weight:bold;">(You)</span>`}
       </div>`;
     }).join("")}
   `;
@@ -5590,57 +4443,15 @@ function renderRoomChattersOnly() {
 function insertMentionIntoChat(username) {
   const inp = document.getElementById("roomMsgInput");
   if (!inp) return;
-  const targetUser = getUser(username);
-  const mentionName = targetUser ? targetUser.username : formatFirstCap(username);
-  const mention = `${mentionName} `;
+  const clean = formatFirstCap(username);
   const cur = inp.value || "";
-  inp.value = cur && !cur.endsWith(" ") ? cur + " " + mention : cur + mention;
+  const prefix = cur && !cur.endsWith(" ") ? cur + " " : cur;
+  inp.value = `${prefix}${clean} `;
   inp.focus();
 }
 
-function sendRoomMessage(e) {
-  e.preventDefault();
-  const me = getUser(state.currentUser);
-  const inp = document.getElementById("roomMsgInput");
-  const text = (inp?.value || "").trim();
-  const room = getActiveRoomRecord();
-  if (!me || !text || !room || isBanned(me) || isKicked(me)) return;
-  const bold = hasPower(me, "canBoldUnderline") ? Boolean(document.getElementById("msgBold")?.checked) : false;
-  const underline = hasPower(me, "canBoldUnderline") ? Boolean(document.getElementById("msgUnderline")?.checked) : false;
-  const nowStr = formatIndianTime12h(new Date());
-  const newMsg = { id: Date.now() + Math.floor(Math.random() * 1000), time: nowStr, sender: me.username, role: me.role, text, bold, underline };
-  room.messages.push(newMsg);
-  trimRoomMessagesIfNeeded(room);
-  me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
-  inp.value = "";
-  roomChatPage = Math.max(1, Math.ceil(room.messages.length / 30));
-  playChatMessageSound(true);
-  if (typeof window.czBroadcastRoomMessagePacket === "function") {
-    window.czBroadcastRoomMessagePacket(
-      isHiddenRoomView() ? "Hidden Room" : room.name,
-      isHiddenRoomView() ? state.activeHiddenKey : "",
-      newMsg
-    );
-  }
-  saveState(true);
-  renderRoomMessagesOnly(true);
-}
-
 function openModActionModal(type, targetUsername) {
-  const me = getUser(state.currentUser);
-  const target = getUser(targetUsername);
-  if (!me || !target) return;
-  if (type === "kick" && (!hasPower(me, "canKick") || !canModerateTarget(me, target))) {
-    setNotice("err", "You do not have permission to kick this user.");
-    render();
-    return;
-  }
-  if (type === "ban" && (!hasPower(me, "canBan") || !canModerateTarget(me, target))) {
-    setNotice("err", "You do not have permission to ban this user.");
-    render();
-    return;
-  }
-  modActionModalState = { open: true, type, targetUsername: target.username };
+  modActionModalState = { open: true, type: type === "ban" ? "ban" : "kick", targetUsername: formatFirstCap(targetUsername) };
   render();
 }
 
@@ -5650,36 +4461,28 @@ function closeModActionModal() {
 }
 
 function renderModActionModalHtml() {
-  if (!modActionModalState || !modActionModalState.open) return "";
+  if (!modActionModalState.open || !modActionModalState.targetUsername) return "";
   const isBan = modActionModalState.type === "ban";
   return `
-    <div id="czModActionModalBackdrop" style="position:fixed;inset:0;background:rgba(17,19,21,0.68);z-index:99995;display:flex;align-items:center;justify-content:center;padding:12px;" onclick="if(event.target.id==='czModActionModalBackdrop')closeModActionModal()">
-      <div style="width:100%;max-width:360px;background:#ffffff;border:2px solid #c62828;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.35);">
-        <div style="background:${isBan ? "#c62828" : "#ef6c00"};color:#ffffff;padding:8px 11px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
-          <span style="display:inline-flex;align-items:center;gap:5px;">${isBan ? CZ_ICONS.ban : CZ_ICONS.clock} <span>${isBan ? "Ban User" : "Kick Out User"} · ${escapeHtml(modActionModalState.targetUsername)}</span></span>
-          <button type="button" class="btn" style="padding:1px 7px;font-size:11px;background:#fff;color:#111;border:none;" onclick="closeModActionModal()">✕</button>
+    <div id="czModActionBackdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99995;display:flex;align-items:center;justify-content:center;padding:12px;">
+      <div style="width:100%;max-width:360px;background:#fff;border:2px solid #c62828;border-radius:6px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.35);">
+        <div style="background:#c62828;color:#fff;padding:8px 12px;font-weight:bold;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+          <span>${isBan ? "Ban User" : "Kick User"} · ${escapeHtml(modActionModalState.targetUsername)}</span>
+          <button type="button" class="btn" style="padding:1px 7px;font-size:11px;background:#fff;color:#c62828;" onclick="closeModActionModal()">✕</button>
         </div>
-        <div style="padding:11px;">
-          <label class="field-lbl" style="font-weight:bold;">Reason (shown in room alert):</label>
-          <input type="text" id="modalModReasonInp" placeholder="e.g. Flooding / Rule violation" style="margin-bottom:8px;">
-          ${isBan ? `
-            <label class="field-lbl" style="font-weight:bold;">Ban Duration:</label>
-            <select id="modalBanDurationSel" style="margin-bottom:8px;">
-              <option value="1">1 Day</option>
-              <option value="7">7 Days</option>
-              <option value="30" selected>30 Days</option>
-              <option value="3650">Permanent</option>
+        <div style="padding:10px;">
+          ${!isBan ? `
+            <label class="field-lbl" style="font-weight:bold;">Kick Duration:</label>
+            <select id="modalKickDurationSel" style="margin-bottom:8px;">
+              <option value="100">100 seconds</option>
+              <option value="300">300 seconds</option>
+              <option value="900">900 seconds</option>
             </select>
-          ` : `
-            <label class="field-lbl" style="font-weight:bold;">Kick Duration (Seconds):</label>
-            <select id="modalKickSecondsSel" style="margin-bottom:8px;">
-              <option value="60">60 Seconds (1 min)</option>
-              <option value="300" selected>300 Seconds (5 mins)</option>
-              <option value="600">600 Seconds (10 mins)</option>
-            </select>
-          `}
-          <div style="display:flex;gap:6px;margin-top:6px;">
-            <button type="button" class="btn btn-danger" style="flex:1;" onclick="submitRoomModAction()">Confirm ${isBan ? "Ban" : "Kick"}</button>
+          ` : `<div style="font-size:11px;color:#b71c1c;margin-bottom:8px;">Ban <b>${escapeHtml(modActionModalState.targetUsername)}</b> from chatting.</div>`}
+          <label class="field-lbl" style="font-weight:bold;">Reason:</label>
+          <input type="text" id="modalModReasonInp" placeholder="Enter reason..." style="margin-bottom:10px;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-danger" style="flex:1;" onclick="submitRoomModAction()">Confirm</button>
             <button type="button" class="btn" onclick="closeModActionModal()">Cancel</button>
           </div>
         </div>
@@ -5691,78 +4494,106 @@ function renderModActionModalHtml() {
 function submitRoomModAction() {
   const me = getUser(state.currentUser);
   const target = getUser(modActionModalState.targetUsername);
-  const room = getActiveRoomRecord() || state.rooms[0];
-  if (!me || !target) { closeModActionModal(); return; }
-
+  const room = getActiveRoomRecord();
+  if (!me || !target || !canModerateTarget(me, target)) { closeModActionModal(); return; }
   const reason = (document.getElementById("modalModReasonInp")?.value || "").trim() || "Rule violation";
-  const nowStr = formatIndianTime12h(new Date());
+  const timeNow = formatIndianTime12h(new Date());
 
   if (modActionModalState.type === "ban") {
-    if (!hasPower(me, "canBan") || !canModerateTarget(me, target)) { closeModActionModal(); return; }
-    const days = parseInt(document.getElementById("modalBanDurationSel")?.value || "30", 10) || 30;
-    target.bannedUntil = Date.now() + days * 24 * 3600 * 1000;
+    target.bannedUntil = Date.now() + 365 * 24 * 3600 * 1000;
     target.banReason = reason;
     target.online = false;
     target.currentRoom = "";
-    if (room && Array.isArray(room.messages)) {
+    if (room) {
       room.messages.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        time: nowStr,
-        sender: me.username,
-        role: me.role,
-        text: `${target.username} has been BANNED for ${days} day(s) by ${me.username}. Reason: ${reason}`,
-        isKickNotice: true,
-        bold: true,
-        underline: false
+        id: Date.now(), time: timeNow, sender: me.username, role: me.role,
+        text: `${target.username} was banned by ${me.username} (${reason}).`,
+        bold: true, underline: false, isKickNotice: true
       });
       trimRoomMessagesIfNeeded(room);
     }
-    setNotice("ok", `${target.username} has been banned across all mobiles (${reason}).`);
+    setNotice("ok", `${target.username} has been banned.`);
   } else {
-    if (!hasPower(me, "canKick") || !canModerateTarget(me, target)) { closeModActionModal(); return; }
-    const secs = parseInt(document.getElementById("modalKickSecondsSel")?.value || "300", 10) || 300;
-    target.kickedUntil = Date.now() + secs * 1000;
+    const sec = parseInt(document.getElementById("modalKickDurationSel")?.value || "300", 10);
+    target.kickedUntil = Date.now() + sec * 1000;
     target.kickReason = reason;
     target.online = false;
     target.currentRoom = "";
-    if (room && Array.isArray(room.messages)) {
+    if (room) {
       room.messages.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        time: nowStr,
-        sender: me.username,
-        role: me.role,
-        text: `${target.username} has been KICKED OUT for ${secs}s by ${me.username}. Reason: ${reason}`,
-        isKickNotice: true,
-        bold: true,
-        underline: false
+        id: Date.now(), time: timeNow, sender: me.username, role: me.role,
+        text: `${target.username} was kicked out for ${sec}s by ${me.username} (${reason}).`,
+        bold: true, underline: false, isKickNotice: true
       });
       trimRoomMessagesIfNeeded(room);
     }
-    setNotice("ok", `${target.username} kicked out for ${secs}s across all mobiles (${reason}).`);
+    setNotice("ok", `${target.username} has been kicked out for ${sec}s.`);
   }
-
   closeModActionModal();
-  saveState(true);
+  saveState();
   render();
+}
+
+function detectRestrictedContactOrWebsite(text) {
+  const raw = String(text || "");
+  const digitsOnly = raw.replace(/\D/g, "");
+  if (digitsOnly.length >= 10) {
+    return "Phone number sharing is not allowed in chat rooms.";
+  }
+  const urlOrDomainPattern = /(?:https?:\/\/|www\.|[a-zA-Z0-9-]+\.(?:com|net|org|in|co|io|me|mobi|info|biz|xyz|tv|gg|ly|app|site|online|store|link|tk|ml|ga|cf)(?:\/[^\s]*)?)/i;
+  if (urlOrDomainPattern.test(raw)) {
+    return "External website or link sharing is not allowed in chat rooms.";
+  }
+  return "";
+}
+
+function sendRoomMessage(e) {
+  e.preventDefault();
+  const me = getUser(state.currentUser);
+  if (!me) return;
+  const inp = document.getElementById("roomMsgInput");
+  const text = (inp?.value || "").trim();
+  if (!text) return;
+
+  const restrictionMsg = detectRestrictedContactOrWebsite(text);
+  if (restrictionMsg) { setNotice("err", restrictionMsg); render(); return; }
+
+  const canBoldUnderline = hasPower(me, "canBoldUnderline");
+  const bold = canBoldUnderline ? Boolean(document.getElementById("msgBold")?.checked) : false;
+  const underline = canBoldUnderline ? Boolean(document.getElementById("msgUnderline")?.checked) : false;
+
+  const room = getActiveRoomRecord();
+  if (!room) return;
+  if (!Array.isArray(room.messages)) room.messages = [];
+  room.messages.push({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    time: formatIndianTime12h(new Date()),
+    sender: me.username, role: me.role, text, bold, underline
+  });
+
+  trimRoomMessagesIfNeeded(room);
+
+  me.chatPosts = (typeof me.chatPosts === "number" ? me.chatPosts : 0) + 1;
+  inp.value = "";
+  const totalPages = Math.max(1, Math.ceil(room.messages.length / 30));
+  roomChatPage = totalPages;
+
+  playChatMessageSound(true);
+
+  saveState();
+  renderRoomMessagesOnly(true);
 }
 
 function deleteRoomMessage(msgId) {
   const me = getUser(state.currentUser);
   const room = getActiveRoomRecord();
-  if (!room || !Array.isArray(room.messages)) return;
-  const targetMsg = room.messages.find(m => m && m.id === msgId);
+  if (!room || !me) return;
+  const targetMsg = room.messages.find(m => m.id === msgId);
   if (!targetMsg) return;
-  const isOwnMsg = me && String(targetMsg.sender || "").toLowerCase() === me.username.toLowerCase();
-  if (!hasPower(me, "canDeleteMsg") && !isOwnMsg) return;
+  const canDel = hasPower(me, "canDeleteMsg") || String(targetMsg.sender || "").toLowerCase() === String(me.username || "").toLowerCase();
+  if (!canDel) return;
   room.messages = room.messages.filter(m => m.id !== msgId);
-  if (typeof window.czBroadcastRoomDeletePacket === "function") {
-    window.czBroadcastRoomDeletePacket(
-      isHiddenRoomView() ? "Hidden Room" : room.name,
-      isHiddenRoomView() ? state.activeHiddenKey : "",
-      msgId
-    );
-  }
-  saveState(true);
+  saveState();
   renderRoomMessagesOnly(false);
 }
 
@@ -5772,20 +4603,12 @@ function clearRoomMessages() {
   const room = getActiveRoomRecord();
   if (!room) return;
   room.messages = [];
-  if (typeof window.czBroadcastRoomClearPacket === "function") {
-    window.czBroadcastRoomClearPacket(
-      isHiddenRoomView() ? "Hidden Room" : room.name,
-      isHiddenRoomView() ? state.activeHiddenKey : ""
-    );
-  }
-  saveState(true);
+  roomChatPage = 1;
+  saveState();
   renderRoomMessagesOnly(true);
 }
 
 function refreshCurrentPage() {
-  if (typeof window.czBroadcastStateNow === "function") {
-    window.czBroadcastStateNow(true);
-  }
   if (state.currentUser && state.page === "room") {
     renderRoomMessagesOnly(true);
     renderRoomChattersOnly();
@@ -5795,73 +4618,43 @@ function refreshCurrentPage() {
   render();
 }
 
-function initMobilePullToRefresh() {
-  let startY = 0;
-  let pulling = false;
-  let triggered = false;
-  const banner = document.getElementById("czPullRefreshBanner");
-  const bannerInner = document.getElementById("czPullRefreshBannerInner");
-
-  document.addEventListener("touchstart", function(e) {
-    if (!e.touches || e.touches.length !== 1) return;
-    if ((window.scrollY || document.documentElement.scrollTop || 0) <= 2) {
-      startY = e.touches[0].clientY;
-      pulling = true;
-      triggered = false;
-    } else {
-      pulling = false;
-    }
-  }, { passive: true });
-
-  document.addEventListener("touchmove", function(e) {
-    if (!pulling || !e.touches || e.touches.length !== 1) return;
-    const deltaY = e.touches[0].clientY - startY;
-    if (deltaY > 45 && (window.scrollY || document.documentElement.scrollTop || 0) <= 2) {
-      if (banner && bannerInner) {
-        banner.style.display = "block";
-        bannerInner.innerHTML = deltaY > 95 ? `${CZ_ICONS.refresh} <span>Release to refresh &amp; sync...</span>` : "↓ Pull down to refresh...";
+function startRoomAutoRefresh() {
+  if (roomTimer) { clearInterval(roomTimer); roomTimer = null; }
+  const sec = state.roomRefreshSec || 3;
+  if (sec <= 0) return;
+  roomTimer = setInterval(() => {
+    try {
+      if (state.currentUser && state.page === "room") {
+        const activeEl = document.activeElement;
+        const isTypingInRoom = activeEl && (activeEl.id === "roomMsgInput" || activeEl.id === "hiddenRoomKeyInput");
+        if (!isTypingInRoom) {
+          renderRoomMessagesOnly(false);
+          renderRoomChattersOnly();
+          updateRoomTamilFmUi();
+        }
       }
-      if (deltaY > 95) triggered = true;
-    } else if (banner) {
-      banner.style.display = "none";
-      triggered = false;
-    }
-  }, { passive: true });
-
-  document.addEventListener("touchend", function() {
-    if (pulling && triggered) {
-      if (banner && bannerInner) {
-        banner.style.display = "block";
-        bannerInner.innerHTML = `${CZ_ICONS.refresh} <span>Syncing across mobiles...</span>`;
-      }
-      setTimeout(() => {
-        if (banner) banner.style.display = "none";
-        refreshCurrentPage();
-      }, 250);
-    } else if (banner) {
-      banner.style.display = "none";
-    }
-    pulling = false;
-    triggered = false;
-  }, { passive: true });
+    } catch (err) {}
+  }, sec * 1000);
 }
 
 function render() {
   try {
     normalizeAllNamesInState();
-    window.state = state;
     const app = document.getElementById("app");
     if (!app) return;
 
     const me = state.currentUser ? getUser(state.currentUser) : null;
-    if (isSiteMaintenanceActive() && !(me && me.role === "Owner")) {
-      if (forceOwnerMaintLoginForm) { renderLogin(app); return; }
+    const isOwnerSession = Boolean(me && me.role === "Owner");
+    if (isSiteMaintenanceActive() && !isOwnerSession) {
+      if (forceOwnerMaintLoginForm) {
+        renderLogin(app);
+        return;
+      }
       renderSiteMaintenanceGate(app);
       return;
     }
-    if (me && me.role === "Owner") forceOwnerMaintLoginForm = false;
 
-    if (!state.currentUser) {
+    if (!state.currentUser || !me) {
       if (state.page === "register") renderRegister(app);
       else if (state.page === "rules") renderRules(app);
       else if (state.page === "forgot") renderForgot(app);
@@ -5869,8 +4662,6 @@ function render() {
       else renderLogin(app);
       return;
     }
-
-    if (!me) { state.currentUser = null; renderLogin(app); return; }
 
     if (state.page === "online") renderOnline(app, me);
     else if (state.page === "profile") renderProfile(app, me);
@@ -5881,36 +4672,89 @@ function render() {
   } catch (err) {
     const app = document.getElementById("app");
     if (app) {
-      app.innerHTML = `<div class="notice-err">Recovered display error: ${escapeHtml((err && err.message) || "Unknown")}. <button type="button" class="btn" onclick="localStorage.removeItem('${STORAGE_KEY}');state=defaultState();window.state=state;render();">Reset App</button></div>`;
+      app.innerHTML = `<div class="notice-err"><b>Display Recovery:</b> ${escapeHtml((err && err.message) || "Recovered")} <button type="button" class="btn" onclick="render()">Retry</button></div>`;
     }
   }
 }
 
-window.render = render;
-window.renderRoomMessagesOnly = renderRoomMessagesOnly;
-window.renderRoomChattersOnly = renderRoomChattersOnly;
+/* Sync across same-origin tabs/windows via storage event */
+try {
+  window.addEventListener("storage", function(ev) {
+    if (!ev || ev.key !== STORAGE_KEY || !ev.newValue) return;
+    try {
+      const incoming = JSON.parse(ev.newValue);
+      if (!incoming || typeof incoming !== "object") return;
+      const keepPage = state.page;
+      const keepUser = state.currentUser;
+      const keepActiveRoom = state.activeRoom;
+      const keepHiddenKey = state.activeHiddenKey;
+      state = {
+        ...state,
+        ...incoming,
+        page: keepPage || incoming.page || "home",
+        currentUser: keepUser !== undefined ? keepUser : incoming.currentUser,
+        activeRoom: keepActiveRoom || incoming.activeRoom || "Tamil",
+        activeHiddenKey: keepHiddenKey || incoming.activeHiddenKey || ""
+      };
+      if (state.page === "room") {
+        renderRoomMessagesOnly(false);
+        renderRoomChattersOnly();
+      } else {
+        render();
+      }
+    } catch (e) {}
+  });
+} catch (e) {}
 
-function syncRoomLive() {
-  if (roomTimer) clearInterval(roomTimer);
-  const sec = state.roomRefreshSec || 3;
-  if (sec > 0) {
-    roomTimer = setInterval(() => {
-      if (state.currentUser && state.page === "room") {
-        const activeEl = document.activeElement;
-        const isTyping = activeEl && (activeEl.id === "roomMsgInput" || activeEl.id === "hiddenRoomKeyInput");
-        if (!isTyping) {
-          renderRoomMessagesOnly(false);
-          renderRoomChattersOnly();
-          updateRoomTamilFmUi();
+(function initPullToRefresh() {
+  try {
+    let startY = 0, pulling = false, triggered = false;
+    const threshold = 75;
+    function getBanner() { return document.getElementById("czPullRefreshBanner"); }
+    function getBannerInner() { return document.getElementById("czPullRefreshBannerInner"); }
+    function isAtTop() { return (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0) <= 2; }
+    document.addEventListener("touchstart", function(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (isAtTop()) { startY = e.touches[0].clientY; pulling = true; triggered = false; }
+    }, { passive: true });
+    document.addEventListener("touchmove", function(e) {
+      if (!pulling || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 12 && isAtTop()) {
+        const b = getBanner(); const bi = getBannerInner();
+        if (b && bi) {
+          b.style.display = "block";
+          if (dy >= threshold) { triggered = true; bi.innerHTML = `${CZ_ICONS.refresh} <span>Release to refresh ChatZone...</span>`; }
+          else { triggered = false; bi.innerHTML = `${CZ_ICONS.refresh} <span>Pull down to refresh...</span>`; }
         }
       }
-    }, sec * 1000);
-  }
+    }, { passive: true });
+    function finishPull() {
+      if (!pulling) return;
+      const b = getBanner(); const bi = getBannerInner();
+      if (triggered && b && bi) {
+        bi.innerHTML = `${CZ_ICONS.refresh} <span>Refreshing...</span>`;
+        setTimeout(() => { refreshCurrentPage(); if (b) b.style.display = "none"; }, 220);
+      } else if (b) { b.style.display = "none"; }
+      pulling = false; triggered = false; startY = 0;
+    }
+    document.addEventListener("touchend", finishPull, { passive: true });
+    document.addEventListener("touchcancel", finishPull, { passive: true });
+  } catch (e) {}
+})();
+
+function bootChatZoneApp() {
+  render();
+  startRoomAutoRefresh();
 }
 
-render();
-syncRoomLive();
-initMobilePullToRefresh();
+bootChatZoneApp();
+document.addEventListener("DOMContentLoaded", function() {
+  const appEl = document.getElementById("app");
+  if (!appEl || !appEl.innerHTML.trim()) {
+    bootChatZoneApp();
+  }
+});
 </script>
 </body>
 </html>
