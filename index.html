@@ -1010,6 +1010,38 @@ function isBotUsername(username) {
   return ALWAYS_ONLINE_BOTS.some(b => b.username.toLowerCase() === low);
 }
 
+// Generates a unique, non-'123' password per account using a deterministic seed + salt
+function generateAccountPassword(username, saltTag) {
+  const cleanUser = String(username || "user").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+  const tag = String(saltTag || "cz").trim();
+  let hash = 2166136261;
+  const input = `${cleanUser}|${tag}|chatzone-v2`;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const suffix = (hash >>> 0).toString(36).slice(0, 6);
+  const pin = String(100 + ((hash >>> 3) % 899));
+  return `cz_${cleanUser.slice(0, 8)}_${suffix}#${pin}`;
+}
+
+// Migrates any legacy '123' or empty account passwords to unique per-user passwords
+function migrateLegacyPasswordsInState() {
+  if (!state || !Array.isArray(state.users)) return;
+  let changed = false;
+  state.users.forEach((u, idx) => {
+    if (!u || !u.username) return;
+    const pwd = String(u.password || "").trim();
+    if (!pwd || pwd === "123") {
+      u.password = generateAccountPassword(u.username, `${u.role || "member"}_${idx}`);
+      changed = true;
+    }
+  });
+  if (changed) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+}
+
 function getActiveHiddenBotUsers() {
   const step = Math.floor(Date.now() / (5 * 60 * 1000)) % 6;
   const count = 6 - step;
@@ -1017,21 +1049,22 @@ function getActiveHiddenBotUsers() {
 }
 
 function generateSeedUsers(ownerIp) {
+  const ownerPass = generateAccountPassword("ChatZone", "owner_seed");
   return [
-    { username: "ChatZone", password: "123", realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120 },
+    { username: "ChatZone", password: ownerPass, realName: "ChatZone Owner", email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994", location: "Kolli Hills", mobile: "9000000001", about: "Site Owner", role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: ownerIp, regDate: "01-01-2024", lastSeen: "Online Now", chatPosts: 120 },
     ...ALWAYS_ONLINE_BOTS.filter(b => b.username.toLowerCase() !== "chatzone").map((b, idx) => ({
-      username: b.username, password: "123", realName: b.realName,
+      username: b.username, password: generateAccountPassword(b.username, `bot_${idx}`), realName: b.realName,
       email: `${b.username.toLowerCase()}@chatzone.local`, gender: b.gender, dob: b.dob,
       location: b.location, mobile: String(9000000010 + idx), about: b.about,
       role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
       ip: `10.0.1.${idx + 1}`, regDate: b.regDate, lastSeen: "Online Now",
       chatPosts: 45 + idx * 12, isBot: true
     })),
-    { username: "Admin_Dev", password: "123", realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2", regDate: "05-01-2024", lastSeen: "Today, 10:30 AM", chatPosts: 88 },
-    { username: "SuperMod_Kavi", password: "123", realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3", regDate: "12-02-2024", lastSeen: "Yesterday", chatPosts: 64 },
-    { username: "Mod_Priya", password: "123", realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4", regDate: "19-03-2024", lastSeen: "2 days ago", chatPosts: 51 },
-    { username: "Staff_Nikhil", password: "123", realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5", regDate: "25-04-2024", lastSeen: "Today, 09:15 AM", chatPosts: 39 },
-    { username: "Tamil_Nanban", password: "123", realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6", regDate: "01-06-2024", lastSeen: "Today, 11:05 AM", chatPosts: 27 }
+    { username: "Admin_Dev", password: generateAccountPassword("Admin_Dev", "seed_2"), realName: "Aravind", email: "admin@chatzone.local", gender: "Male", dob: "10-05-1995", location: "Namakkal", mobile: "9000000002", about: "System Admin", role: "Admin", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.2", regDate: "05-01-2024", lastSeen: "Today, 10:30 AM", chatPosts: 88 },
+    { username: "SuperMod_Kavi", password: generateAccountPassword("SuperMod_Kavi", "seed_3"), realName: "Kavitha", email: "smod@chatzone.local", gender: "Female", dob: "14-08-1997", location: "Salem", mobile: "9000000003", about: "Super Moderator", role: "Super Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.3", regDate: "12-02-2024", lastSeen: "Yesterday", chatPosts: 64 },
+    { username: "Mod_Priya", password: generateAccountPassword("Mod_Priya", "seed_4"), realName: "Priya", email: "mod@chatzone.local", gender: "Female", dob: "21-01-1998", location: "Erode", mobile: "9000000004", about: "Moderator", role: "Moderator", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.4", regDate: "19-03-2024", lastSeen: "2 days ago", chatPosts: 51 },
+    { username: "Staff_Nikhil", password: generateAccountPassword("Staff_Nikhil", "seed_5"), realName: "Nikhil", email: "staff@chatzone.local", gender: "Male", dob: "03-11-1999", location: "Trichy", mobile: "9000000005", about: "Staff Member", role: "Staff", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.5", regDate: "25-04-2024", lastSeen: "Today, 09:15 AM", chatPosts: 39 },
+    { username: "Tamil_Nanban", password: generateAccountPassword("Tamil_Nanban", "seed_6"), realName: "Arun Kumar", email: "arun@chatzone.local", gender: "Male", dob: "19-07-2000", location: "Chennai", mobile: "9000000006", about: "Regular Member", role: "Member", online: false, bannedUntil: 0, kickedUntil: 0, ip: "10.0.0.6", regDate: "01-06-2024", lastSeen: "Today, 11:05 AM", chatPosts: 27 }
   ];
 }
 
@@ -1563,7 +1596,7 @@ function ensureAlwaysOnlineBotsInState() {
     let existing = state.users.find(u => u && String(u.username || "").toLowerCase() === b.username.toLowerCase());
     if (!existing) {
       existing = {
-        username: b.username, password: "123", realName: b.realName,
+        username: b.username, password: generateAccountPassword(b.username, `bot_auto_${idx}`), realName: b.realName,
         email: `${b.username.toLowerCase()}@chatzone.local`, gender: b.gender, dob: b.dob,
         location: b.location, mobile: String(9000000010 + idx), about: b.about,
         role: b.role, online: true, bannedUntil: 0, kickedUntil: 0,
@@ -1571,6 +1604,8 @@ function ensureAlwaysOnlineBotsInState() {
         chatPosts: 45 + idx * 12, isBot: true
       };
       state.users.unshift(existing);
+    } else if (!existing.password || String(existing.password).trim() === "123") {
+      existing.password = generateAccountPassword(b.username, `bot_mig_${idx}`);
     }
     existing.online = true;
     existing.lastSeen = "Online Now";
@@ -1583,6 +1618,7 @@ function normalizeAllNamesInState() {
   if (!state) return;
   purgeBulkFakeIdsFromState();
   ensureAlwaysOnlineBotsInState();
+  migrateLegacyPasswordsInState();
   if (Array.isArray(state.users)) {
     state.users.forEach(u => {
       if (!u || !u.username) return;
@@ -2006,7 +2042,7 @@ function handleLogin(e) {
 
   if (!u && uname.toLowerCase() === "chatzone") {
     u = {
-      username: "ChatZone", password: "123", realName: "ChatZone Owner",
+      username: "ChatZone", password: generateAccountPassword("ChatZone", "owner_fallback"), realName: "ChatZone Owner",
       email: "owner@chatzone.local", gender: "Male", dob: "02-06-1994",
       location: "Kolli Hills", mobile: "9000000001", about: "Site Owner",
       role: "Owner", online: true, bannedUntil: 0, kickedUntil: 0, ip: getClientIp()
@@ -4932,6 +4968,7 @@ document.addEventListener("touchend", (e) => {
 }, { passive: true });
 
 restorePageStateFromHash();
+migrateLegacyPasswordsInState();
 render();
 listenFirebaseUpdates();
 </script>
